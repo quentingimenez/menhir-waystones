@@ -15,10 +15,7 @@ import lol.sylvie.sswaystones.teleport.Teleporter;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -153,15 +150,12 @@ public class TeleportGameTest {
         helper.succeed();
     }
 
-    // Like on a server which lost the mod of a dimension
     @GameTest
     public void aMissingDimensionIsRefused(GameTestHelper helper) {
         WaystoneStorage storage = Fixtures.emptyStorage(helper);
         ServerPlayer player = traveller(helper);
         player.giveExperienceLevels(5);
-        ResourceKey<Level> lost = ResourceKey.create(Registries.DIMENSION, Identifier.parse("lost:world"));
-        WaystoneRecord record = Fixtures.add(helper.getLevel().getServer(), Fixtures.OWNER, "Far", WAYSTONE, lost,
-                PUBLIC, null);
+        WaystoneRecord record = Fixtures.addInLostDimension(helper, WAYSTONE);
         helper.assertFalse(Teleporter.travel(player, record), "Left for nowhere");
         helper.assertValueEqual(player.experienceLevel, 5, "levels");
         helper.assertValueEqual(storage.getWaystones().size(), 1, "waystones");

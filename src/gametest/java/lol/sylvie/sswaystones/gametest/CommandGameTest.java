@@ -17,6 +17,7 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.block.ModBlocks;
+import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -83,7 +84,7 @@ public class CommandGameTest {
         return console.lines;
     }
 
-    private static List<String> run(GameTestHelper helper, String command) {
+    static List<String> run(GameTestHelper helper, String command) {
         try {
             return run(helper, command, null);
         } catch (CommandSyntaxException exception) {
@@ -185,6 +186,27 @@ public class CommandGameTest {
         helper.assertTrue(storage.getWaystones().isEmpty(), "Still recorded");
         helper.assertTrue(WaystoneStorage.getPlayerState(player).getDiscoveredWaystones().isEmpty(), "Remembered");
         helper.assertBlockPresent(Blocks.AIR, WAYSTONE);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void everyStyleIsRemoved(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        for (WaystoneBlock waystone : ModBlocks.WAYSTONES) {
+            WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Home", WAYSTONE, PUBLIC);
+            helper.setBlock(WAYSTONE, waystone);
+            run(helper, "remove " + record.getHash());
+            helper.assertBlockPresent(Blocks.AIR, WAYSTONE);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void waystonesOfALostDimensionAreRemoved(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        WaystoneRecord record = Fixtures.addInLostDimension(helper, WAYSTONE);
+        run(helper, "remove " + record.getHash());
+        helper.assertTrue(storage.getWaystones().isEmpty(), "Still recorded");
         helper.succeed();
     }
 

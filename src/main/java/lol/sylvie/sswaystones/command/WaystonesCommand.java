@@ -22,6 +22,7 @@ import java.net.URL;
 import java.util.*;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.block.ModBlocks;
+import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.config.Description;
 import lol.sylvie.sswaystones.gui.ViewerUtil;
@@ -79,9 +80,9 @@ public class WaystonesCommand {
             WaystoneRecord record = entry.get().getValue();
             storage.destroyWaystone(record);
 
-            // Remove it in the world
+            // Remove it in the world, unless the mod of the dimension is gone
             ServerLevel world = record.getWorld(server);
-            if (world.getBlockState(record.getPos()).is(ModBlocks.WAYSTONE)) {
+            if (world != null && world.getBlockState(record.getPos()).getBlock() instanceof WaystoneBlock) {
                 world.destroyBlock(record.getPos(), true);
             }
 
