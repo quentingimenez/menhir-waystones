@@ -8,7 +8,8 @@
     "fabric-gametest": [
       "lol.sylvie.sswaystones.gametest.AccessGameTest",
       "lol.sylvie.sswaystones.gametest.MenuGameTest",
-      "lol.sylvie.sswaystones.gametest.ShapeGameTest"
+      "lol.sylvie.sswaystones.gametest.ShapeGameTest",
+      "lol.sylvie.sswaystones.gametest.TeleportGameTest"
     ],
     "fabric-client-gametest": [
       "lol.sylvie.sswaystones.gametest.LookClientTest"

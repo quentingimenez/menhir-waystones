@@ -33,6 +33,8 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -54,18 +56,31 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
     private final BlockState centre;
 
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+    // Towards the player who placed it: this is where travellers arrive
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public WaystoneBlock(WaystoneStyle style, Properties settings) {
         super(settings);
         this.style = style;
         this.foot = style.getSlab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
         this.centre = style.getCentre().defaultBlockState();
-        this.registerDefaultState(this.defaultBlockState().setValue(HALF, DoubleBlockHalf.LOWER));
+        this.registerDefaultState(
+                this.defaultBlockState().setValue(HALF, DoubleBlockHalf.LOWER).setValue(FACING, Direction.NORTH));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HALF);
+        builder.add(HALF, FACING);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return this.rotate(state, mirror.getRotation(state.getValue(FACING)));
     }
 
     private static boolean isUpper(BlockState state) {
@@ -116,7 +131,7 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
         BlockPos above = context.getClickedPos().above();
         Level level = context.getLevel();
         return level.isInsideBuildHeight(above) && level.getBlockState(above).canBeReplaced(context)
-                ? this.defaultBlockState()
+                ? this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())
                 : null;
     }
 

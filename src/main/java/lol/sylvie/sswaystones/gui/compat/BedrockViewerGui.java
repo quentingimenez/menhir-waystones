@@ -6,10 +6,12 @@ package lol.sylvie.sswaystones.gui.compat;
 
 import java.util.List;
 import java.util.function.Consumer;
+import lol.sylvie.sswaystones.gui.Places;
 import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
+import lol.sylvie.sswaystones.teleport.Departures;
 import lol.sylvie.sswaystones.util.NameGenerator;
 import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.minecraft.server.MinecraftServer;
@@ -32,14 +34,17 @@ public class BedrockViewerGui {
         sendForm.accept(form);
     }
 
-    private static void addRecordButton(SimpleForm.Builder builder, WaystoneRecord record) {
+    private static void addRecordButton(ServerPlayer player, SimpleForm.Builder builder, WaystoneRecord record) {
         boolean server = record.getAccessSettings().isServerOwned();
         FormImage.Type type = server ? FormImage.Type.PATH : FormImage.Type.URL;
         String image = server
                 ? "textures/ui/filledStar.png"
                 : AVATAR_API.replace("%s", record.getOwnerUUID().toString());
 
-        ButtonComponent component = ButtonComponent.of(record.getWaystoneName(), type, image);
+        boolean favorite = WaystoneStorage.getPlayerState(player).isFavorite(record.getHash());
+        String label = (favorite ? "★ " : "") + record.getWaystoneName() + "\n"
+                + Localization.component(Places.describe(player, record), player).getString();
+        ButtonComponent component = ButtonComponent.of(label, type, image);
         builder.button(component);
     }
 
@@ -56,7 +61,7 @@ public class BedrockViewerGui {
         List<WaystoneRecord> accessible = storage.getAccessibleWaystones(player, waystone);
 
         for (WaystoneRecord record : accessible) {
-            addRecordButton(builder, record);
+            addRecordButton(player, builder, record);
         }
 
         boolean showSettingsButton = waystone != null && waystone.canPlayerEdit(player);
@@ -71,7 +76,7 @@ public class BedrockViewerGui {
             int selectedIndex = response.clickedButtonId();
             if (selectedIndex < accessible.size()) {
                 WaystoneRecord selectedWaystone = accessible.get(selectedIndex);
-                selectedWaystone.handleTeleport(player);
+                Departures.request(player, selectedWaystone);
                 return;
             }
 
@@ -98,7 +103,7 @@ public class BedrockViewerGui {
                 .filter(record -> record.canPlayerForget(player)).toList();
 
         for (WaystoneRecord record : forgettable) {
-            addRecordButton(builder, record);
+            addRecordButton(player, builder, record);
         }
 
         builder.button(text(player, "gui.sswaystones.back"), FormImage.Type.PATH, "textures/ui/cancel.png");
@@ -107,7 +112,7 @@ public class BedrockViewerGui {
             int selectedIndex = response.clickedButtonId();
             if (selectedIndex < forgettable.size()) {
                 WaystoneRecord selectedWaystone = forgettable.get(selectedIndex);
-                data.discoveredWaystones.remove(selectedWaystone.getHash());
+                data.forget(selectedWaystone.getHash());
             }
 
             openGui(player, waystone, sendForm);

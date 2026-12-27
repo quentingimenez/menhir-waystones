@@ -16,6 +16,7 @@ import lol.sylvie.sswaystones.block.WaystoneStyle;
 import lol.sylvie.sswaystones.item.ModItems;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
+import lol.sylvie.sswaystones.teleport.Teleporter;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,7 +62,10 @@ public class ShapeGameTest {
     public void playersPlaceBothHalves(GameTestHelper helper) {
         WaystoneStorage storage = Fixtures.emptyStorage(helper);
         helper.setBlock(LOWER.below(), Blocks.STONE);
-        useItem(helper, helper.makeMockServerPlayerInLevel());
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setYRot(90);
+        useItem(helper, player);
+        helper.assertValueEqual(helper.getBlockState(LOWER).getValue(WaystoneBlock.FACING), Direction.EAST, "front");
         helper.assertTrue(isHalf(helper, LOWER, DoubleBlockHalf.LOWER), "No lower half");
         helper.assertTrue(isHalf(helper, UPPER, DoubleBlockHalf.UPPER), "No upper half");
         helper.assertValueEqual(storage.waystones.size(), 1, "waystones");
@@ -169,10 +173,11 @@ public class ShapeGameTest {
         for (int x = -1; x <= 1; x++)
             for (int z = -1; z <= 1; z++)
                 if (x != 0 || z != 0)
-                    helper.setBlock(LOWER.offset(x, 0, z), Blocks.STONE);
+                    for (int y = 0; y <= 2; y++)
+                        helper.setBlock(LOWER.offset(x, y, z), Blocks.STONE);
         helper.setBlock(UPPER.above(), Blocks.STONE);
 
-        record.handleTeleport(player);
+        Teleporter.travel(player, record);
         helper.assertTrue(isHalf(helper, UPPER, DoubleBlockHalf.UPPER), "Upper half destroyed");
         helper.assertTrue(isHalf(helper, LOWER, DoubleBlockHalf.LOWER), "Lower half destroyed");
         helper.assertTrue(player.blockPosition().equals(helper.absolutePos(UPPER.above())), "Not on top");

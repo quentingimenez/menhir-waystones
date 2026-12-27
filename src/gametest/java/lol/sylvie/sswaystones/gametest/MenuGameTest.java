@@ -9,10 +9,15 @@ import static lol.sylvie.sswaystones.storage.AccessMode.*;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.SguiUtils;
 import eu.pb4.sgui.api.gui.SimpleGui;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
+import lol.sylvie.sswaystones.Waystones;
+import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
+import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -26,12 +31,22 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class MenuGameTest {
     private static final BlockPos WAYSTONE = new BlockPos(3, 2, 3);
-    private static final int ACCESS = 53;
-    private static final int PLAYERS = 49;
-    private static final int SERVER = 48;
+    private static final int SORT = 45;
+    private static final int FILTER = 46;
+    private static final int PREVIOUS = 48;
+    private static final int NEXT = 50;
+    private static final int SETTINGS = 53;
+    // In the settings
+    private static final int ICON = 11;
+    private static final int ACCESS = 13;
+    private static final int PLAYERS = 14;
+    private static final int SERVER = 16;
+    private static final int BACK = 22;
 
     private static ItemStack stack(SimpleGui gui, int slot) {
         return gui.getGuiElement(slot).getItemStack();
@@ -51,7 +66,21 @@ public class MenuGameTest {
     }
 
     private static void click(SimpleGui gui, int slot) {
-        gui.getGuiElement(slot).getGuiCallback().click(slot, ClickType.MOUSE_LEFT, ContainerInput.PICKUP, gui);
+        click(gui, slot, ClickType.MOUSE_LEFT);
+    }
+
+    private static void click(SimpleGui gui, int slot, ClickType type) {
+        gui.getGuiElement(slot).getGuiCallback().click(slot, type, ContainerInput.PICKUP, gui);
+    }
+
+    private static SimpleGui openSettings(ServerPlayer player, WaystoneRecord waystone) {
+        click(new JavaViewerGui(player, waystone), SETTINGS);
+        return openGui(player);
+    }
+
+    private static List<String> names(GameTestHelper helper, ServerPlayer player, SimpleGui gui) {
+        return IntStream.range(0, 45).filter(slot -> gui.getGuiElement(slot) != null)
+                .mapToObj(slot -> tooltip(helper, player, stack(gui, slot)).getFirst()).toList();
     }
 
     @GameTest
@@ -65,11 +94,14 @@ public class MenuGameTest {
 
         helper.assertTrue(tooltip(helper, player, Items.DIAMOND_SWORD.getDefaultInstance()).size() > 2,
                 "The test needs an item with details");
-        helper.assertValueEqual(tooltip(helper, player, stack(gui, 0)), List.of("Other", "Owner"), "listed waystone");
-        helper.assertValueEqual(tooltip(helper, player, stack(gui, 51)).size(), 1, "icon button lines");
+        List<String> listed = tooltip(helper, player, stack(gui, 0));
+        helper.assertValueEqual(listed.subList(0, 2), List.of("Other", "Owner"), "listed waystone");
+        helper.assertTrue(listed.stream().noneMatch(line -> line.contains("Damage")), "Item details: " + listed);
+        helper.assertValueEqual(tooltip(helper, player, stack(openSettings(player, mine), ICON)).size(), 1,
+                "icon button lines");
 
-        helper.assertTrue(isDecoration(gui, 46), "Slot 46 is decoration");
-        helper.assertTrue(stack(gui, 46).get(DataComponents.TOOLTIP_DISPLAY).hideTooltip(), "Empty box is shown");
+        helper.assertTrue(isDecoration(gui, 47), "Slot 47 is decoration");
+        helper.assertTrue(stack(gui, 47).get(DataComponents.TOOLTIP_DISPLAY).hideTooltip(), "Empty box is shown");
         helper.succeed();
     }
 
@@ -81,18 +113,19 @@ public class MenuGameTest {
             Fixtures.add(helper, Fixtures.OWNER, "W" + i, WAYSTONE.above(i), PUBLIC);
 
         JavaViewerGui one = new JavaViewerGui(player, null);
-        helper.assertTrue(isDecoration(one, 45) && isDecoration(one, 47), "Page buttons shown for a single page");
+        helper.assertTrue(isDecoration(one, PREVIOUS) && isDecoration(one, NEXT),
+                "Page buttons shown for a single page");
         helper.assertValueEqual(one.getTitle().getString(), "Waystones", "title");
 
         Fixtures.add(helper, Fixtures.OWNER, "Last", WAYSTONE.above(45), PUBLIC);
         JavaViewerGui two = new JavaViewerGui(player, null);
-        helper.assertFalse(isDecoration(two, 45) || isDecoration(two, 47), "Page buttons missing");
+        helper.assertFalse(isDecoration(two, PREVIOUS) || isDecoration(two, NEXT), "Page buttons missing");
         helper.assertValueEqual(two.getTitle().getString(), "Waystones (1/2)", "title");
-        click(two, 47);
+        click(two, NEXT);
         helper.assertValueEqual(two.getTitle().getString(), "Waystones (2/2)", "title");
         helper.assertTrue(two.getGuiElement(0) != null && two.getGuiElement(1) == null,
                 "Second page holds one waystone");
-        click(two, 45);
+        click(two, PREVIOUS);
         helper.assertValueEqual(two.getTitle().getString(), "Waystones (1/2)", "title");
         helper.succeed();
     }
@@ -102,7 +135,7 @@ public class MenuGameTest {
         Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
-        JavaViewerGui gui = new JavaViewerGui(player, mine);
+        SimpleGui gui = openSettings(player, mine);
 
         helper.assertTrue(isDecoration(gui, PLAYERS), "Players button outside of private mode");
         click(gui, ACCESS);
@@ -115,7 +148,7 @@ public class MenuGameTest {
 
         JavaViewerGui theirs = new JavaViewerGui(player,
                 Fixtures.add(helper, Fixtures.OWNER, "Theirs", WAYSTONE.above(), PUBLIC));
-        helper.assertTrue(isDecoration(theirs, ACCESS), "Only the owner changes the access");
+        helper.assertTrue(isDecoration(theirs, SETTINGS), "Only the owner changes the settings");
         helper.succeed();
     }
 
@@ -127,7 +160,7 @@ public class MenuGameTest {
         NameAndId guest = new NameAndId(Fixtures.OWNER, "Zoe");
         mine.getAccessSettings().setInvited(guest, true);
 
-        click(new JavaViewerGui(player, mine), PLAYERS);
+        click(openSettings(player, mine), PLAYERS);
         SimpleGui players = openGui(player);
         int slot = 0;
         while (!tooltip(helper, player, stack(players, slot)).getFirst().equals("Zoe"))
@@ -140,7 +173,9 @@ public class MenuGameTest {
         helper.assertTrue(mine.getAccessSettings().isInvited(guest.id()), "Guest not added back");
 
         click(players, 53);
-        helper.assertTrue(openGui(player) instanceof JavaViewerGui, "Done goes back to the waystone");
+        helper.assertFalse(isDecoration(openGui(player), PLAYERS), "Done goes back to the settings");
+        click(openGui(player), BACK);
+        helper.assertTrue(openGui(player) instanceof JavaViewerGui, "Back goes to the list");
         helper.succeed();
     }
 
@@ -149,12 +184,12 @@ public class MenuGameTest {
         Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
-        helper.assertTrue(isDecoration(new JavaViewerGui(player, mine), SERVER), "Button shown to a normal player");
+        helper.assertTrue(isDecoration(openSettings(player, mine), SERVER), "Button shown to a normal player");
 
         var players = helper.getLevel().getServer().getPlayerList();
         players.op(player.nameAndId(), Optional.of(LevelBasedPermissionSet.OWNER), Optional.empty());
         try {
-            JavaViewerGui gui = new JavaViewerGui(player, mine);
+            SimpleGui gui = openSettings(player, mine);
             click(gui, SERVER);
             helper.assertTrue(mine.getAccessSettings().isServerOwned(), "Not given to the server");
             click(gui, SERVER);
@@ -162,6 +197,116 @@ public class MenuGameTest {
         } finally {
             players.deop(player.nameAndId());
         }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void favoritesAreOneClickAway(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Vec3 start = player.position();
+        Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE, PUBLIC);
+        WaystoneRecord last = Fixtures.add(helper, Fixtures.OWNER, "B", WAYSTONE.above(), PUBLIC);
+        JavaViewerGui gui = new JavaViewerGui(player, null);
+        helper.assertValueEqual(names(helper, player, gui), List.of("A", "B"), "list");
+
+        click(gui, 1, ClickType.MOUSE_RIGHT);
+        helper.assertValueEqual(names(helper, player, gui), List.of("★ B", "A"), "list");
+        helper.assertTrue(storage.players.get(player.getUUID()).isFavorite(last.getHash()), "Not saved");
+        click(gui, 0, ClickType.MOUSE_RIGHT);
+        helper.assertValueEqual(names(helper, player, gui), List.of("A", "B"), "list");
+        helper.assertTrue(player.position().equals(start), "A right click must not travel");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void forgettingAsksFirst(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord found = Fixtures.add(helper, Fixtures.OWNER, "Found", WAYSTONE, DISCOVER);
+        WaystoneStorage.getPlayerState(player).discoveredWaystones.add(found.getHash());
+
+        click(new JavaViewerGui(player, null), 0, ClickType.MOUSE_RIGHT_SHIFT);
+        helper.assertFalse(storage.getAccessibleWaystones(player, null).isEmpty(), "Forgotten without asking");
+        click(openGui(player), 10);
+        helper.assertTrue(storage.getAccessibleWaystones(player, null).isEmpty(), "Not forgotten");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void controlsHideWhenUseless(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        JavaViewerGui empty = new JavaViewerGui(player, null);
+        helper.assertValueEqual(names(helper, player, empty).size(), 1, "message in an empty list");
+
+        Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE, PUBLIC);
+        JavaViewerGui one = new JavaViewerGui(player, null);
+        helper.assertTrue(isDecoration(one, SORT) && isDecoration(one, FILTER), "Controls for one waystone");
+        helper.assertTrue(isDecoration(one, SETTINGS), "Settings without a waystone");
+
+        Fixtures.add(helper, Fixtures.OWNER, "B", WAYSTONE.above(), PUBLIC);
+        JavaViewerGui two = new JavaViewerGui(player, null);
+        helper.assertFalse(isDecoration(two, SORT), "No sort button");
+        helper.assertTrue(isDecoration(two, FILTER), "Filter for a single dimension");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void filterGoesThroughTheDimensions(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        for (var dimension : List.of(Level.END, Level.NETHER, Level.OVERWORLD)) {
+            WaystoneRecord record = new WaystoneRecord(Fixtures.OWNER, "Owner", dimension.identifier().getPath(),
+                    WAYSTONE, dimension, new WaystoneRecord.AccessSettings(PUBLIC, false, List.of()), null);
+            storage.waystones.put(record.getHash(), record);
+        }
+        JavaViewerGui gui = new JavaViewerGui(player, null);
+        List<List<String>> seen = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            seen.add(names(helper, player, gui));
+            click(gui, FILTER);
+        }
+        List<String> all = List.of("overworld", "the_end", "the_nether");
+        helper.assertValueEqual(seen,
+                List.of(all, List.of("overworld"), List.of("the_nether"), List.of("the_end"), all), "pages");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sortingIsRemembered(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Vec3 here = Vec3.atBottomCenterOf(helper.absolutePos(WAYSTONE));
+        player.teleportTo(here.x, here.y, here.z);
+        Fixtures.add(helper, Fixtures.OWNER, "Far", WAYSTONE.above(30), PUBLIC);
+        Fixtures.add(helper, Fixtures.OWNER, "Near", WAYSTONE.above(12), PUBLIC);
+        JavaViewerGui gui = new JavaViewerGui(player, null);
+        helper.assertValueEqual(names(helper, player, gui), List.of("Far", "Near"), "by name");
+        click(gui, SORT);
+        helper.assertValueEqual(names(helper, player, gui), List.of("Near", "Far"), "by distance");
+        helper.assertValueEqual(names(helper, player, new JavaViewerGui(player, null)), List.of("Near", "Far"),
+                "opened again");
+        helper.assertTrue(tooltip(helper, player, stack(gui, 0)).stream().anyMatch(line -> line.contains("12")),
+                "No distance");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void leftClickLeaves(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
+        Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE, PUBLIC);
+        var config = Waystones.configuration.getInstance();
+        int delay = config.teleportDelay;
+        config.teleportDelay = 0;
+        try {
+            click(new JavaViewerGui(player, null), 0);
+        } finally {
+            config.teleportDelay = delay;
+        }
+        helper.assertTrue(player.position().closerThan(Vec3.atCenterOf(helper.absolutePos(WAYSTONE)), 3), "Stayed");
         helper.succeed();
     }
 }

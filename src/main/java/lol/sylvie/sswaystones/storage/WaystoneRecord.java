@@ -9,34 +9,25 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
+import java.util.OptionalDouble;
 import java.util.UUID;
 import lol.sylvie.sswaystones.Waystones;
-import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.gui.ViewerUtil;
 import lol.sylvie.sswaystones.util.HashUtil;
 import lol.sylvie.sswaystones.util.WaystonePermissions;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -44,8 +35,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -89,118 +78,11 @@ public final class WaystoneRecord {
         this.icon = icon == null ? Items.PLAYER_HEAD : icon;
     }
 
-    public void handleTeleport(ServerPlayer player) {
-        Level world = player.level();
-        MinecraftServer server = world.getServer();
-        assert server != null;
-
-        // Run on main thread to avoid a race condition for Geyser players
-        if (!server.isSameThread()) {
-            server.execute(() -> handleTeleport(player));
-            return;
-        }
-
-        // The access may have changed while the menu was open
-        if (!this.canPlayerAccess(player)) {
-            player.sendOverlayMessage(
-                    Component.translatable("error.sswaystones.private_waystone").withStyle(ChatFormatting.RED));
-            return;
-        }
-
-        Configuration.Instance config = Waystones.configuration.getInstance();
-
-        // Experience cost
-        int requiredXp = getXpCost(player);
-        if (requiredXp > 0) {
-            if (player.experienceLevel < requiredXp) {
-                player.sendOverlayMessage(
-                        Component.translatable("error.sswaystones.not_enough_xp", requiredXp - player.experienceLevel)
-                                .withStyle(ChatFormatting.RED));
-                return;
-            } else {
-                player.giveExperienceLevels(Math.min(-requiredXp, 0)); // Stop negative values from adding xp
-            }
-        }
-
-        // This may happen if someone has a waystone in a dimension from a mod that is
-        // no longer present
-        ServerLevel targetWorld = this.getWorld(server);
-        if (targetWorld == null) {
-            player.sendSystemMessage(
-                    Component.translatable("error.sswaystones.no_dimension").withStyle(ChatFormatting.RED));
-            return;
-        }
-
-        // Remove invalid waystones
-        BlockPos target = this.getPos();
-        if (!(targetWorld.getBlockState(target).getBlock() instanceof WaystoneBlock) && config.removeInvalidWaystones) {
-            WaystoneStorage.getServerState(server).destroyWaystone(this);
-            player.sendSystemMessage(
-                    Component.translatable("error.sswaystones.invalid_waystone").withStyle(ChatFormatting.RED));
-            return;
-        }
-
-        if (config.safeTeleport) {
-            // Make sure there is a platform beneath the waystone
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) {
-                    BlockPos ground = this.pos.offset(x, -1, z);
-                    if (targetWorld.getBlockState(ground).isAir()) {
-                        targetWorld.setBlockAndUpdate(ground, Blocks.COBBLESTONE.defaultBlockState());
-                    }
-                }
-            }
-        }
-
-        // Search for a suitable teleport location
-        List<Vec3i> positionChecks = List.of(new Vec3i(-1, -1, 0), new Vec3i(1, -1, 0), new Vec3i(0, -1, -1),
-                new Vec3i(0, -1, 1), new Vec3i(-1, -1, -1), new Vec3i(1, -1, 1), new Vec3i(1, -1, -1),
-                new Vec3i(-1, -1, 1));
-
-        BlockPos waystone = target;
-        target = waystone.above(2); // On top when there is no room around
-        boolean foundRoom = false;
-
-        for (Vec3i checkPos : positionChecks) {
-            BlockPos ground = waystone.offset(checkPos);
-            BlockPos feet = ground.offset(0, 1, 0);
-            BlockPos head = feet.offset(0, 1, 0);
-
-            if (!targetWorld.getBlockState(ground).getCollisionShape(targetWorld, ground).isEmpty()
-                    && targetWorld.getBlockState(feet).getCollisionShape(targetWorld, feet).isEmpty()
-                    && targetWorld.getBlockState(head).getCollisionShape(targetWorld, head).isEmpty()) {
-                target = feet;
-                foundRoom = true;
-                break;
-            }
-        }
-
-        if (!foundRoom && config.safeTeleport) {
-            this.clear(targetWorld, target);
-            this.clear(targetWorld, target.above());
-        }
-
-        // Teleport!
-        Vec3 center = Vec3.atBottomCenterOf(target);
-        player.teleportTo(targetWorld, center.x(), center.y(), center.z(), Set.of(), player.getYRot(), player.getXRot(),
-                false);
-        targetWorld.playSound(null, target, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
-        targetWorld.sendParticles(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1f), center.x(),
-                center.y() + 1f, center.z(), 16, 0.5d, 0.5d, 0.5d, 0.1d);
-    }
-
-    // Remove a block that would suffocate the player, except those marked as
-    // unremoveable
-    private void clear(ServerLevel world, BlockPos pos) {
-        BlockState state = world.getBlockState(pos);
-        if (state.getCollisionShape(world, pos).isEmpty() || state.getDestroySpeed(world, pos) == -1)
-            return;
-
-        boolean unremoveable = Waystones.configuration.getInstance().safeTeleportUnremovableBlocks.stream()
-                .map(Identifier::tryParse).filter(Objects::nonNull)
-                .anyMatch(id -> BuiltInRegistries.BLOCK.getValue(id) == state.getBlock());
-        if (!unremoveable)
-            world.destroyBlock(pos, true);
+    /** In blocks, or empty in another dimension. */
+    public OptionalDouble getDistance(ServerPlayer player) {
+        return player.level().dimension().equals(world)
+                ? OptionalDouble.of(Math.sqrt(player.distanceToSqr(Vec3.atBottomCenterOf(pos))))
+                : OptionalDouble.empty();
     }
 
     public boolean canPlayerAccess(ServerPlayer player) {

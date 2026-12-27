@@ -76,12 +76,17 @@ public class WaystoneStorage extends SavedData {
     }
 
     public List<WaystoneRecord> getAccessibleWaystones(ServerPlayer player, WaystoneRecord record) {
-        // Get all waystones that the player can access
-        // Sorted by name, though prioritize server owned waystones
+        PlayerData data = this.players.computeIfAbsent(player.getUUID(), uuid -> new PlayerData());
+        Comparator<SortOrder.Entry> order = data.getSortOrder().comparator();
         return this.waystones.values().stream()
-                .filter(waystone -> waystone.canPlayerAccess(player) && waystone != record)
-                .sorted(Comparator.comparing(WaystoneRecord::getWaystoneName))
-                .sorted(Comparator.comparing((waystone) -> !waystone.getAccessSettings().isServerOwned())).toList();
+                .filter(waystone -> waystone.canPlayerAccess(player) && waystone != record).sorted((first,
+                        second) -> order.compare(sortEntry(player, data, first), sortEntry(player, data, second)))
+                .toList();
+    }
+
+    private static SortOrder.Entry sortEntry(ServerPlayer player, PlayerData data, WaystoneRecord record) {
+        return new SortOrder.Entry(record.getWaystoneName(), record.getAccessSettings().isServerOwned(),
+                data.isFavorite(record.getHash()), record.getDistance(player), data.getLastUsed(record.getHash()));
     }
 
     // Players the owner can pick: the ones already invited, the ones online and the
@@ -135,7 +140,7 @@ public class WaystoneStorage extends SavedData {
         String hash = record.getHash();
 
         for (PlayerData playerData : this.players.values()) {
-            playerData.discoveredWaystones.remove(hash);
+            playerData.forget(hash);
         }
     }
 

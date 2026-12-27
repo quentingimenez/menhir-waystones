@@ -14,6 +14,7 @@ import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneRecord.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
+import lol.sylvie.sswaystones.teleport.Teleporter;
 import lol.sylvie.sswaystones.util.NameGenerator;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -85,11 +86,11 @@ public class AccessGameTest {
         helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
         Vec3 start = player.position();
 
-        record.handleTeleport(player);
+        Teleporter.travel(player, record);
         helper.assertTrue(player.position().equals(start), "Teleported to a private waystone");
 
         record.getAccessSettings().setMode(PUBLIC);
-        record.handleTeleport(player);
+        Teleporter.travel(player, record);
         helper.assertTrue(player.position().closerThan(Vec3.atCenterOf(record.getPos()), 3), "Not teleported");
         helper.succeed();
     }
