@@ -19,10 +19,12 @@ import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,8 +75,14 @@ final class Fixtures {
         return add(helper, owner, name, relative, mode, Items.PLAYER_HEAD);
     }
 
+    // As when the mod of a dimension is gone
+    static WaystoneRecord addInLostDimension(GameTestHelper helper, BlockPos pos) {
+        ResourceKey<Level> lost = ResourceKey.create(Registries.DIMENSION, Identifier.parse("lost:world"));
+        return add(helper.getLevel().getServer(), OWNER, "Lost", pos, lost, AccessMode.PUBLIC, null);
+    }
+
     static void discover(ServerPlayer player, WaystoneRecord waystone) {
-        WaystoneStorage.getPlayerState(player).discoveredWaystones.add(waystone.getHash());
+        WaystoneStorage.getPlayerState(player).discover(waystone.getHash());
     }
 
     static void asOperator(ServerPlayer player, Runnable action) {

@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import lol.sylvie.sswaystones.block.ModBlocks;
@@ -213,6 +214,17 @@ public class SaveGameTest {
         Fixtures.discover(player, Fixtures.add(helper, Fixtures.OWNER, "Found", new BlockPos(3, 2, 3), DISCOVER));
         click(new JavaViewerGui(player, null), 0, ClickType.MOUSE_RIGHT_SHIFT);
         new Watcher(helper, storage).savedAfter("forgotten waystone", () -> click(openGui(player), 10));
+        helper.succeed();
+    }
+
+    // Opening a waystone used to write it once more each time
+    @GameTest
+    public void aWaystoneWrittenTwiceIsForgottenAtOnce(GameTestHelper helper) {
+        PlayerData data = load(helper, read(ORIGINAL)).getPlayers().get(PLAYER);
+        for (String hash : List.copyOf(data.getDiscoveredWaystones())) {
+            data.forget(hash);
+            helper.assertFalse(data.getDiscoveredWaystones().contains(hash), "Still remembered");
+        }
         helper.succeed();
     }
 }

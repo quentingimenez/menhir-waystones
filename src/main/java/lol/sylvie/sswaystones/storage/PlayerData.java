@@ -6,15 +6,16 @@ package lol.sylvie.sswaystones.storage;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 public class PlayerData {
-    public ArrayList<String> discoveredWaystones;
+    private final Set<String> discoveredWaystones;
     private final Set<String> favorites;
     private final Map<String, Long> lastUsed;
     private SortOrder sortOrder;
@@ -25,14 +26,24 @@ public class PlayerData {
 
     public PlayerData(List<String> discoveredWaystones, List<String> favorites, Map<String, Long> lastUsed,
             SortOrder sortOrder) {
-        this.discoveredWaystones = new ArrayList<>(discoveredWaystones);
+        // The original mod wrote the same waystone several times
+        this.discoveredWaystones = new LinkedHashSet<>(discoveredWaystones);
         this.favorites = new HashSet<>(favorites);
         this.lastUsed = new HashMap<>(lastUsed);
         this.sortOrder = sortOrder;
     }
 
-    public List<String> getDiscoveredWaystones() {
-        return discoveredWaystones;
+    public Set<String> getDiscoveredWaystones() {
+        return Collections.unmodifiableSet(discoveredWaystones);
+    }
+
+    public boolean hasDiscovered(String hash) {
+        return discoveredWaystones.contains(hash);
+    }
+
+    /** Whether it was new for the player. */
+    public boolean discover(String hash) {
+        return discoveredWaystones.add(hash);
     }
 
     public boolean isFavorite(String hash) {
@@ -71,7 +82,8 @@ public class PlayerData {
 
     // Everything but the first field is missing from the saves of the original mod
     public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(instance -> instance
-            .group(Codec.STRING.listOf().fieldOf("discovered_waystones").forGetter(PlayerData::getDiscoveredWaystones),
+            .group(Codec.STRING.listOf().fieldOf("discovered_waystones")
+                    .forGetter(data -> List.copyOf(data.discoveredWaystones)),
                     Codec.STRING.listOf().optionalFieldOf("favorites", List.of())
                             .forGetter(data -> List.copyOf(data.favorites)),
                     Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("last_used", Map.of())

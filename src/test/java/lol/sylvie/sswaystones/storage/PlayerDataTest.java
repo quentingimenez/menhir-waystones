@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class PlayerDataTest {
@@ -27,7 +27,7 @@ class PlayerDataTest {
     @Test
     void readsTheOriginalMod() {
         PlayerData data = read("{\"discovered_waystones\":[\"a\"]}");
-        assertEquals(List.of("a"), data.getDiscoveredWaystones());
+        assertEquals(Set.of("a"), data.getDiscoveredWaystones());
         assertEquals(SortOrder.NAME, data.getSortOrder());
         assertFalse(data.isFavorite("a"));
         assertEquals(0, data.getLastUsed("a"));
@@ -39,13 +39,13 @@ class PlayerDataTest {
     @Test
     void everythingIsSaved() {
         PlayerData data = new PlayerData();
-        data.discoveredWaystones.add("a");
+        data.discover("a");
         data.setFavorite("b", true);
         data.setLastUsed("c", 123_456_789_012L);
         data.setSortOrder(SortOrder.RECENT);
 
         PlayerData loaded = saveAndLoad(data);
-        assertEquals(List.of("a"), loaded.getDiscoveredWaystones());
+        assertEquals(Set.of("a"), loaded.getDiscoveredWaystones());
         assertTrue(loaded.isFavorite("b"));
         assertEquals(123_456_789_012L, loaded.getLastUsed("c"));
         assertEquals(SortOrder.RECENT, loaded.getSortOrder());
@@ -59,7 +59,7 @@ class PlayerDataTest {
     @Test
     void forgettingLeavesNothing() {
         PlayerData data = new PlayerData();
-        data.discoveredWaystones.add("a");
+        data.discover("a");
         data.setFavorite("a", true);
         data.setLastUsed("a", 5);
         data.forget("a");

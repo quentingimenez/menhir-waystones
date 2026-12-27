@@ -233,8 +233,7 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
             return;
         }
 
-        if (!playerData.discoveredWaystones.contains(waystoneHash) || newlyCreated) {
-            playerData.discoveredWaystones.add(waystoneHash);
+        if (playerData.discover(waystoneHash) || newlyCreated) {
             player.sendSystemMessage(Component
                     .translatable("message.sswaystones.discovered",
                             record.getWaystoneText().copy().withStyle(ChatFormatting.BOLD, ChatFormatting.GOLD))

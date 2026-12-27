@@ -118,7 +118,7 @@ public final class WaystoneRecord {
     }
 
     private boolean isDiscoveredBy(ServerPlayer player) {
-        return WaystoneStorage.getPlayerState(player).discoveredWaystones.contains(this.getHash());
+        return WaystoneStorage.getPlayerState(player).hasDiscovered(this.getHash());
     }
 
     public boolean canPlayerEdit(ServerPlayer player) {
