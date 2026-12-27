@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.config.Configuration;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
@@ -51,7 +52,9 @@ public class ConfigGameTest {
     public void theDefaultsNeverMove(GameTestHelper helper) {
         withFile(helper, "defaults.json", (file, configuration) -> {
             configuration.load();
-            helper.assertValueEqual(json(configuration, file), JsonParser.parseString(DEFAULTS), "file");
+            helper.assertTrue(Files.exists(file), "No file to edit");
+            helper.assertValueEqual(JsonParser.parseString(Files.readString(file)), JsonParser.parseString(DEFAULTS),
+                    "file");
         });
     }
 
@@ -95,6 +98,7 @@ public class ConfigGameTest {
             helper.assertValueEqual(configuration.getInstance().xpCost, 3, "price");
             helper.assertValueEqual(configuration.getInstance().crossDimensionXpCost, 1, "other price");
             helper.assertTrue(configuration.getInstance().safeTeleport, "Default lost");
+            helper.assertTrue(Files.readString(file).contains("paranoid_teleport"), "The file does not show them");
         });
     }
 
@@ -106,7 +110,25 @@ public class ConfigGameTest {
                 Files.writeString(file, text);
                 configuration.load();
                 helper.assertValueEqual(configuration.getInstance().xpCost, 7, "price after reading " + text);
+                helper.assertValueEqual(Files.readString(file), text, "file, which can still be repaired");
             }
         });
+    }
+
+    @GameTest
+    public void changingAnOptionWritesIt(GameTestHelper helper) {
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("sswaystones.json");
+        try {
+            Fixtures.configured(config -> {
+            }, () -> CommandGameTest.run(helper, "config set waystone_limit 12"));
+            int written = JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("waystone_limit")
+                    .getAsInt();
+            helper.assertValueEqual(written, 12, "option in the file");
+        } catch (IOException exception) {
+            throw new IllegalStateException(exception);
+        } finally {
+            Waystones.configuration.save();
+        }
+        helper.succeed();
     }
 }

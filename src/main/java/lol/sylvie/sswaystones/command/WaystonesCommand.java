@@ -199,6 +199,7 @@ public class WaystonesCommand {
                                 Component.translatable("command.sswaystones.config_set_invalid_type"));
                     }
 
+                    Waystones.configuration.save();
                     NameGenerator.reloadFiles();
 
                     context.getSource()

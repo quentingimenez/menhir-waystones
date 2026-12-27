@@ -6,7 +6,7 @@ package lol.sylvie.sswaystones.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonSyntaxException;
+import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
 import java.io.*;
 import java.nio.file.Path;
@@ -39,20 +39,31 @@ public class Configuration {
         }
     }
 
+    /**
+     * Also writes the options missing from the file, but never touches a file with
+     * a mistake in it: its owner can still repair it.
+     */
     public void load() {
-        try (FileReader reader = new FileReader(configFile)) {
-            Instance loaded = GSON.fromJson(reader, Instance.class);
-            if (loaded != null)
-                instance = loaded;
-        } catch (FileNotFoundException ignored) {
-        } catch (IOException exception) {
-            Waystones.LOGGER.warn("Could not load configuration from disk!", exception);
-        } catch (JsonSyntaxException exception) {
-            Waystones.LOGGER.warn("Invalid configuration!", exception);
-        }
+        if (this.read())
+            this.save();
 
         // Also needed on the very first start, when there is no file yet
         NameGenerator.reloadFiles();
+    }
+
+    private boolean read() {
+        if (!configFile.exists())
+            return true;
+        try (FileReader reader = new FileReader(configFile)) {
+            Instance loaded = GSON.fromJson(reader, Instance.class);
+            if (loaded == null)
+                return false;
+            instance = loaded;
+            return true;
+        } catch (IOException | JsonParseException exception) {
+            Waystones.LOGGER.warn("Could not read {}, its options are ignored", configFile, exception);
+            return false;
+        }
     }
 
     // Configuration instance
