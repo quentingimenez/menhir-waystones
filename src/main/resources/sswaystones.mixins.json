@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "lol.sylvie.sswaystones.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "JigsawPlacerMixin",
+    "LevelChunkMixin",
+    "PlayerMixin",
+    "StructureTemplatePoolAccessor",
+    "compat.DataFixersMixin"
+  ],
+  "client": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  }
+}

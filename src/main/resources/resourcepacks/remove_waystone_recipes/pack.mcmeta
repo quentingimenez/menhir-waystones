@@ -1,0 +1,15 @@
+{
+  "pack": {
+    "description": "Remove all Server-Side Waystones recipes",
+    "min_format": 94.1,
+    "max_format": 97.1
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "sswaystones",
+        "path": "recipe/.*"
+      }
+    ]
+  }
+}
