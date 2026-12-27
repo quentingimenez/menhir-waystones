@@ -6,7 +6,7 @@ package lol.sylvie.sswaystones.gametest;
 
 import static lol.sylvie.sswaystones.storage.AccessMode.*;
 
-import lol.sylvie.sswaystones.Waystones;
+import java.util.List;
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
@@ -15,7 +15,10 @@ import lol.sylvie.sswaystones.teleport.Teleporter;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,6 +26,8 @@ import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -114,10 +119,7 @@ public class TeleportGameTest {
     public void onlyPaysForARealTravel(GameTestHelper helper) {
         WaystoneRecord record = waystone(helper, Direction.EAST);
         ServerPlayer player = traveller(helper);
-        var config = Waystones.configuration.getInstance();
-        int cost = config.xpCost;
-        config.xpCost = 2;
-        try {
+        Fixtures.configured(config -> config.xpCost = 2, () -> {
             helper.assertFalse(Teleporter.travel(player, record), "Left without the levels");
             player.giveExperienceLevels(5);
             Teleporter.travel(player, record);
@@ -126,9 +128,89 @@ public class TeleportGameTest {
             helper.setBlock(WAYSTONE, Blocks.AIR);
             helper.assertFalse(Teleporter.travel(player, record), "Left for a missing waystone");
             helper.assertValueEqual(player.experienceLevel, 3, "levels after a refusal");
-        } finally {
-            config.xpCost = cost;
-        }
+        });
+        helper.succeed();
+    }
+
+    @GameTest
+    public void anotherDimensionHasItsOwnPrice(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = Fixtures.survivor(helper);
+        var server = helper.getLevel().getServer();
+        WaystoneRecord near = Fixtures.add(helper, Fixtures.OWNER, "Near", WAYSTONE, PUBLIC);
+        WaystoneRecord far = Fixtures.add(server, Fixtures.OWNER, "Far", WAYSTONE, Level.NETHER, PUBLIC, null);
+        helper.assertValueEqual(near.getXpCost(player), 0, "price by default");
+        helper.assertValueEqual(far.getXpCost(player), 1, "price of another dimension by default");
+        Fixtures.configured(config -> {
+            config.xpCost = 3;
+            config.crossDimensionXpCost = 4;
+        }, () -> {
+            helper.assertValueEqual(near.getXpCost(player), 3, "price");
+            helper.assertValueEqual(far.getXpCost(player), 4, "price of another dimension");
+            player.setGameMode(GameType.CREATIVE);
+            helper.assertValueEqual(far.getXpCost(player), 0, "price in creative mode");
+        });
+        helper.succeed();
+    }
+
+    // Like on a server which lost the mod of a dimension
+    @GameTest
+    public void aMissingDimensionIsRefused(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = traveller(helper);
+        player.giveExperienceLevels(5);
+        ResourceKey<Level> lost = ResourceKey.create(Registries.DIMENSION, Identifier.parse("lost:world"));
+        WaystoneRecord record = Fixtures.add(helper.getLevel().getServer(), Fixtures.OWNER, "Far", WAYSTONE, lost,
+                PUBLIC, null);
+        helper.assertFalse(Teleporter.travel(player, record), "Left for nowhere");
+        helper.assertValueEqual(player.experienceLevel, 5, "levels");
+        helper.assertValueEqual(storage.getWaystones().size(), 1, "waystones");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void missingWaystonesAreForgottenWhenAsked(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        WaystoneRecord record = waystone(helper, Direction.EAST);
+        helper.setBlock(WAYSTONE, Blocks.STONE);
+        Fixtures.add(helper, Fixtures.OWNER, "Target", WAYSTONE, PUBLIC);
+        ServerPlayer player = traveller(helper);
+        Fixtures.configured(config -> config.removeInvalidWaystones = false, () -> {
+            helper.assertTrue(Teleporter.travel(player, record), "Refused");
+            helper.assertFalse(storage.getWaystones().isEmpty(), "Forgotten");
+        });
+        helper.assertFalse(Teleporter.travel(player, record), "Left for a missing waystone");
+        helper.assertTrue(storage.getWaystones().isEmpty(), "Still recorded");
+        helper.succeed();
+    }
+
+    private static WaystoneRecord walledIn(GameTestHelper helper) {
+        WaystoneRecord record = waystone(helper, Direction.EAST);
+        for (BlockPos pos : BlockPos.betweenClosed(3, 1, 3, 5, 5, 5))
+            if (pos.getX() != 4 || pos.getZ() != 4 || pos.getY() > 3)
+                helper.setBlock(pos, Blocks.STONE);
+        return record;
+    }
+
+    @GameTest
+    public void nothingIsBrokenWithoutParanoia(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        WaystoneRecord record = walledIn(helper);
+        Fixtures.configured(config -> config.safeTeleport = false,
+                () -> helper.assertTrue(Teleporter.travel(traveller(helper), record), "Refused"));
+        helper.assertBlockPresent(Blocks.STONE, WAYSTONE.above(2));
+        helper.succeed();
+    }
+
+    @GameTest
+    public void protectedBlocksStay(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        WaystoneRecord record = walledIn(helper);
+        helper.setBlock(WAYSTONE.above(3), Blocks.DIRT);
+        Fixtures.configured(config -> config.safeTeleportUnremovableBlocks = List.of("minecraft:stone", "not an id"),
+                () -> Teleporter.travel(traveller(helper), record));
+        helper.assertBlockPresent(Blocks.STONE, WAYSTONE.above(2));
+        helper.assertBlockPresent(Blocks.AIR, WAYSTONE.above(3));
         helper.succeed();
     }
 

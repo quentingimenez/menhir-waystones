@@ -1,0 +1,151 @@
+/*
+  This file is licensed under the MIT License!
+  https://github.com/sylvxa/sswaystones/blob/main/LICENSE
+*/
+package lol.sylvie.sswaystones.gametest;
+
+import eu.pb4.polymer.core.api.item.PolymerItem;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import lol.sylvie.sswaystones.Waystones;
+import lol.sylvie.sswaystones.block.WaystoneBlock;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+
+/**
+ * Worlds, data packs and resource packs refer to these names: they can never
+ * change, so they are written here in full.
+ */
+public class RegistryGameTest {
+    private static final List<String> WAYSTONES = List.of("waystone", "deepslate_bricks_waystone",
+            "tuff_bricks_waystone", "mud_bricks_waystone", "resin_bricks_waystone", "sandstone_waystone",
+            "red_sandstone_waystone", "prismarine_waystone", "nether_bricks_waystone", "red_nether_bricks_waystone",
+            "polished_blackstone_bricks_waystone", "end_stone_bricks_waystone", "andesite_waystone",
+            "copper_block_waystone", "quartz_block_waystone");
+    private static final String PORTABLE = "portable_waystone";
+
+    private static Set<String> with(String... others) {
+        return Stream.concat(WAYSTONES.stream(), Stream.of(others)).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private static Set<String> ours(Stream<Identifier> ids) {
+        return ids.filter(id -> id.getNamespace().equals("sswaystones")).map(Identifier::getPath)
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private static Set<String> ours(Registry<?> registry) {
+        return ours(registry.keySet().stream());
+    }
+
+    private static Block block(String name) {
+        return BuiltInRegistries.BLOCK.getValue(Waystones.id(name));
+    }
+
+    private static Item item(String name) {
+        return BuiltInRegistries.ITEM.getValue(Waystones.id(name));
+    }
+
+    @GameTest
+    public void everythingKeepsItsName(GameTestHelper helper) {
+        helper.assertValueEqual(ours(BuiltInRegistries.BLOCK), with(), "blocks");
+        helper.assertValueEqual(ours(BuiltInRegistries.ITEM), with(PORTABLE), "items");
+        helper.assertValueEqual(ours(BuiltInRegistries.BLOCK_ENTITY_TYPE), Set.of("waystone_block_entity"),
+                "block entities");
+        helper.assertValueEqual(ours(helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
+                .map(recipe -> recipe.id().identifier())), with(PORTABLE), "recipes");
+        helper.succeed();
+    }
+
+    // What is read from a world where the property does not exist yet
+    @GameTest
+    public void blocksKeepTheirDefaults(GameTestHelper helper) {
+        for (String name : WAYSTONES) {
+            BlockState state = block(name).defaultBlockState();
+            helper.assertValueEqual(state.getValue(WaystoneBlock.HALF), DoubleBlockHalf.LOWER, "half of " + name);
+            helper.assertValueEqual(state.getValue(WaystoneBlock.FACING), Direction.NORTH, "front of " + name);
+            helper.assertValueEqual(block(name).getExplosionResistance(), 1200f, "resistance of " + name);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void everyLowerHalfDropsItsItem(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+        for (String name : WAYSTONES) {
+            BlockState lower = block(name).defaultBlockState();
+            List<ItemStack> drops = Block.getDrops(lower, helper.getLevel(), pos, null, null, ItemStack.EMPTY);
+            helper.assertTrue(drops.size() == 1 && drops.getFirst().is(item(name)), name + " drops " + drops);
+            BlockState upper = lower.setValue(WaystoneBlock.HALF, DoubleBlockHalf.UPPER);
+            helper.assertTrue(Block.getDrops(upper, helper.getLevel(), pos, null, null, ItemStack.EMPTY).isEmpty(),
+                    "Upper half of " + name);
+        }
+        helper.succeed();
+    }
+
+    // Resource packs recognize the items by this text
+    @GameTest
+    public void itemsTellTheirNameToThePlayers(GameTestHelper helper) {
+        for (String name : with(PORTABLE)) {
+            ItemStack shown = ((PolymerItem) item(name)).getPolymerItemStack(new ItemStack(item(name)),
+                    TooltipFlag.NORMAL, PacketContext.get(), helper.getLevel().registryAccess());
+            helper.assertValueEqual(shown.get(DataComponents.CUSTOM_MODEL_DATA).strings(),
+                    List.of("sswaystones:" + name), "model of " + name);
+            helper.assertFalse(shown.has(DataComponents.EQUIPPABLE), "A waystone is not a hat: " + name);
+        }
+        helper.assertTrue(shownAs(PORTABLE) == Items.ENDER_EYE, "Look of the portable waystone");
+        helper.assertTrue(shownAs("waystone") == Items.PLAYER_HEAD, "Look of an engraved waystone");
+        helper.assertTrue(shownAs("mud_bricks_waystone") == Items.MUD_BRICKS, "Look of a plain waystone");
+        helper.succeed();
+    }
+
+    private static Item shownAs(String name) {
+        return ((PolymerItem) item(name)).getPolymerItem(new ItemStack(item(name)), PacketContext.get());
+    }
+
+    @GameTest
+    public void villagesMayHaveAWaystone(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Registry<StructureTemplatePool> pools = server.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        for (String biome : List.of("desert", "plains", "savanna", "snowy", "taiga")) {
+            Identifier structure = Waystones.id("village/" + biome + "/waystone");
+            StructureTemplatePool pool = pools
+                    .getValue(Identifier.withDefaultNamespace("village/" + biome + "/terminators"));
+            long chances = pool.getShuffledTemplates(helper.getLevel().getRandom()).stream()
+                    .filter(piece -> piece instanceof SinglePoolElement single
+                            && single.getTemplateLocation().equals(structure))
+                    .count();
+            helper.assertValueEqual(chances, 4L, "chances in " + biome);
+
+            var template = server.getStructureTemplateManager().get(structure).orElseThrow();
+            Set<Block> built = new HashSet<>();
+            for (String name : WAYSTONES)
+                if (!template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block(name)).isEmpty())
+                    built.add(block(name));
+            helper.assertValueEqual(built.size(), 1, "waystones in the structure of " + biome);
+        }
+        helper.succeed();
+    }
+}

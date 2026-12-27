@@ -21,15 +21,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 public class AccessGameTest {
     private static final BlockPos WAYSTONE = new BlockPos(3, 2, 3);
 
-    // The tests share the list of waystones: each one starts by clearing it and
-    // ends in the
-    // same tick, so they never overlap
     @GameTest
     public void discoveredWaystoneIsListed(GameTestHelper helper) {
         WaystoneStorage storage = Fixtures.emptyStorage(helper);
@@ -62,7 +60,7 @@ public class AccessGameTest {
         helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
 
         helper.useBlock(WAYSTONE, player);
-        helper.assertFalse(WaystoneStorage.getPlayerState(player).discoveredWaystones.contains(record.getHash()),
+        helper.assertFalse(WaystoneStorage.getPlayerState(player).getDiscoveredWaystones().contains(record.getHash()),
                 "Touching a private waystone must not discover it");
         helper.assertTrue(storage.getAccessibleWaystones(player, null).isEmpty(), "Private waystone listed");
 
@@ -144,8 +142,53 @@ public class AccessGameTest {
     }
 
     @GameTest
+    public void theLimitCountsTheWaystonesOfThePlayer(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Fixtures.add(helper, Fixtures.OWNER, "Theirs", WAYSTONE.above(5), PUBLIC);
+        Fixtures.configured(config -> config.waystoneLimit = 1, () -> {
+            WaystoneRecord first = create(helper, storage, player, 0);
+            helper.assertTrue(first != null, "Stopped by the waystone of somebody else");
+            helper.assertTrue(create(helper, storage, player, 1) == null, "Limit ignored");
+            first.getAccessSettings().setServerOwned(true);
+            helper.assertTrue(create(helper, storage, player, 1) != null, "Stopped by a server waystone");
+            helper.assertTrue(create(helper, storage, player, 2) == null, "Limit ignored");
+            Fixtures.asOperator(player,
+                    () -> helper.assertTrue(create(helper, storage, player, 2) != null, "Operators have no limit"));
+        });
+        helper.assertTrue(create(helper, storage, player, 3) != null, "Limited by default");
+        helper.assertValueEqual(storage.getWaystones().size(), 5, "waystones");
+        helper.succeed();
+    }
+
+    private static WaystoneRecord create(GameTestHelper helper, WaystoneStorage storage, ServerPlayer player,
+            int height) {
+        return storage.createWaystone(helper.absolutePos(WAYSTONE.above(height)), helper.getLevel(), player);
+    }
+
+    @GameTest
+    public void newWaystonesAreToDiscover(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord record = create(helper, storage, player, 0);
+        helper.assertValueEqual(record.getOwnerUUID(), player.getUUID(), "owner");
+        helper.assertValueEqual(record.getAccessSettings().getMode(), DISCOVER, "mode");
+        helper.assertValueEqual(record.getIcon(), Items.PLAYER_HEAD, "icon");
+        helper.assertTrue(WaystoneStorage.getPlayerState(player).getDiscoveredWaystones().contains(record.getHash()),
+                "Not known by its owner");
+        helper.succeed();
+    }
+
+    @GameTest
     public void namesAreReadyOnTheFirstStart(GameTestHelper helper) {
-        helper.assertFalse(NameGenerator.generateName().contains("MISSINGNO"), "Names were not loaded");
+        for (String language : List.of("en_us", "fr_fr", "ru_ru", "en_ud"))
+            Fixtures.configured(config -> config.randomGeneratedNameLanguage = language, () -> {
+                NameGenerator.reloadFiles();
+                String name = NameGenerator.generateName();
+                helper.assertFalse(name.contains("MISSINGNO"), "No names in " + language);
+                helper.assertTrue(language.equals("en_ud") || Character.isUpperCase(name.codePointAt(0)), name);
+            });
+        NameGenerator.reloadFiles();
         helper.succeed();
     }
 }

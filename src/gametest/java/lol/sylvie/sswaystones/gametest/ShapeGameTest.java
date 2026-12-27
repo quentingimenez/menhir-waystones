@@ -68,7 +68,7 @@ public class ShapeGameTest {
         helper.assertValueEqual(helper.getBlockState(LOWER).getValue(WaystoneBlock.FACING), Direction.EAST, "front");
         helper.assertTrue(isHalf(helper, LOWER, DoubleBlockHalf.LOWER), "No lower half");
         helper.assertTrue(isHalf(helper, UPPER, DoubleBlockHalf.UPPER), "No upper half");
-        helper.assertValueEqual(storage.waystones.size(), 1, "waystones");
+        helper.assertValueEqual(storage.getWaystones().size(), 1, "waystones");
         helper.succeed();
     }
 
@@ -80,7 +80,7 @@ public class ShapeGameTest {
         useItem(helper, helper.makeMockServerPlayerInLevel());
         helper.assertBlockPresent(Blocks.AIR, LOWER);
         helper.assertBlockPresent(Blocks.STONE, UPPER);
-        helper.assertTrue(storage.waystones.isEmpty(), "Waystone recorded without a block");
+        helper.assertTrue(storage.getWaystones().isEmpty(), "Waystone recorded without a block");
         helper.succeed();
     }
 
@@ -92,7 +92,7 @@ public class ShapeGameTest {
         place(helper);
         helper.useBlock(UPPER, player);
         helper.assertTrue(storage.getAccessibleWaystones(player, null).equals(List.of(record)), "Not discovered");
-        helper.assertValueEqual(storage.waystones.size(), 1, "waystones");
+        helper.assertValueEqual(storage.getWaystones().size(), 1, "waystones");
         helper.succeed();
     }
 
@@ -105,7 +105,7 @@ public class ShapeGameTest {
         player.gameMode.destroyBlock(helper.absolutePos(half));
         helper.assertBlockPresent(Blocks.AIR, LOWER);
         helper.assertBlockPresent(Blocks.AIR, UPPER);
-        helper.assertTrue(storage.waystones.isEmpty(), "Waystone still recorded");
+        helper.assertTrue(storage.getWaystones().isEmpty(), "Waystone still recorded");
         int count = helper.getEntities(EntityTypes.ITEM).stream().filter(item -> item.getItem().is(ModItems.WAYSTONE))
                 .mapToInt(item -> item.getItem().getCount()).sum();
         helper.assertValueEqual(count, drops, "dropped waystones");
@@ -238,7 +238,6 @@ public class ShapeGameTest {
                 helper.getBlockState(half), progress);
     }
 
-    // Other tests empty the storage: everything happens in one tick
     @GameTest
     public void theNameAboveFollowsTheSettings(GameTestHelper helper) {
         helper.setBlock(LOWER, ModBlocks.WAYSTONE);

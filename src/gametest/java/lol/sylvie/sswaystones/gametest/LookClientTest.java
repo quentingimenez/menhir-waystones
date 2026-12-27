@@ -137,8 +137,10 @@ public class LookClientTest implements FabricClientGameTest {
         context.takeScreenshot("renamed");
         server.runOnServer(minecraft -> {
             WaystoneStorage storage = WaystoneStorage.getServerState(minecraft);
-            check(storage.waystones.values().stream().anyMatch(record -> record.getWaystoneName().equals("Port du nord")
-                    && record.getIcon() == IconChoices.ALL.get(6)), "Not renamed");
+            check(storage.getWaystones().values().stream()
+                    .anyMatch(record -> record.getWaystoneName().equals("Port du nord")
+                            && record.getIcon() == IconChoices.ALL.get(6)),
+                    "Not renamed");
             ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
             for (int i = 0; i < 100; i++)
                 add(storage, player, "Zone " + i, new BlockPos(i, 100, 5000), Level.OVERWORLD,
@@ -150,7 +152,7 @@ public class LookClientTest implements FabricClientGameTest {
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);
         hover(context, 6, 8, 8, "page_middle");
-        server.runOnServer(minecraft -> WaystoneStorage.getServerState(minecraft).waystones.values()
+        server.runOnServer(minecraft -> WaystoneStorage.getServerState(minecraft).getWaystones().values()
                 .removeIf(record -> record.getWaystoneName().startsWith("Zone")));
         context.setScreen(() -> null);
         look(server, 5, GROUND, 4.5, 200, -5);

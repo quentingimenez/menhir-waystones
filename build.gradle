@@ -119,6 +119,11 @@ fabricApi {
 	}
 }
 
+dependencies {
+	// The windows of the Bedrock players are tested without their mod
+	gametestImplementation "org.geysermc.floodgate:api:${project.floodgate_version}"
+}
+
 spotless {
 	format 'misc', {
 		// define the files to apply `misc` to
