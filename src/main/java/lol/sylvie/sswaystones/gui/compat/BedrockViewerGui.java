@@ -11,7 +11,7 @@ import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
-import lol.sylvie.sswaystones.teleport.Departures;
+import lol.sylvie.sswaystones.teleport.Teleporter;
 import lol.sylvie.sswaystones.util.NameGenerator;
 import lol.sylvie.sswaystones.util.WaystoneNames;
 import lol.sylvie.sswaystones.util.WaystonePermissions;
@@ -77,7 +77,7 @@ public class BedrockViewerGui {
             int selectedIndex = response.clickedButtonId();
             if (selectedIndex < accessible.size()) {
                 WaystoneRecord selectedWaystone = accessible.get(selectedIndex);
-                Departures.request(player, selectedWaystone);
+                Teleporter.request(player, selectedWaystone);
                 return;
             }
 

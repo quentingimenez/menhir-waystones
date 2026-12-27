@@ -11,7 +11,6 @@ import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
-import lol.sylvie.sswaystones.teleport.Departures;
 import lol.sylvie.sswaystones.teleport.Teleporter;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -31,7 +30,6 @@ public class TeleportGameTest {
     private static final BlockPos WAYSTONE = new BlockPos(4, 2, 4);
     // Far enough for the arrival to be another place, near enough to stay loaded
     private static final BlockPos START = new BlockPos(4, 20, 4);
-    private static final int DELAY = 40;
 
     private static WaystoneRecord waystone(GameTestHelper helper, Direction front) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 1, 8))
@@ -51,49 +49,6 @@ public class TeleportGameTest {
 
     private static boolean isAt(GameTestHelper helper, Vec3 position, BlockPos pos) {
         return position.closerThan(Vec3.atBottomCenterOf(helper.absolutePos(pos)), 0.6);
-    }
-
-    @GameTest(maxTicks = 80)
-    public void leavesAfterStandingStill(GameTestHelper helper) {
-        WaystoneRecord record = waystone(helper, Direction.EAST);
-        ServerPlayer player = traveller(helper);
-        Departures.request(player, record);
-        helper.assertTrue(isAt(helper, player.position(), START), "Left right away");
-        helper.runAfterDelay(DELAY - 5,
-                () -> helper.assertTrue(isAt(helper, player.position(), START), "Left too early"));
-        helper.runAfterDelay(DELAY + 5, () -> {
-            helper.assertTrue(isAt(helper, player.position(), WAYSTONE.east()), "Not arrived");
-            helper.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 80)
-    public void movingCancels(GameTestHelper helper) {
-        WaystoneRecord record = waystone(helper, Direction.EAST);
-        ServerPlayer player = traveller(helper);
-        Departures.request(player, record);
-        helper.runAfterDelay(10, () -> player.teleportTo(player.getX() + 1, player.getY(), player.getZ()));
-        helper.runAfterDelay(12, () -> player.teleportTo(player.getX() - 1, player.getY(), player.getZ()));
-        helper.runAfterDelay(DELAY + 20, () -> {
-            helper.assertTrue(isAt(helper, player.position(), START), "Left after moving");
-            helper.succeed();
-        });
-    }
-
-    @GameTest(maxTicks = 80)
-    public void beingHurtCancels(GameTestHelper helper) {
-        WaystoneRecord record = waystone(helper, Direction.EAST);
-        ServerPlayer player = traveller(helper);
-        Departures.request(player, record);
-        helper.runAfterDelay(10, () -> {
-            float health = player.getHealth();
-            player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().magic(), 1);
-            helper.assertTrue(player.getHealth() < health, "The test needs a player who can be hurt");
-        });
-        helper.runAfterDelay(DELAY + 20, () -> {
-            helper.assertTrue(isAt(helper, player.position(), START), "Left after being hurt");
-            helper.succeed();
-        });
     }
 
     @GameTest
@@ -165,8 +120,6 @@ public class TeleportGameTest {
         try {
             helper.assertFalse(Teleporter.travel(player, record), "Left without the levels");
             player.giveExperienceLevels(5);
-            Departures.request(player, record);
-            helper.assertValueEqual(player.experienceLevel, 5, "levels while waiting");
             Teleporter.travel(player, record);
             helper.assertValueEqual(player.experienceLevel, 3, "levels after leaving");
 

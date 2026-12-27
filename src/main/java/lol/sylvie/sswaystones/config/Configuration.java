@@ -65,10 +65,6 @@ public class Configuration {
         @Description(translation = "config.sswaystones.cross_dimension_xp_cost")
         public int crossDimensionXpCost = 1;
 
-        @SerializedName("teleport_delay")
-        @Description(translation = "config.sswaystones.teleport_delay")
-        public int teleportDelay = 2;
-
         @SerializedName("combat_cooldown")
         @Description(translation = "config.sswaystones.combat_cooldown")
         public int combatCooldown = 0;

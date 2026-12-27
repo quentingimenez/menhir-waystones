@@ -91,11 +91,7 @@
   "gui.sswaystones.empty.description": "Touch the ones you find to add them here",
   "gui.sswaystones.settings.description": "Name, icon and access",
   "gui.sswaystones.settings.title": "Settings: %s",
-  "message.sswaystones.departure": "Leaving for %s, stand still…",
-  "error.sswaystones.departure_moved": "Departure cancelled: you moved",
-  "error.sswaystones.departure_hurt": "Departure cancelled: you were hurt",
   "error.sswaystones.no_room_for_mount": "No room for your mount over there!",
-  "config.sswaystones.teleport_delay": "Seconds to stand still before leaving. (0 to disable)",
   "gui.sswaystones.icon.current": "Current icon",
   "gui.sswaystones.icon.owner": "Head of the owner"
 }

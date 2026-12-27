@@ -203,8 +203,6 @@ public class LookClientTest implements FabricClientGameTest {
         hover(context, 6, 1, 0, "menu_nether");
         context.getInput().pressMouse(LEFT_BUTTON);
         context.runOnClient(client -> client.gui.hud.toggle());
-        context.waitTicks(20);
-        context.takeScreenshot("waiting");
         context.waitTicks(100);
         context.takeScreenshot("nether");
         server.runOnServer(minecraft -> {

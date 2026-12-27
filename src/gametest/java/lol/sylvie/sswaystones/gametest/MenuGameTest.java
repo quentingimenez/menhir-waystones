@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
-import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.gui.IconChoices;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
@@ -311,14 +310,7 @@ public class MenuGameTest {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
         Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE, PUBLIC);
-        var config = Waystones.configuration.getInstance();
-        int delay = config.teleportDelay;
-        config.teleportDelay = 0;
-        try {
-            click(new JavaViewerGui(player, null), 0);
-        } finally {
-            config.teleportDelay = delay;
-        }
+        click(new JavaViewerGui(player, null), 0);
         helper.assertTrue(player.position().closerThan(Vec3.atCenterOf(helper.absolutePos(WAYSTONE)), 3), "Stayed");
         helper.succeed();
     }

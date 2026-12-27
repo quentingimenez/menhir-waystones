@@ -91,11 +91,7 @@
   "gui.sswaystones.empty.description": "Touche celles que tu trouves pour les ajouter ici",
   "gui.sswaystones.settings.description": "Nom, icône et accès",
   "gui.sswaystones.settings.title": "Réglages : %s",
-  "message.sswaystones.departure": "Départ vers %s, ne bouge pas…",
-  "error.sswaystones.departure_moved": "Départ annulé : tu as bougé",
-  "error.sswaystones.departure_hurt": "Départ annulé : tu as pris un coup",
   "error.sswaystones.no_room_for_mount": "Pas assez de place pour ta monture là-bas !",
-  "config.sswaystones.teleport_delay": "Secondes à rester immobile avant le départ. (0 pour désactiver)",
   "gui.sswaystones.icon.current": "Icône actuelle",
   "gui.sswaystones.icon.owner": "Tête du propriétaire"
 }

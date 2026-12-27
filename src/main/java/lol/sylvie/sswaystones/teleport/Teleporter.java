@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -39,7 +40,7 @@ public final class Teleporter {
     }
 
     /** Whether the player may go there now. Tells them why when they may not. */
-    public static boolean check(ServerPlayer player, WaystoneRecord waystone) {
+    private static boolean check(ServerPlayer player, WaystoneRecord waystone) {
         // The access may have changed while the menu was open
         if (!waystone.canPlayerAccess(player))
             return refuse(player, Component.translatable("error.sswaystones.private_waystone"));
@@ -65,6 +66,15 @@ public final class Teleporter {
     private static boolean refuse(ServerPlayer player, Component reason) {
         player.sendOverlayMessage(reason.copy().withStyle(ChatFormatting.RED));
         return false;
+    }
+
+    public static void request(ServerPlayer player, WaystoneRecord waystone) {
+        // Run on main thread to avoid a race condition for Geyser players
+        MinecraftServer server = player.level().getServer();
+        if (server.isSameThread())
+            travel(player, waystone);
+        else
+            server.execute(() -> travel(player, waystone));
     }
 
     public static boolean travel(ServerPlayer player, WaystoneRecord waystone) {

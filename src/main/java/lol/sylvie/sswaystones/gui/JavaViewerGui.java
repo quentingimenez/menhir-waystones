@@ -15,7 +15,7 @@ import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.SortOrder;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
-import lol.sylvie.sswaystones.teleport.Departures;
+import lol.sylvie.sswaystones.teleport.Teleporter;
 import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
@@ -126,7 +126,7 @@ public class JavaViewerGui extends SimpleGui {
                 .setLore(lore).hideDefaultTooltip().glow(serverOwned).setCallback((index, type, action, gui) -> {
                     if (type.isLeft) {
                         gui.close();
-                        Departures.request(player, record);
+                        Teleporter.request(player, record);
                     } else if (type.isRight && !type.shift) {
                         data.setFavorite(record.getHash(), !favorite);
                         this.saveAndUpdate();
