@@ -7,7 +7,9 @@ package lol.sylvie.sswaystones.gui;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import eu.pb4.sgui.api.gui.*;
+import java.util.ArrayList;
 import java.util.List;
+import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -15,13 +17,15 @@ import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.item.component.ResolvableProfile;
 import org.jetbrains.annotations.Nullable;
 
 public class JavaViewerGui extends SimpleGui {
@@ -38,19 +42,16 @@ public class JavaViewerGui extends SimpleGui {
 
         WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
         this.accessible = storage.getAccessibleWaystones(player, waystone);
-        this.maxPages = Math.max(Math.ceilDiv(this.accessible.size(), ITEMS_PER_PAGE), 1);
+        this.maxPages = Pagination.pageCount(this.accessible.size(), ITEMS_PER_PAGE);
 
         this.updateMenu();
     }
 
     public void updateMenu() {
-        // If there are no other waystones this will display as 0
-        if (waystone != null) {
-            this.setTitle(Component.literal(String.format("%s [%s] (%s/%s)", waystone.getWaystoneName(),
-                    waystone.getOwnerName(), pageIndex + 1, maxPages)));
-        } else {
-            this.setTitle(Component.literal(String.format("Waystones (%s/%s)", pageIndex + 1, maxPages)));
-        }
+        String title = waystone == null
+                ? "Waystones"
+                : String.format("%s [%s]", waystone.getWaystoneName(), waystone.getOwnerName());
+        this.setTitle(Component.literal(Pagination.title(title, pageIndex, maxPages)));
 
         int offset = ITEMS_PER_PAGE * pageIndex;
 
@@ -65,7 +66,7 @@ public class JavaViewerGui extends SimpleGui {
                 break;
 
             GuiElementBuilder element = new GuiElementBuilder(record.getIconOrHead(player.level().getServer()))
-                    .setName(record.getWaystoneText().copy().withStyle(ChatFormatting.YELLOW));
+                    .setName(record.getWaystoneText().copy().withStyle(ChatFormatting.YELLOW)).hideDefaultTooltip();
 
             if (!record.getAccessSettings().isServerOwned())
                 element.setLore(List.of(Component.nullToEmpty(record.getOwnerName())));
@@ -75,9 +76,7 @@ public class JavaViewerGui extends SimpleGui {
             element.setCallback((index, type, action, gui) -> {
                 if (type.isRight) {
                     WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
-                    if (!record.getAccessSettings().isEffectivelyGlobal()
-                            && !record.getOwnerUUID().equals(player.getUUID())
-                            && storage.waystones.containsKey(record.getHash()))
+                    if (record.canPlayerForget(player) && storage.waystones.containsKey(record.getHash()))
                         new ConfirmDeleteGui(waystone, record, player).open();
                 } else {
                     record.handleTeleport(player);
@@ -89,19 +88,14 @@ public class JavaViewerGui extends SimpleGui {
         }
 
         for (int i = 45; i < 54; i++) {
-            this.setSlot(i, new GuiElementBuilder(Items.STAINED_GLASS_PANE.gray()).setName(Component.empty()));
+            this.setSlot(i, background());
         }
 
         // Gui controls
-        this.setSlot(45,
-                new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.ARROW_LEFT)
-                        .setName(Component.translatable("gui.sswaystones.page_previous"))
-                        .setCallback((index, type, action, gui) -> previousPage()));
-
-        this.setSlot(47,
-                new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.ARROW_RIGHT)
-                        .setName(Component.translatable("gui.sswaystones.page_next"))
-                        .setCallback((index, type, action, gui) -> nextPage()));
+        if (Pagination.isNeeded(maxPages)) {
+            this.setSlot(45, pageButton(false).setCallback((index, type, action, gui) -> turnPage(-1)));
+            this.setSlot(47, pageButton(true).setCallback((index, type, action, gui) -> turnPage(1)));
+        }
 
         // Waystone settings
         if (waystone == null)
@@ -121,35 +115,94 @@ public class JavaViewerGui extends SimpleGui {
             // Setting menus
             this.setSlot(51, new GuiElementBuilder(waystone.getIconOrHead(player.level().getServer()))
                     .setName(Component.translatable("gui.sswaystones.change_icon").withStyle(ChatFormatting.YELLOW))
-                    .glow().setCallback((index, type, action, gui) -> new IconGui(waystone, player).open()));
+                    .hideDefaultTooltip().glow()
+                    .setCallback((index, type, action, gui) -> new IconGui(waystone, player).open()));
 
             this.setSlot(52, new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.ANVIL)
                     .setName(Component.translatable("gui.sswaystones.change_name").withStyle(ChatFormatting.YELLOW))
                     .setCallback((index, type, action, gui) -> new NameGui(waystone, player).open()));
 
-            this.setSlot(53,
-                    new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.COMMAND_BLOCK)
-                            .setName(Component.translatable("gui.sswaystones.access_settings")
-                                    .withStyle(ChatFormatting.LIGHT_PURPLE))
-                            .setCallback((index, type, action, gui) -> new AccessSettingsGui(waystone, player).open()));
+            this.addAccessControls(waystone);
         }
     }
 
-    public void previousPage() {
-        pageIndex--;
-        if (pageIndex < 0) {
-            pageIndex = maxPages - 1;
+    private void addAccessControls(WaystoneRecord waystone) {
+        WaystoneRecord.AccessSettings access = waystone.getAccessSettings();
+        boolean publicAllowed = WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_GLOBAL,
+                PermissionLevel.ALL);
+
+        this.setSlot(53, accessButton(access.getMode(), publicAllowed).setCallback((index, type, action, gui) -> {
+            access.setMode(access.getMode().next(publicAllowed));
+            this.saveAndUpdate();
+        }));
+
+        if (access.getMode() == AccessMode.PRIVATE) {
+            this.setSlot(49, new GuiElementBuilder(Items.PLAYER_HEAD)
+                    .setName(Component.translatable("gui.sswaystones.players").withStyle(ChatFormatting.YELLOW))
+                    .setLore(List
+                            .of(line("gui.sswaystones.players.count", ChatFormatting.GRAY, access.getInvited().size())))
+                    .hideDefaultTooltip()
+                    .setCallback((index, type, action, gui) -> new PlayersGui(waystone, player).open()));
         }
 
+        if (WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_SERVER, PermissionLevel.ADMINS)) {
+            boolean serverOwned = access.isServerOwned();
+            this.setSlot(48, new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.OBSERVER)
+                    .setName(Component.translatable(
+                            serverOwned ? "gui.sswaystones.server_owned.on" : "gui.sswaystones.server_owned.off")
+                            .withStyle(serverOwned ? ChatFormatting.GREEN : ChatFormatting.RED))
+                    .setLore(List.of(line("gui.sswaystones.server_owned.description", ChatFormatting.GRAY)))
+                    .hideDefaultTooltip().setCallback((index, type, action, gui) -> {
+                        access.setServerOwned(!access.isServerOwned());
+                        this.saveAndUpdate();
+                    }));
+        }
+    }
+
+    private static GuiElementBuilder accessButton(AccessMode current, boolean publicAllowed) {
+        GuiElementBuilder button = switch (current) {
+            case DISCOVER -> new GuiElementBuilder(Items.COMPASS);
+            case PUBLIC -> new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.GLOBE);
+            case PRIVATE -> new GuiElementBuilder(Items.TRIAL_KEY);
+        };
+
+        List<Component> lore = new ArrayList<>();
+        for (AccessMode mode : current.choices(publicAllowed)) {
+            boolean selected = mode == current;
+            lore.add(Component.literal(selected ? "» " : "  ").append(Component.translatable(mode.translationKey()))
+                    .withStyle(style -> style.withItalic(false)
+                            .withColor(selected ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY)));
+        }
+        lore.add(Component.empty());
+        lore.add(line(current.descriptionKey(), ChatFormatting.GRAY));
+        lore.add(line("gui.sswaystones.access.change", ChatFormatting.DARK_GRAY));
+
+        return button.setName(Component.translatable("gui.sswaystones.access").withStyle(ChatFormatting.LIGHT_PURPLE))
+                .setLore(lore).hideDefaultTooltip();
+    }
+
+    private static Component line(String key, ChatFormatting color, Object... arguments) {
+        return Component.translatable(key, arguments).withStyle(style -> style.withItalic(false).withColor(color));
+    }
+
+    // Decoration: no tooltip at all, not even an empty box
+    private static GuiElementBuilder background() {
+        return new GuiElementBuilder(Items.STAINED_GLASS_PANE.gray()).hideTooltip();
+    }
+
+    private static GuiElementBuilder pageButton(boolean next) {
+        return new GuiElementBuilder(Items.PLAYER_HEAD)
+                .setProfileSkinTexture(next ? IconConstants.ARROW_RIGHT : IconConstants.ARROW_LEFT)
+                .setName(Component.translatable(next ? "gui.sswaystones.page_next" : "gui.sswaystones.page_previous"));
+    }
+
+    private void turnPage(int by) {
+        pageIndex = Pagination.turn(pageIndex, by, maxPages);
         this.updateMenu();
     }
 
-    public void nextPage() {
-        pageIndex++;
-        if (pageIndex >= maxPages) {
-            pageIndex = 0;
-        }
-
+    private void saveAndUpdate() {
+        WaystoneStorage.getServerState(player.level().getServer()).setDirty();
         this.updateMenu();
     }
 
@@ -198,7 +251,8 @@ public class JavaViewerGui extends SimpleGui {
                 this.setSlot(i, new GuiElementBuilder(Items.STAINED_GLASS_PANE.gray()).setName(Component
                         .translatable("gui.sswaystones.change_icon_instruction").withStyle(ChatFormatting.GRAY)));
             }
-            this.setSlot(4, waystone.getIconOrHead(player.level().getServer()));
+            this.setSlot(4, new GuiElementBuilder(waystone.getIconOrHead(player.level().getServer()))
+                    .setName(waystone.getWaystoneText().copy().withStyle(ChatFormatting.YELLOW)).hideDefaultTooltip());
         }
 
         @Override
@@ -223,92 +277,62 @@ public class JavaViewerGui extends SimpleGui {
         }
     }
 
-    protected static class AccessSettingsGui extends SimpleGui {
+    protected static class PlayersGui extends SimpleGui {
         private final WaystoneRecord waystone;
+        private final List<NameAndId> choices;
+        private final int maxPages;
+        private int pageIndex = 0;
 
-        public AccessSettingsGui(WaystoneRecord waystone, ServerPlayer player) {
-            super(MenuType.GENERIC_9x3, player, false);
+        public PlayersGui(WaystoneRecord waystone, ServerPlayer player) {
+            super(MenuType.GENERIC_9x6, player, false);
             this.waystone = waystone;
-
-            this.setTitle(Component.translatable("gui.sswaystones.access_settings"));
+            MinecraftServer server = player.level().getServer();
+            this.choices = WaystoneStorage.getServerState(server).getInvitablePlayers(server, waystone);
+            this.maxPages = Pagination.pageCount(this.choices.size(), ITEMS_PER_PAGE);
             this.updateMenu();
         }
 
         private void updateMenu() {
-            // Framing
-            for (int i = 0; i < (9 * 3); i++) {
-                this.setSlot(i, new GuiElementBuilder(Items.STAINED_GLASS_PANE.gray()).setName(Component
-                        .translatable("gui.sswaystones.access_settings_instruction").withStyle(ChatFormatting.GRAY)));
+            this.setTitle(Component.translatable("gui.sswaystones.players"));
+            WaystoneRecord.AccessSettings access = waystone.getAccessSettings();
+
+            for (int slot = 0; slot < ITEMS_PER_PAGE; slot++) {
+                int choice = pageIndex * ITEMS_PER_PAGE + slot;
+                if (choice >= choices.size()) {
+                    this.clearSlot(slot);
+                    continue;
+                }
+
+                NameAndId target = choices.get(choice);
+                boolean invited = access.isInvited(target.id());
+                this.setSlot(slot, new GuiElementBuilder(Items.PLAYER_HEAD)
+                        .setProfile(ResolvableProfile.createUnresolved(target.id()))
+                        .setName(Component.literal(target.name())
+                                .withStyle(invited ? ChatFormatting.GREEN : ChatFormatting.GRAY))
+                        .setLore(List
+                                .of(line(invited ? "gui.sswaystones.players.allowed" : "gui.sswaystones.players.denied",
+                                        ChatFormatting.GRAY)))
+                        .hideDefaultTooltip().glow(invited).setCallback((index, type, action, gui) -> {
+                            access.setInvited(target, !access.isInvited(target.id()));
+                            WaystoneStorage.getServerState(player.level().getServer()).setDirty();
+                            this.updateMenu();
+                        }));
             }
 
-            for (int i = 10; i < 17; i++) {
-                this.clearSlot(i);
+            for (int slot = 45; slot < 54; slot++) {
+                this.setSlot(slot, background());
             }
-
-            // Settings
-            WaystoneRecord.AccessSettings accessSettings = waystone.getAccessSettings();
-            int slot = 10;
-
-            // Global
-            if (WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_GLOBAL, PermissionLevel.ALL)) {
-                GuiElementBuilder globalToggle = new GuiElementBuilder(Items.PLAYER_HEAD)
-                        .setProfileSkinTexture(IconConstants.GLOBE)
-                        .setName(Component.translatable("gui.sswaystones.toggle_global")
-                                .withStyle(accessSettings.isGlobal() ? ChatFormatting.GREEN : ChatFormatting.RED));
-
-                globalToggle.setCallback((index, type, action, gui) -> {
-                    accessSettings.setGlobal(!accessSettings.isGlobal());
-                    this.updateMenu();
-                });
-                this.setSlot(slot, globalToggle);
-                slot += 1;
+            if (Pagination.isNeeded(maxPages)) {
+                this.setSlot(45, pageButton(false).setCallback((index, type, action, gui) -> turnPage(-1)));
+                this.setSlot(47, pageButton(true).setCallback((index, type, action, gui) -> turnPage(1)));
             }
+            this.setSlot(53, new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.CHECKMARK)
+                    .setName(CommonComponents.GUI_DONE).setCallback((index, type, action, gui) -> gui.close()));
+        }
 
-            // Team
-            PlayerTeam team = player.getTeam();
-            if (team != null
-                    && WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_TEAM, PermissionLevel.ALL)) {
-                String teamName = team.getName();
-                GuiElementBuilder teamToggle = new GuiElementBuilder(Items.PLAYER_HEAD)
-                        .setProfileSkinTexture(IconConstants.SHIELD)
-                        .setName(Component.translatable("gui.sswaystones.toggle_team")
-                                .withStyle(accessSettings.hasTeam() ? ChatFormatting.GREEN : ChatFormatting.RED));
-
-                teamToggle.setCallback((index, type, action, gui) -> {
-                    accessSettings.setTeam(accessSettings.hasTeam() ? "" : teamName);
-                    this.updateMenu();
-                });
-                this.setSlot(slot, teamToggle);
-                slot += 1;
-            }
-
-            // Server-owned
-            if (WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_SERVER, PermissionLevel.ADMINS)) {
-                GuiElementBuilder serverToggle = new GuiElementBuilder(Items.PLAYER_HEAD)
-                        .setProfileSkinTexture(IconConstants.OBSERVER)
-                        .setName(Component.translatable("gui.sswaystones.toggle_server")
-                                .withStyle(accessSettings.isServerOwned() ? ChatFormatting.GREEN : ChatFormatting.RED));
-
-                serverToggle.setCallback((index, type, action, gui) -> {
-                    accessSettings.setServerOwned(!accessSettings.isServerOwned());
-                    this.updateMenu();
-                });
-                this.setSlot(slot, serverToggle);
-                slot += 1;
-            }
-
-            // If no settings were available
-            if (slot == 10) {
-                this.setSlot(13,
-                        new GuiElementBuilder(Items.BARRIER)
-                                .setLore(List.of(Component.translatable("error.sswaystones.no_modification_permission")
-                                        .withStyle(ChatFormatting.GRAY)))
-                                .setName(CommonComponents.GUI_BACK.copy().withStyle(ChatFormatting.RED))
-                                .setCallback((index, type, action, gui) -> {
-                                    this.close();
-                                    ViewerUtil.openJavaGui(player, waystone);
-                                }));
-            }
+        private void turnPage(int by) {
+            pageIndex = Pagination.turn(pageIndex, by, maxPages);
+            this.updateMenu();
         }
 
         @Override
@@ -333,7 +357,7 @@ public class JavaViewerGui extends SimpleGui {
 
         private void updateMenu() {
             for (int i = 0; i < (9 * 3); i++) {
-                this.setSlot(i, new GuiElementBuilder(Items.STAINED_GLASS_PANE.gray()).setName(Component.empty()));
+                this.setSlot(i, background());
             }
 
             this.setSlot(10,

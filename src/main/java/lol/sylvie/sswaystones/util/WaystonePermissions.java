@@ -27,5 +27,4 @@ public class WaystonePermissions {
     public static PermissionNode<Boolean> CREATE_PLACE = permission("create/place");
     public static PermissionNode<Boolean> CREATE_SERVER = permission("create/server");
     public static PermissionNode<Boolean> CREATE_GLOBAL = permission("create/global");
-    public static PermissionNode<Boolean> CREATE_TEAM = permission("create/team");
 }

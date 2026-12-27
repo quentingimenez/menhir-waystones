@@ -44,14 +44,15 @@ public class Configuration {
             Instance loaded = GSON.fromJson(reader, Instance.class);
             if (loaded != null)
                 instance = loaded;
-
-            NameGenerator.reloadFiles();
         } catch (FileNotFoundException ignored) {
         } catch (IOException exception) {
             Waystones.LOGGER.warn("Could not load configuration from disk!", exception);
         } catch (JsonSyntaxException exception) {
             Waystones.LOGGER.warn("Invalid configuration!", exception);
         }
+
+        // Also needed on the very first start, when there is no file yet
+        NameGenerator.reloadFiles();
     }
 
     // Configuration instance

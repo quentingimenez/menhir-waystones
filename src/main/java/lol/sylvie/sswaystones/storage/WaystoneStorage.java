@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -78,10 +79,25 @@ public class WaystoneStorage extends SavedData {
         // Get all waystones that the player can access
         // Sorted by name, though prioritize server owned waystones
         return this.waystones.values().stream()
-                .filter(waystone -> waystone.getAccessSettings().canPlayerAccess(waystone, player)
-                        && waystone != record)
+                .filter(waystone -> waystone.canPlayerAccess(player) && waystone != record)
                 .sorted(Comparator.comparing(WaystoneRecord::getWaystoneName))
                 .sorted(Comparator.comparing((waystone) -> !waystone.getAccessSettings().isServerOwned())).toList();
+    }
+
+    // Players the owner can pick: the ones already invited, the ones online and the
+    // ones who used a waystone before
+    public List<NameAndId> getInvitablePlayers(MinecraftServer server, WaystoneRecord record) {
+        Map<UUID, NameAndId> choices = new HashMap<>();
+        for (UUID known : this.players.keySet())
+            server.services().nameToIdCache().get(known).ifPresent(player -> choices.put(known, player));
+        for (ServerPlayer online : server.getPlayerList().getPlayers())
+            choices.put(online.getUUID(), online.nameAndId());
+        for (NameAndId invited : record.getAccessSettings().getInvited())
+            choices.putIfAbsent(invited.id(), invited);
+        choices.remove(record.getOwnerUUID());
+
+        return choices.values().stream().sorted(Comparator.comparing(NameAndId::name, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 
     // Create a waystone
@@ -104,8 +120,8 @@ public class WaystoneStorage extends SavedData {
         }
 
         WaystoneRecord record = new WaystoneRecord(player.getUUID(), player.getName().getString(),
-                NameGenerator.generateName(), pos, world.dimension(),
-                new WaystoneRecord.AccessSettings(false, false, ""), Items.PLAYER_HEAD);
+                NameGenerator.generateName(), pos, world.dimension(), new WaystoneRecord.AccessSettings(),
+                Items.PLAYER_HEAD);
         String hash = record.getHash();
         this.waystones.put(hash, record);
 

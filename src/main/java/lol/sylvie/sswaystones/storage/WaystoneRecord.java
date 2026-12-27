@@ -6,7 +6,9 @@ package lol.sylvie.sswaystones.storage;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -32,6 +34,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -45,7 +48,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.scores.PlayerTeam;
 import org.jetbrains.annotations.Nullable;
 
 public final class WaystoneRecord {
@@ -74,8 +76,7 @@ public final class WaystoneRecord {
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private WaystoneRecord(UUID owner, String ownerName, String waystoneName, BlockPos pos, ResourceKey<Level> world,
             Optional<AccessSettings> accessSettings, Item icon) {
-        this(owner, ownerName, waystoneName, pos, world,
-                accessSettings.orElseGet(() -> new AccessSettings(false, false, "")), icon);
+        this(owner, ownerName, waystoneName, pos, world, accessSettings.orElseGet(AccessSettings::new), icon);
     }
 
     public WaystoneRecord(UUID owner, String ownerName, String waystoneName, BlockPos pos, ResourceKey<Level> world,
@@ -97,6 +98,13 @@ public final class WaystoneRecord {
         // Run on main thread to avoid a race condition for Geyser players
         if (!server.isSameThread()) {
             server.execute(() -> handleTeleport(player));
+            return;
+        }
+
+        // The access may have changed while the menu was open
+        if (!this.canPlayerAccess(player)) {
+            player.sendOverlayMessage(
+                    Component.translatable("error.sswaystones.private_waystone").withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -191,8 +199,40 @@ public final class WaystoneRecord {
                 center.y() + 1f, center.z(), 16, 0.5d, 0.5d, 0.5d, 0.1d);
     }
 
+    public boolean canPlayerAccess(ServerPlayer player) {
+        if (ViewerUtil.mayAccessAll.contains(player.getUUID())
+                && WaystonePermissions.checkOrLevel(player, WaystonePermissions.SHOW_ALL, PermissionLevel.ADMINS))
+            return true;
+
+        return accessSettings.isServerOwned() || accessSettings.getMode().allows(this.isOwner(player),
+                accessSettings.isInvited(player.getUUID()), this.isDiscoveredBy(player));
+    }
+
+    // Unlike travelling to it, using a waystone in front of you is only refused
+    // when
+    // it is private
+    public boolean canPlayerOpen(ServerPlayer player) {
+        return accessSettings.getMode() != AccessMode.PRIVATE || this.canPlayerAccess(player)
+                || this.canPlayerEdit(player);
+    }
+
+    // Forgetting only makes sense when having found the waystone is what gives
+    // access
+    public boolean canPlayerForget(ServerPlayer player) {
+        return !accessSettings.isServerOwned() && accessSettings.getMode() == AccessMode.DISCOVER
+                && !this.isOwner(player) && this.isDiscoveredBy(player);
+    }
+
+    private boolean isOwner(ServerPlayer player) {
+        return this.getOwnerUUID().equals(player.getUUID());
+    }
+
+    private boolean isDiscoveredBy(ServerPlayer player) {
+        return WaystoneStorage.getPlayerState(player).discoveredWaystones.contains(this.getHash());
+    }
+
     public boolean canPlayerEdit(ServerPlayer player) {
-        return this.getOwnerUUID().equals(player.getUUID())
+        return this.isOwner(player)
                 || WaystonePermissions.checkOrLevel(player, WaystonePermissions.MANAGER, PermissionLevel.ADMINS);
     }
 
@@ -257,51 +297,42 @@ public final class WaystoneRecord {
     }
 
     public static class AccessSettings {
-        private boolean global; // Blanket flag, allows all players to access
-        private boolean server; // Hides the actual owner and makes it unbreakable
-        private String team; // Scoreboard team
+        private AccessMode mode;
+        private boolean server; // Hides the actual owner, open to everyone and unbreakable
+        private final Map<UUID, NameAndId> invited = new LinkedHashMap<>();
 
-        public static final Codec<AccessSettings> CODEC = RecordCodecBuilder.create(instance -> instance
-                .group(Codec.BOOL.fieldOf("global").forGetter(AccessSettings::isGlobal),
-                        Codec.BOOL.fieldOf("server").forGetter(AccessSettings::isServerOwned),
-                        Codec.STRING.fieldOf("team").forGetter(AccessSettings::getTeam))
-                .apply(instance, AccessSettings::new));
+        // "global" and "team" are what the original mod reads and writes: keeping them
+        // lets both versions open the same world
+        public static final Codec<AccessSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.BOOL.fieldOf("global").forGetter(settings -> settings.mode == AccessMode.PUBLIC),
+                Codec.BOOL.fieldOf("server").forGetter(AccessSettings::isServerOwned),
+                Codec.STRING.fieldOf("team").forGetter(settings -> ""),
+                Codec.BOOL.optionalFieldOf("private", false).forGetter(settings -> settings.mode == AccessMode.PRIVATE),
+                NameAndId.CODEC.listOf().optionalFieldOf("invited", List.of()).forGetter(AccessSettings::getInvited))
+                .apply(instance, AccessSettings::decode));
 
-        public AccessSettings(boolean global, boolean server, String team) {
-            this.global = global;
+        public AccessSettings() {
+            this(AccessMode.DISCOVER, false, List.of());
+        }
+
+        public AccessSettings(AccessMode mode, boolean server, List<NameAndId> invited) {
+            this.mode = mode;
             this.server = server;
-            this.team = team;
+            invited.forEach(player -> this.invited.put(player.id(), player));
         }
 
-        public boolean isEffectivelyGlobal() {
-            return this.isGlobal() || this.isServerOwned();
+        private static AccessSettings decode(boolean global, boolean server, String team, boolean privateAccess,
+                List<NameAndId> invited) {
+            AccessMode mode = privateAccess ? AccessMode.PRIVATE : global ? AccessMode.PUBLIC : AccessMode.DISCOVER;
+            return new AccessSettings(mode, server, invited);
         }
 
-        public boolean canPlayerAccess(WaystoneRecord parent, ServerPlayer player) {
-            if (ViewerUtil.mayAccessAll.contains(player.getUUID())
-                    && WaystonePermissions.checkOrLevel(player, WaystonePermissions.SHOW_ALL, PermissionLevel.ADMINS))
-                return true;
-
-            PlayerData data = WaystoneStorage.getPlayerState(player);
-            if (data.discoveredWaystones.contains(parent.getHash()))
-                return true;
-
-            if (this.isEffectivelyGlobal())
-                return true;
-
-            PlayerTeam team = player.getTeam();
-            if (team != null && team.getName().equals(this.team))
-                return true;
-
-            return false;
+        public AccessMode getMode() {
+            return mode;
         }
 
-        public boolean isGlobal() {
-            return global;
-        }
-
-        public void setGlobal(boolean global) {
-            this.global = global;
+        public void setMode(AccessMode mode) {
+            this.mode = mode;
         }
 
         public boolean isServerOwned() {
@@ -312,16 +343,19 @@ public final class WaystoneRecord {
             this.server = server;
         }
 
-        public String getTeam() {
-            return team;
+        public List<NameAndId> getInvited() {
+            return List.copyOf(invited.values());
         }
 
-        public void setTeam(String team) {
-            this.team = team;
+        public boolean isInvited(UUID player) {
+            return invited.containsKey(player);
         }
 
-        public boolean hasTeam() {
-            return !this.getTeam().isEmpty();
+        public void setInvited(NameAndId player, boolean isInvited) {
+            if (isInvited)
+                invited.put(player.id(), player);
+            else
+                invited.remove(player.id());
         }
     }
 

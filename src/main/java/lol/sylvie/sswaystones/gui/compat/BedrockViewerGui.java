@@ -6,20 +6,23 @@ package lol.sylvie.sswaystones.gui.compat;
 
 import java.util.List;
 import java.util.function.Consumer;
+import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.NameGenerator;
 import lol.sylvie.sswaystones.util.WaystonePermissions;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.server.players.NameAndId;
 import org.geysermc.cumulus.component.ButtonComponent;
 import org.geysermc.cumulus.form.CustomForm;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.SimpleForm;
 import org.geysermc.cumulus.util.FormImage;
 import org.jetbrains.annotations.Nullable;
+import xyz.nucleoid.server.translations.api.Localization;
 
 public class BedrockViewerGui {
     private static final String AVATAR_API = "https://headshot.skin/portrait/%s";
@@ -58,9 +61,11 @@ public class BedrockViewerGui {
 
         boolean showSettingsButton = waystone != null && waystone.canPlayerEdit(player);
         if (showSettingsButton)
-            builder.button("Settings", FormImage.Type.PATH, "textures/gui/newgui/anvil-hammer.png");
+            builder.button(text(player, "gui.sswaystones.settings"), FormImage.Type.PATH,
+                    "textures/gui/newgui/anvil-hammer.png");
 
-        builder.button("Forget Waystones", FormImage.Type.PATH, "textures/ui/icon_trash.png");
+        builder.button(text(player, "gui.sswaystones.forget_waystones"), FormImage.Type.PATH,
+                "textures/ui/icon_trash.png");
 
         builder.validResultHandler(response -> {
             int selectedIndex = response.clickedButtonId();
@@ -86,19 +91,17 @@ public class BedrockViewerGui {
 
     public static SimpleForm getDeleteForm(ServerPlayer player, @Nullable WaystoneRecord waystone,
             Consumer<Form> sendForm) {
-        SimpleForm.Builder builder = SimpleForm.builder().title("Forget Waystone");
+        SimpleForm.Builder builder = SimpleForm.builder().title(text(player, "gui.sswaystones.forget_waystones"));
         WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
         PlayerData data = WaystoneStorage.getPlayerState(player);
         List<WaystoneRecord> forgettable = storage.getAccessibleWaystones(player, waystone).stream()
-                .filter(record -> record != waystone && !record.getAccessSettings().isEffectivelyGlobal()
-                        && data.discoveredWaystones.contains(record.getHash()))
-                .toList();
+                .filter(record -> record.canPlayerForget(player)).toList();
 
         for (WaystoneRecord record : forgettable) {
             addRecordButton(builder, record);
         }
 
-        builder.button("Back", FormImage.Type.PATH, "textures/ui/cancel.png");
+        builder.button(text(player, "gui.sswaystones.back"), FormImage.Type.PATH, "textures/ui/cancel.png");
 
         builder.validResultHandler(response -> {
             int selectedIndex = response.clickedButtonId();
@@ -115,60 +118,59 @@ public class BedrockViewerGui {
 
     public static CustomForm getSettingsForm(ServerPlayer player, WaystoneRecord waystone) {
         CustomForm.Builder builder = CustomForm.builder()
-                .title(String.format("%s - Settings", waystone.getWaystoneName()));
+                .title(String.format("%s - %s", waystone.getWaystoneName(), text(player, "gui.sswaystones.settings")));
+        MinecraftServer server = player.level().getServer();
 
-        WaystoneRecord.AccessSettings accessSettings = waystone.getAccessSettings();
-        builder.input("Waystone Name", NameGenerator.generateName(), waystone.getWaystoneName());
+        WaystoneRecord.AccessSettings access = waystone.getAccessSettings();
+        builder.input(text(player, "gui.sswaystones.change_name_title"), NameGenerator.generateName(),
+                waystone.getWaystoneName());
 
-        boolean globalAvailable = WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_GLOBAL,
-                PermissionLevel.ALL);
-        if (globalAvailable) {
-            builder.toggle("Global", accessSettings.isGlobal());
-        }
-
-        boolean teamAvailable = player.getTeam() != null
-                && WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_TEAM, PermissionLevel.ALL);
-        if (teamAvailable) {
-            builder.toggle("Team", accessSettings.hasTeam());
-        }
+        List<AccessMode> modes = access.getMode().choices(
+                WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_GLOBAL, PermissionLevel.ALL));
+        builder.dropdown(text(player, "gui.sswaystones.access"),
+                modes.stream().map(mode -> text(player, mode.translationKey())).toList(),
+                modes.indexOf(access.getMode()));
 
         boolean serverAvailable = WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_SERVER,
                 PermissionLevel.ADMINS);
         if (serverAvailable) {
-            builder.toggle("Server-Owned", accessSettings.isServerOwned());
+            builder.toggle(text(player, "gui.sswaystones.server_owned"), access.isServerOwned());
+        }
+
+        List<NameAndId> players = WaystoneStorage.getServerState(server).getInvitablePlayers(server, waystone);
+        for (NameAndId target : players) {
+            builder.toggle(String.format(text(player, "gui.sswaystones.players.allow"), target.name()),
+                    access.isInvited(target.id()));
         }
 
         builder.validResultHandler(response -> {
-            String name = response.asInput();
+            String name = response.asInput(0);
             if (name == null)
                 return;
 
-            int index = 1;
-            if (globalAvailable) {
-                boolean global = response.asToggle(index);
-                accessSettings.setGlobal(global);
-                index += 1;
-            }
+            access.setMode(modes.get(response.asDropdown(1)));
 
-            if (teamAvailable) {
-                boolean team = response.asToggle(index);
-                PlayerTeam playerTeam = player.getTeam();
-                if (team && playerTeam != null) {
-                    accessSettings.setTeam(playerTeam.getName());
-                } else
-                    accessSettings.setTeam("");
-
-                index += 1;
-            }
-
+            int index = 2;
             if (serverAvailable) {
-                boolean server = response.asToggle(index);
-                accessSettings.setServerOwned(server);
+                access.setServerOwned(response.asToggle(index));
+                index += 1;
+            }
+
+            for (NameAndId target : players) {
+                access.setInvited(target, response.asToggle(index));
+                index += 1;
             }
 
             waystone.setWaystoneName(name);
+            WaystoneStorage.getServerState(server).setDirty();
         });
 
         return builder.build();
+    }
+
+    // Forms are plain text, they have to be translated here
+    private static String text(ServerPlayer player, String key) {
+        String translated = Localization.raw(key, player);
+        return translated == null ? key : translated;
     }
 }

@@ -143,6 +143,12 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
                 newlyCreated = true;
             }
 
+            if (!record.canPlayerOpen(serverPlayer)) {
+                serverPlayer.sendOverlayMessage(
+                        Component.translatable("error.sswaystones.private_waystone").withStyle(ChatFormatting.RED));
+                return InteractionResult.SUCCESS;
+            }
+
             if (!playerData.discoveredWaystones.contains(waystoneHash) || newlyCreated) {
                 playerData.discoveredWaystones.add(waystoneHash);
                 player.sendSystemMessage(Component

@@ -12,7 +12,6 @@
   "gui.sswaystones.steal_waystone": "取得所有權",
   "gui.sswaystones.change_icon": "變更圖示",
   "gui.sswaystones.change_name": "變更名稱",
-  "gui.sswaystones.toggle_global": "切換為公開",
   "gui.sswaystones.change_name_title": "傳送石碑名稱",
   "gui.sswaystones.change_icon_title": "傳送石碑圖示",
   "gui.sswaystones.change_icon_instruction": "在你的物品欄中點擊一個物品來設定圖示！",

@@ -25,6 +25,7 @@ import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.config.Description;
 import lol.sylvie.sswaystones.gui.ViewerUtil;
+import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.NameGenerator;
@@ -255,8 +256,8 @@ public class WaystonesCommand {
 
             for (GameProfile profile : profiles) {
                 WaystoneRecord record = new WaystoneRecord(profile.id(), profile.name(), NameGenerator.generateName(),
-                        pos.immutable(), level.dimension(), new WaystoneRecord.AccessSettings(true, false, ""),
-                        Items.PLAYER_HEAD);
+                        pos.immutable(), level.dimension(),
+                        new WaystoneRecord.AccessSettings(AccessMode.PUBLIC, false, List.of()), Items.PLAYER_HEAD);
                 String hash = record.getHash();
                 WaystoneStorage.getServerState(ctx.getSource().getServer()).waystones.put(hash, record);
 

@@ -41,6 +41,12 @@ dependencies {
 	implementation include("xyz.nucleoid:server-translations-api:${project.server_translations_version}")
 
 	compileOnly("org.geysermc.floodgate:api:${project.floodgate_version}")
+
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+test {
+	useJUnitPlatform()
 }
 
 processResources {
@@ -105,6 +111,12 @@ publishing {
 
 fabricApi {
 	configureDataGeneration()
+	configureTests {
+		createSourceSet = true
+		modId = "sswaystones-gametest"
+		eula = true
+		enableClientGameTests = false
+	}
 }
 
 spotless {

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "sswaystones-gametest",
+  "version": "1.0.0",
+  "name": "sswaystones game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "lol.sylvie.sswaystones.gametest.AccessGameTest",
+      "lol.sylvie.sswaystones.gametest.MenuGameTest"
+    ]
+  },
+  "depends": {
+    "sswaystones": "*"
+  }
+}
