@@ -34,13 +34,14 @@ public final class Places {
                 .toList();
     }
 
+    /** Never translated: players use the names of the game. */
     public static MutableComponent name(ResourceKey<Level> dimension) {
         if (dimension.equals(Level.OVERWORLD))
-            return Component.translatable("gui.sswaystones.dimension.overworld");
+            return Component.literal("Overworld");
         if (dimension.equals(Level.NETHER))
-            return Component.translatable("gui.sswaystones.dimension.nether");
+            return Component.literal("Nether");
         if (dimension.equals(Level.END))
-            return Component.translatable("gui.sswaystones.dimension.end");
+            return Component.literal("The End");
         return Component.literal(dimension.identifier().getPath().replace('_', ' '));
     }
 

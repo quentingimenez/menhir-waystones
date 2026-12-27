@@ -16,6 +16,7 @@ import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.gui.ViewerUtil;
 import lol.sylvie.sswaystones.util.HashUtil;
+import lol.sylvie.sswaystones.util.WaystoneNames;
 import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -158,7 +159,7 @@ public final class WaystoneRecord {
     }
 
     public void setWaystoneName(String waystoneName) {
-        waystoneName = waystoneName.substring(0, Math.min(waystoneName.length(), 32));
+        waystoneName = waystoneName.substring(0, Math.min(waystoneName.length(), WaystoneNames.MAX_LENGTH));
         this.waystoneName = waystoneName;
     }
 

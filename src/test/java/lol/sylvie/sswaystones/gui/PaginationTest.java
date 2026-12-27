@@ -18,20 +18,6 @@ class PaginationTest {
     }
 
     @Test
-    void controlsOnlyShowWithSeveralPages() {
-        assertFalse(Pagination.isNeeded(1));
-        assertTrue(Pagination.isNeeded(2));
-    }
-
-    @Test
-    void turningPagesWrapsAround() {
-        assertEquals(1, Pagination.turn(0, 1, 3));
-        assertEquals(0, Pagination.turn(2, 1, 3));
-        assertEquals(2, Pagination.turn(0, -1, 3));
-        assertEquals(0, Pagination.turn(0, -1, 1));
-    }
-
-    @Test
     void titleOnlyCountsSeveralPages() {
         assertEquals("Home", Pagination.title("Home", 0, 1));
         assertEquals("Home (2/3)", Pagination.title("Home", 1, 3));

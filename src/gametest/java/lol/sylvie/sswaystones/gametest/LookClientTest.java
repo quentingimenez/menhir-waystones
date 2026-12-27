@@ -6,6 +6,7 @@ package lol.sylvie.sswaystones.gametest;
 
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneStyle;
+import lol.sylvie.sswaystones.gui.IconChoices;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -15,6 +16,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -106,21 +111,52 @@ public class LookClientTest implements FabricClientGameTest {
         context.getInput().pressKey(options -> options.keyUse);
         context.waitTicks(40);
         context.takeScreenshot("menu");
-        hover(context, 0, 0, "menu_waystone");
-        hover(context, 0, 5, "menu_sort");
-        hover(context, 1, 5, "menu_filter");
-        hover(context, 8, 5, "menu_settings");
+        hover(context, 6, 0, 0, "menu_waystone");
+        hover(context, 6, 0, 5, "menu_sort");
+        hover(context, 6, 1, 5, "menu_filter");
+        hover(context, 6, 8, 5, "menu_settings");
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);
         context.takeScreenshot("settings");
+        hover(context, 3, 2, 1, "settings_icon");
+        context.getInput().pressMouse(LEFT_BUTTON);
+        context.waitTicks(20);
+        hover(context, 5, 4, 4, "icons");
+        hover(context, 5, 6, 0, "icons_chosen");
+        context.getInput().pressMouse(LEFT_BUTTON);
+        context.waitTicks(20);
+        hover(context, 3, 1, 1, "settings_name");
+        context.getInput().pressMouse(LEFT_BUTTON);
+        context.waitTicks(20);
+        context.takeScreenshot("rename");
+        rename(context, "Port du nord");
+        context.waitTicks(20);
+        context.takeScreenshot("renamed");
+        server.runOnServer(minecraft -> {
+            WaystoneStorage storage = WaystoneStorage.getServerState(minecraft);
+            check(storage.waystones.values().stream().anyMatch(record -> record.getWaystoneName().equals("Port du nord")
+                    && record.getIcon() == IconChoices.ALL.get(6)), "Not renamed");
+            ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+            for (int i = 0; i < 100; i++)
+                add(storage, player, "Zone " + i, new BlockPos(i, 100, 5000), Level.OVERWORLD,
+                        IconChoices.ALL.get(i % IconChoices.ALL.size()));
+            new JavaViewerGui(player, null).open();
+        });
+        context.waitTicks(10);
+        hover(context, 6, 5, 5, "page_first");
+        context.getInput().pressMouse(LEFT_BUTTON);
+        context.waitTicks(20);
+        hover(context, 6, 8, 8, "page_middle");
+        server.runOnServer(minecraft -> WaystoneStorage.getServerState(minecraft).waystones.values()
+                .removeIf(record -> record.getWaystoneName().startsWith("Zone")));
         context.setScreen(() -> null);
     }
 
-    private static void hover(ClientGameTestContext context, int column, int row, String name) {
+    private static void hover(ClientGameTestContext context, int rows, int column, int row, String name) {
         context.runOnClient(client -> {
             double scale = client.getWindow().getGuiScale();
             double left = (client.getWindow().getGuiScaledWidth() - 176) / 2.0;
-            double top = (client.getWindow().getGuiScaledHeight() - 222) / 2.0;
+            double top = (client.getWindow().getGuiScaledHeight() - 114 - rows * 18) / 2.0;
             CURSOR[0] = (left + 16 + column * 18) * scale;
             CURSOR[1] = (top + 26 + row * 18) * scale;
         });
@@ -164,7 +200,7 @@ public class LookClientTest implements FabricClientGameTest {
         });
         context.waitTicks(10);
         // After the other favorite
-        hover(context, 1, 0, "menu_nether");
+        hover(context, 6, 1, 0, "menu_nether");
         context.getInput().pressMouse(LEFT_BUTTON);
         context.runOnClient(client -> client.gui.hud.toggle());
         context.waitTicks(20);
@@ -183,5 +219,31 @@ public class LookClientTest implements FabricClientGameTest {
     private static void check(boolean condition, String message) {
         if (!condition)
             throw new AssertionError(message);
+    }
+
+    // Types in the window of the game and presses its first button
+    private static void rename(ClientGameTestContext context, String name) {
+        context.runOnClient(client -> {
+            EditBox field = find(client.gui.screen(), EditBox.class);
+            field.setValue(name);
+            Button done = find(client.gui.screen(), Button.class);
+            CURSOR[0] = (done.getX() + done.getWidth() / 2.0) * client.getWindow().getGuiScale();
+            CURSOR[1] = (done.getY() + done.getHeight() / 2.0) * client.getWindow().getGuiScale();
+        });
+        context.getInput().setCursorPos(CURSOR[0], CURSOR[1]);
+        context.waitTicks(5);
+        context.takeScreenshot("rename_typed");
+        context.getInput().pressMouse(LEFT_BUTTON);
+    }
+
+    private static <T> T find(ContainerEventHandler parent, Class<T> type) {
+        for (GuiEventListener child : parent.children()) {
+            if (type.isInstance(child))
+                return type.cast(child);
+            T found = child instanceof ContainerEventHandler container ? find(container, type) : null;
+            if (found != null)
+                return found;
+        }
+        return null;
     }
 }

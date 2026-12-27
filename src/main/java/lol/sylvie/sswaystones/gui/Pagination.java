@@ -12,15 +12,7 @@ public final class Pagination {
         return Math.max(Math.ceilDiv(items, itemsPerPage), 1);
     }
 
-    public static boolean isNeeded(int pageCount) {
-        return pageCount > 1;
-    }
-
-    public static int turn(int page, int by, int pageCount) {
-        return Math.floorMod(page + by, pageCount);
-    }
-
     public static String title(String title, int page, int pageCount) {
-        return isNeeded(pageCount) ? String.format("%s (%s/%s)", title, page + 1, pageCount) : title;
+        return pageCount > 1 ? String.format("%s (%s/%s)", title, page + 1, pageCount) : title;
     }
 }

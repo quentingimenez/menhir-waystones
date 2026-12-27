@@ -13,6 +13,7 @@ import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.teleport.Departures;
 import lol.sylvie.sswaystones.util.NameGenerator;
+import lol.sylvie.sswaystones.util.WaystoneNames;
 import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,7 +53,7 @@ public class BedrockViewerGui {
             Consumer<Form> sendForm) {
         String title = "Waystones";
         if (waystone != null) {
-            title = String.format("%s [%s]", waystone.getWaystoneName(), waystone.getOwnerName());
+            title = waystone.getWaystoneName();
         }
 
         SimpleForm.Builder builder = SimpleForm.builder().title(title);
@@ -166,7 +167,7 @@ public class BedrockViewerGui {
                 index += 1;
             }
 
-            waystone.setWaystoneName(name);
+            WaystoneNames.clean(name).ifPresent(waystone::setWaystoneName);
             WaystoneStorage.getServerState(server).setDirty();
         });
 

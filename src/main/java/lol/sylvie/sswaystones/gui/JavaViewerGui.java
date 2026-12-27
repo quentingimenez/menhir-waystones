@@ -26,6 +26,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
@@ -40,8 +41,6 @@ public class JavaViewerGui extends SimpleGui {
     private static final int EMPTY = 22;
     private static final int SORT = 45;
     private static final int FILTER = 46;
-    private static final int PREVIOUS = 48;
-    private static final int NEXT = 50;
     private static final int SETTINGS = 53;
 
     private final @Nullable WaystoneRecord waystone;
@@ -70,9 +69,7 @@ public class JavaViewerGui extends SimpleGui {
         this.maxPages = Pagination.pageCount(shown.size(), ITEMS_PER_PAGE);
         this.pageIndex = Math.min(pageIndex, maxPages - 1);
 
-        String title = waystone == null
-                ? "Waystones"
-                : String.format("%s [%s]", waystone.getWaystoneName(), waystone.getOwnerName());
+        String title = waystone == null ? "Waystones" : waystone.getWaystoneName();
         this.setTitle(Component.literal(Pagination.title(title, pageIndex, maxPages)));
 
         for (int slot = 0; slot < ITEMS_PER_PAGE; slot++) {
@@ -97,10 +94,7 @@ public class JavaViewerGui extends SimpleGui {
             this.setSlot(SORT, sortButton());
         if (dimensions.size() > 1)
             this.setSlot(FILTER, filterButton(dimensions));
-        if (Pagination.isNeeded(maxPages)) {
-            this.setSlot(PREVIOUS, pageButton(false).setCallback((index, type, action, gui) -> turnPage(-1)));
-            this.setSlot(NEXT, pageButton(true).setCallback((index, type, action, gui) -> turnPage(1)));
-        }
+        PageButtons.add(this, pageIndex, maxPages, this::openPage);
         if (waystone != null && waystone.canPlayerEdit(player))
             this.setSlot(SETTINGS, new GuiElementBuilder(Items.COMPARATOR)
                     .setName(Component.translatable("gui.sswaystones.settings").withStyle(ChatFormatting.YELLOW))
@@ -196,7 +190,7 @@ public class JavaViewerGui extends SimpleGui {
     private static GuiElementBuilder accessButton(AccessMode current, boolean publicAllowed) {
         GuiElementBuilder button = switch (current) {
             case DISCOVER -> new GuiElementBuilder(Items.COMPASS);
-            case PUBLIC -> new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.GLOBE);
+            case PUBLIC -> new GuiElementBuilder(Items.BEACON);
             case PRIVATE -> new GuiElementBuilder(Items.TRIAL_KEY);
         };
 
@@ -217,14 +211,14 @@ public class JavaViewerGui extends SimpleGui {
         return new GuiElementBuilder(Items.STAINED_GLASS_PANE.gray()).hideTooltip();
     }
 
-    private static GuiElementBuilder pageButton(boolean next) {
-        return new GuiElementBuilder(Items.PLAYER_HEAD)
-                .setProfileSkinTexture(next ? IconConstants.ARROW_RIGHT : IconConstants.ARROW_LEFT)
-                .setName(Component.translatable(next ? "gui.sswaystones.page_next" : "gui.sswaystones.page_previous"));
+    private static GuiElementBuilder backButton(Runnable open) {
+        return new GuiElementBuilder(Items.OAK_DOOR)
+                .setName(Component.translatable("gui.sswaystones.back").withStyle(ChatFormatting.YELLOW))
+                .setCallback((index, type, action, gui) -> open.run());
     }
 
-    private void turnPage(int by) {
-        pageIndex = Pagination.turn(pageIndex, by, maxPages);
+    private void openPage(int page) {
+        this.pageIndex = page;
         this.updateMenu();
     }
 
@@ -241,7 +235,7 @@ public class JavaViewerGui extends SimpleGui {
         private static final int PLAYERS = 14;
         private static final int TAKE = 15;
         private static final int SERVER = 16;
-        private static final int BACK = 22;
+        private static final int BACK = 18;
 
         private final WaystoneRecord waystone;
 
@@ -256,17 +250,18 @@ public class JavaViewerGui extends SimpleGui {
             for (int slot = 0; slot < 9 * 3; slot++)
                 this.setSlot(slot, background());
 
-            this.setSlot(NAME, new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.ANVIL)
-                    .setName(Component.translatable("gui.sswaystones.change_name").withStyle(ChatFormatting.YELLOW))
-                    .setCallback((index, type, action, gui) -> new NameGui(waystone, player).open()));
+            this.setSlot(NAME,
+                    new GuiElementBuilder(Items.NAME_TAG).setName(
+                            Component.translatable("gui.sswaystones.change_name").withStyle(ChatFormatting.YELLOW))
+                            .setCallback((index, type, action, gui) -> {
+                                gui.close();
+                                RenameDialog.open(player, waystone);
+                            }));
             this.setSlot(ICON, new GuiElementBuilder(waystone.getIconOrHead(player.level().getServer()))
                     .setName(Component.translatable("gui.sswaystones.change_icon").withStyle(ChatFormatting.YELLOW))
                     .hideDefaultTooltip()
                     .setCallback((index, type, action, gui) -> new IconGui(waystone, player).open()));
-            this.setSlot(BACK,
-                    new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.ARROW_LEFT)
-                            .setName(Component.translatable("gui.sswaystones.back"))
-                            .setCallback((index, type, action, gui) -> ViewerUtil.openJavaGui(player, waystone)));
+            this.setSlot(BACK, backButton(() -> ViewerUtil.openJavaGui(player, waystone)));
             this.addAccessControls();
         }
 
@@ -292,18 +287,18 @@ public class JavaViewerGui extends SimpleGui {
 
             if (WaystonePermissions.checkOrLevel(player, WaystonePermissions.MANAGER, PermissionLevel.ADMINS)
                     && !waystone.getOwnerUUID().equals(player.getUUID())) {
-                this.setSlot(TAKE, new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.CHEST)
-                        .setName(Component.translatable("gui.sswaystones.steal_waystone").withStyle(ChatFormatting.RED))
-                        .setCallback((index, type, action, gui) -> {
-                            waystone.setOwner(player);
-                            this.saveAndUpdate();
-                        }));
+                this.setSlot(TAKE,
+                        new GuiElementBuilder(Items.GOLDEN_HELMET).hideDefaultTooltip().setName(
+                                Component.translatable("gui.sswaystones.steal_waystone").withStyle(ChatFormatting.RED))
+                                .setCallback((index, type, action, gui) -> {
+                                    waystone.setOwner(player);
+                                    this.saveAndUpdate();
+                                }));
             }
 
             if (WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_SERVER, PermissionLevel.ADMINS)) {
                 boolean serverOwned = access.isServerOwned();
-                this.setSlot(SERVER, new GuiElementBuilder(Items.PLAYER_HEAD)
-                        .setProfileSkinTexture(IconConstants.OBSERVER)
+                this.setSlot(SERVER, new GuiElementBuilder(Items.COMMAND_BLOCK)
                         .setName(Component.translatable(
                                 serverOwned ? "gui.sswaystones.server_owned.on" : "gui.sswaystones.server_owned.off")
                                 .withStyle(serverOwned ? ChatFormatting.GREEN : ChatFormatting.RED))
@@ -321,66 +316,54 @@ public class JavaViewerGui extends SimpleGui {
         }
     }
 
-    protected static class NameGui extends AnvilInputGui {
-        private final WaystoneRecord waystone;
-
-        public NameGui(WaystoneRecord waystone, ServerPlayer player) {
-            super(player, false);
-            this.waystone = waystone;
-
-            this.setDefaultInputValue(waystone.getWaystoneName());
-            this.setSlot(1,
-                    new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.CANCEL)
-                            .setName(Component.translatable("gui.back"))
-                            .setCallback((index, type, action, gui) -> gui.close()));
-
-            this.setSlot(2, new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.CHECKMARK)
-                    .setName(CommonComponents.GUI_DONE).setCallback((index, type, action, gui) -> {
-                        String input = this.getInput();
-                        waystone.setWaystoneName(input);
-                        gui.close();
-                    }));
-
-            this.setTitle(Component.translatable("gui.sswaystones.change_name_title"));
-        }
-
-        @Override
-        public void close() {
-            super.close();
-            new SettingsGui(waystone, player).open();
-        }
-    }
-
+    /** Icons to choose from, and anything the player carries. */
     protected static class IconGui extends SimpleGui {
+        private static final int BACK = 36;
+        private static final int CURRENT = 40;
+        private static final int OWNER = 44;
+        private static final int HOTBAR_START = 27;
+
         private final WaystoneRecord waystone;
 
         public IconGui(WaystoneRecord waystone, ServerPlayer player) {
-            super(MenuType.GENERIC_3x3, player, false);
+            super(MenuType.GENERIC_9x5, player, false);
             this.waystone = waystone;
-            this.updateMenu();
             this.setTitle(Component.translatable("gui.sswaystones.change_icon_title"));
+
+            for (int slot = 0; slot < IconChoices.ALL.size(); slot++) {
+                Item icon = IconChoices.ALL.get(slot);
+                this.setSlot(slot, new GuiElementBuilder(icon).hideDefaultTooltip().glow(icon == waystone.getIcon())
+                        .setCallback((index, type, action, gui) -> choose(icon)));
+            }
+            for (int slot = IconChoices.ALL.size(); slot < this.getSize(); slot++)
+                this.setSlot(slot, background());
+
+            this.setSlot(BACK, backButton(this::close));
+            this.setSlot(CURRENT, new GuiElementBuilder(waystone.getIconOrHead(player.level().getServer()))
+                    .setName(Component.translatable("gui.sswaystones.icon.current").withStyle(ChatFormatting.YELLOW))
+                    .setLore(List.of(line("gui.sswaystones.change_icon_instruction", ChatFormatting.GRAY)))
+                    .hideDefaultTooltip());
+            this.setSlot(OWNER, new GuiElementBuilder(Items.PLAYER_HEAD)
+                    .setProfile(ResolvableProfile.createUnresolved(waystone.getOwnerUUID()))
+                    .setName(Component.translatable("gui.sswaystones.icon.owner").withStyle(ChatFormatting.YELLOW))
+                    .hideDefaultTooltip().setCallback((index, type, action, gui) -> choose(Items.PLAYER_HEAD)));
         }
 
-        private void updateMenu() {
-            for (int i = 0; i < 9; i++) {
-                this.setSlot(i, new GuiElementBuilder(Items.STAINED_GLASS_PANE.gray()).setName(Component
-                        .translatable("gui.sswaystones.change_icon_instruction").withStyle(ChatFormatting.GRAY)));
-            }
-            this.setSlot(4, new GuiElementBuilder(waystone.getIconOrHead(player.level().getServer()))
-                    .setName(waystone.getWaystoneText().copy().withStyle(ChatFormatting.YELLOW)).hideDefaultTooltip());
+        private void choose(Item icon) {
+            waystone.setIcon(icon);
+            WaystoneStorage.getServerState(player.level().getServer()).setDirty();
+            this.close();
         }
 
         @Override
         public boolean onAnyClick(int index, ClickType type, ContainerInput action) {
-            if (index > 8 && action.equals(ContainerInput.PICKUP)) {
-                if (index > 35)
-                    index -= 36; // Get hotbar slot
-                ItemStack stack = player.getInventory().getItem(index);
-
-                if (!stack.is(Items.AIR)) {
-                    waystone.setIcon(stack.getItem());
-                    this.close();
-                }
+            int carried = index - this.getSize();
+            if (carried >= 0 && action == ContainerInput.PICKUP) {
+                // The menu shows the hotbar last, the inventory stores it first
+                ItemStack stack = player.getInventory().getItem(
+                        carried < HOTBAR_START ? carried + Inventory.getSelectionSize() : carried - HOTBAR_START);
+                if (!stack.isEmpty())
+                    choose(stack.getItem());
             }
             return super.onAnyClick(index, type, action);
         }
@@ -437,16 +420,12 @@ public class JavaViewerGui extends SimpleGui {
             for (int slot = 45; slot < 54; slot++) {
                 this.setSlot(slot, background());
             }
-            if (Pagination.isNeeded(maxPages)) {
-                this.setSlot(45, pageButton(false).setCallback((index, type, action, gui) -> turnPage(-1)));
-                this.setSlot(47, pageButton(true).setCallback((index, type, action, gui) -> turnPage(1)));
-            }
-            this.setSlot(53, new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.CHECKMARK)
-                    .setName(CommonComponents.GUI_DONE).setCallback((index, type, action, gui) -> gui.close()));
+            PageButtons.add(this, pageIndex, maxPages, this::openPage);
+            this.setSlot(45, backButton(this::close));
         }
 
-        private void turnPage(int by) {
-            pageIndex = Pagination.turn(pageIndex, by, maxPages);
+        private void openPage(int page) {
+            this.pageIndex = page;
             this.updateMenu();
         }
 
@@ -476,7 +455,7 @@ public class JavaViewerGui extends SimpleGui {
             }
 
             this.setSlot(10,
-                    new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.TRASH)
+                    new GuiElementBuilder(Items.LAVA_BUCKET)
                             .setName(Component.translatable("selectWorld.deleteButton").withStyle(ChatFormatting.RED))
                             .setCallback((index, type, action, gui) -> {
                                 WaystoneStorage.getPlayerState(player).forget(this.target.getHash());
@@ -484,7 +463,7 @@ public class JavaViewerGui extends SimpleGui {
                             }));
 
             this.setSlot(16,
-                    new GuiElementBuilder(Items.PLAYER_HEAD).setProfileSkinTexture(IconConstants.ARROW_LEFT)
+                    new GuiElementBuilder(Items.OAK_DOOR)
                             .setName(CommonComponents.GUI_CANCEL.copy().withStyle(ChatFormatting.GREEN))
                             .setCallback((index, type, action, gui) -> {
                                 gui.close();

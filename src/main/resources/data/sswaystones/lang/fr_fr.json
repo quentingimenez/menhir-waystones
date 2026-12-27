@@ -27,8 +27,8 @@
   "gui.sswaystones.page_next": "Page suivante",
   "gui.sswaystones.steal_waystone": "En devenir propriétaire",
   "gui.sswaystones.change_icon": "Changer l'icône",
-  "gui.sswaystones.change_icon_title": "Icône de la waystone",
-  "gui.sswaystones.change_icon_instruction": "Clique sur un objet de ton inventaire",
+  "gui.sswaystones.change_icon_title": "Choisis une icône",
+  "gui.sswaystones.change_icon_instruction": "Tu peux aussi cliquer sur un objet de ton inventaire",
   "gui.sswaystones.change_name": "Changer le nom",
   "gui.sswaystones.change_name_title": "Nom de la waystone",
   "error.sswaystones.private_waystone": "Cette waystone est privée !",
@@ -82,9 +82,6 @@
   "gui.sswaystones.place": "%s, à %s blocs",
   "gui.sswaystones.dimension": "Dimension",
   "gui.sswaystones.dimension.all": "Toutes",
-  "gui.sswaystones.dimension.overworld": "Surface",
-  "gui.sswaystones.dimension.nether": "Nether",
-  "gui.sswaystones.dimension.end": "End",
   "gui.sswaystones.sort": "Tri",
   "gui.sswaystones.sort.name": "Par nom",
   "gui.sswaystones.sort.distance": "Par distance",
@@ -98,5 +95,7 @@
   "error.sswaystones.departure_moved": "Départ annulé : tu as bougé",
   "error.sswaystones.departure_hurt": "Départ annulé : tu as pris un coup",
   "error.sswaystones.no_room_for_mount": "Pas assez de place pour ta monture là-bas !",
-  "config.sswaystones.teleport_delay": "Secondes à rester immobile avant le départ. (0 pour désactiver)"
+  "config.sswaystones.teleport_delay": "Secondes à rester immobile avant le départ. (0 pour désactiver)",
+  "gui.sswaystones.icon.current": "Icône actuelle",
+  "gui.sswaystones.icon.owner": "Tête du propriétaire"
 }

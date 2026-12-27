@@ -27,8 +27,8 @@
   "gui.sswaystones.page_next": "Next Page",
   "gui.sswaystones.steal_waystone": "Take Ownership",
   "gui.sswaystones.change_icon": "Change Icon",
-  "gui.sswaystones.change_icon_title": "Waystone Icon",
-  "gui.sswaystones.change_icon_instruction": "Click on an item in your inventory to set the icon!",
+  "gui.sswaystones.change_icon_title": "Choose an icon",
+  "gui.sswaystones.change_icon_instruction": "You can also click an item of your inventory",
   "gui.sswaystones.change_name": "Change Name",
   "gui.sswaystones.change_name_title": "Waystone Name",
   "error.sswaystones.private_waystone": "This waystone is private!",
@@ -82,9 +82,6 @@
   "gui.sswaystones.place": "%s, %s blocks away",
   "gui.sswaystones.dimension": "Dimension",
   "gui.sswaystones.dimension.all": "All",
-  "gui.sswaystones.dimension.overworld": "Overworld",
-  "gui.sswaystones.dimension.nether": "Nether",
-  "gui.sswaystones.dimension.end": "The End",
   "gui.sswaystones.sort": "Sort",
   "gui.sswaystones.sort.name": "By name",
   "gui.sswaystones.sort.distance": "By distance",
@@ -98,5 +95,7 @@
   "error.sswaystones.departure_moved": "Departure cancelled: you moved",
   "error.sswaystones.departure_hurt": "Departure cancelled: you were hurt",
   "error.sswaystones.no_room_for_mount": "No room for your mount over there!",
-  "config.sswaystones.teleport_delay": "Seconds to stand still before leaving. (0 to disable)"
+  "config.sswaystones.teleport_delay": "Seconds to stand still before leaving. (0 to disable)",
+  "gui.sswaystones.icon.current": "Current icon",
+  "gui.sswaystones.icon.owner": "Head of the owner"
 }
