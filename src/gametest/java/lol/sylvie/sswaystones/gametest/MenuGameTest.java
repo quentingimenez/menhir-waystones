@@ -6,6 +6,8 @@ package lol.sylvie.sswaystones.gametest;
 
 import static lol.sylvie.sswaystones.storage.AccessMode.*;
 
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.SguiUtils;
 import eu.pb4.sgui.api.gui.SimpleGui;
@@ -49,11 +51,12 @@ public class MenuGameTest {
     private static final int NEXT = 50;
     private static final int SETTINGS = 53;
     // In the settings
-    private static final int ICON = 11;
-    private static final int ACCESS = 13;
-    private static final int PLAYERS = 14;
-    private static final int SERVER = 16;
+    private static final int SHOW_NAME = 11;
+    private static final int ICON = 12;
+    private static final int ACCESS = 14;
+    private static final int PLAYERS = 15;
     private static final int BACK = 18;
+    private static final int SERVER = 25;
 
     private static ItemStack stack(SimpleGui gui, int slot) {
         return gui.getGuiElement(slot).getItemStack();
@@ -411,6 +414,32 @@ public class MenuGameTest {
         numbers.putInt(RenameDialog.WAYSTONE, 3);
         for (Tag payload : new Tag[]{null, StringTag.valueOf("x"), new CompoundTag(), numbers})
             answer(player, payload);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theNameAboveIsAChoice(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        SimpleGui gui = openSettings(player, mine);
+        helper.assertFalse(mine.isNameShown(), "Shown by default");
+        helper.assertValueEqual(tooltip(helper, player, stack(gui, SHOW_NAME)).getFirst(),
+                "Name above the waystone: hidden", "button");
+        click(gui, SHOW_NAME);
+        helper.assertTrue(mine.isNameShown(), "Not shown");
+        helper.assertValueEqual(tooltip(helper, player, stack(gui, SHOW_NAME)).getFirst(),
+                "Name above the waystone: shown", "button");
+
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        JsonObject saved = WaystoneRecord.CODEC.encodeStart(ops, mine).getOrThrow().getAsJsonObject();
+        helper.assertTrue(WaystoneRecord.CODEC.parse(ops, saved).getOrThrow().isNameShown(), "Choice not saved");
+        saved.remove("show_name");
+        helper.assertFalse(WaystoneRecord.CODEC.parse(ops, saved).getOrThrow().isNameShown(),
+                "Shown on the waystones placed before");
+
+        click(gui, SHOW_NAME);
+        helper.assertFalse(mine.isNameShown(), "Not hidden again");
         helper.succeed();
     }
 }

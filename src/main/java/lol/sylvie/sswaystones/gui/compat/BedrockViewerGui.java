@@ -136,6 +136,7 @@ public class BedrockViewerGui {
         builder.dropdown(text(player, "gui.sswaystones.access"),
                 modes.stream().map(mode -> text(player, mode.translationKey())).toList(),
                 modes.indexOf(access.getMode()));
+        builder.toggle(text(player, "gui.sswaystones.show_name"), waystone.isNameShown());
 
         boolean serverAvailable = WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_SERVER,
                 PermissionLevel.ADMINS);
@@ -156,7 +157,9 @@ public class BedrockViewerGui {
 
             access.setMode(modes.get(response.asDropdown(1)));
 
-            int index = 2;
+            waystone.setNameShown(response.asToggle(2));
+
+            int index = 3;
             if (serverAvailable) {
                 access.setServerOwned(response.asToggle(index));
                 index += 1;

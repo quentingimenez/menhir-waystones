@@ -93,5 +93,8 @@
   "gui.sswaystones.settings.title": "Réglages : %s",
   "error.sswaystones.no_room_for_mount": "Pas assez de place pour ta monture là-bas !",
   "gui.sswaystones.icon.current": "Icône actuelle",
-  "gui.sswaystones.icon.owner": "Tête du propriétaire"
+  "gui.sswaystones.icon.owner": "Tête du propriétaire",
+  "gui.sswaystones.show_name": "Nom au-dessus de la waystone",
+  "gui.sswaystones.show_name.on": "Nom au-dessus : affiché",
+  "gui.sswaystones.show_name.off": "Nom au-dessus : masqué"
 }

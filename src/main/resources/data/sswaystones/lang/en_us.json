@@ -93,5 +93,8 @@
   "gui.sswaystones.settings.title": "Settings: %s",
   "error.sswaystones.no_room_for_mount": "No room for your mount over there!",
   "gui.sswaystones.icon.current": "Current icon",
-  "gui.sswaystones.icon.owner": "Head of the owner"
+  "gui.sswaystones.icon.owner": "Head of the owner",
+  "gui.sswaystones.show_name": "Name above the waystone",
+  "gui.sswaystones.show_name.on": "Name above the waystone: shown",
+  "gui.sswaystones.show_name.off": "Name above the waystone: hidden"
 }

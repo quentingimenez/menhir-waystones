@@ -118,7 +118,10 @@ public class LookClientTest implements FabricClientGameTest {
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);
         context.takeScreenshot("settings");
-        hover(context, 3, 2, 1, "settings_icon");
+        hover(context, 3, 2, 1, "settings_show_name");
+        context.getInput().pressMouse(LEFT_BUTTON);
+        context.waitTicks(20);
+        hover(context, 3, 3, 1, "settings_icon");
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);
         hover(context, 5, 4, 4, "icons");
@@ -150,6 +153,9 @@ public class LookClientTest implements FabricClientGameTest {
         server.runOnServer(minecraft -> WaystoneStorage.getServerState(minecraft).waystones.values()
                 .removeIf(record -> record.getWaystoneName().startsWith("Zone")));
         context.setScreen(() -> null);
+        look(server, 5, GROUND, 4.5, 200, -5);
+        context.waitTicks(20);
+        picture(context, "name_above");
     }
 
     private static void hover(ClientGameTestContext context, int rows, int column, int row, String name) {

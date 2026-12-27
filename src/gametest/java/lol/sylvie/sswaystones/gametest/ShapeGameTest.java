@@ -237,4 +237,25 @@ public class ShapeGameTest {
         PolymerBlockUtils.BREAKING_PROGRESS_UPDATE.invoker().onBreakingProgressUpdate(player, helper.absolutePos(half),
                 helper.getBlockState(half), progress);
     }
+
+    // Other tests empty the storage: everything happens in one tick
+    @GameTest
+    public void theNameAboveFollowsTheSettings(GameTestHelper helper) {
+        helper.setBlock(LOWER, ModBlocks.WAYSTONE);
+        WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Home", LOWER, PUBLIC);
+        WaystoneBlockEntity entity = helper.getBlockEntity(LOWER, WaystoneBlockEntity.class);
+
+        WaystoneBlockEntity.tick(helper.getLevel(), entity);
+        helper.assertTrue(entity.getShownName() == null, "Shown by default");
+        record.setNameShown(true);
+        WaystoneBlockEntity.tick(helper.getLevel(), entity);
+        helper.assertValueEqual(entity.getShownName(), "Home", "name above");
+        record.setWaystoneName("Farm");
+        WaystoneBlockEntity.tick(helper.getLevel(), entity);
+        helper.assertValueEqual(entity.getShownName(), "Farm", "name above");
+        record.setNameShown(false);
+        WaystoneBlockEntity.tick(helper.getLevel(), entity);
+        helper.assertTrue(entity.getShownName() == null, "Still shown");
+        helper.succeed();
+    }
 }

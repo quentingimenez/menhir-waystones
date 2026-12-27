@@ -230,12 +230,14 @@ public class JavaViewerGui extends SimpleGui {
     /** Everything the owner can change, away from the list. */
     protected static class SettingsGui extends SimpleGui {
         private static final int NAME = 10;
-        private static final int ICON = 11;
-        private static final int ACCESS = 13;
-        private static final int PLAYERS = 14;
-        private static final int TAKE = 15;
-        private static final int SERVER = 16;
+        private static final int SHOW_NAME = 11;
+        private static final int ICON = 12;
+        private static final int ACCESS = 14;
+        private static final int PLAYERS = 15;
         private static final int BACK = 18;
+        // For the operators
+        private static final int TAKE = 24;
+        private static final int SERVER = 25;
 
         private final WaystoneRecord waystone;
 
@@ -257,6 +259,16 @@ public class JavaViewerGui extends SimpleGui {
                                 gui.close();
                                 RenameDialog.open(player, waystone);
                             }));
+            boolean nameShown = waystone.isNameShown();
+            this.setSlot(SHOW_NAME, new GuiElementBuilder(Items.OAK_SIGN)
+                    .setName(Component
+                            .translatable(nameShown ? "gui.sswaystones.show_name.on" : "gui.sswaystones.show_name.off")
+                            .withStyle(nameShown ? ChatFormatting.GREEN : ChatFormatting.RED))
+                    .setLore(List.of(line("gui.sswaystones.change", ChatFormatting.GRAY))).hideDefaultTooltip()
+                    .setCallback((index, type, action, gui) -> {
+                        waystone.setNameShown(!waystone.isNameShown());
+                        this.saveAndUpdate();
+                    }));
             this.setSlot(ICON, new GuiElementBuilder(waystone.getIconOrHead(player.level().getServer()))
                     .setName(Component.translatable("gui.sswaystones.change_icon").withStyle(ChatFormatting.YELLOW))
                     .hideDefaultTooltip()

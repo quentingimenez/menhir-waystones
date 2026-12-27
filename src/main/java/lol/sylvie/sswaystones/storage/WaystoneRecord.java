@@ -47,6 +47,7 @@ public final class WaystoneRecord {
     private final ResourceKey<Level> world;
     private final AccessSettings accessSettings;
     private Item icon;
+    private boolean nameShown = false;
 
     public static final Codec<WaystoneRecord> CODEC = RecordCodecBuilder.create(instance -> instance
             .group(UUIDUtil.AUTHLIB_CODEC.fieldOf("waystone_owner").forGetter(WaystoneRecord::getOwnerUUID),
@@ -57,15 +58,17 @@ public final class WaystoneRecord {
                     AccessSettings.CODEC.optionalFieldOf("access_settings")
                             .forGetter((i) -> Optional.of(i.getAccessSettings())),
                     BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("icon", Items.PLAYER_HEAD)
-                            .forGetter(WaystoneRecord::getIcon))
+                            .forGetter(WaystoneRecord::getIcon),
+                    Codec.BOOL.optionalFieldOf("show_name", false).forGetter(WaystoneRecord::isNameShown))
             .apply(instance, WaystoneRecord::new));
 
     // Optional fields share the same instance of a default value, so we have to use
     // this weird workaround
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private WaystoneRecord(UUID owner, String ownerName, String waystoneName, BlockPos pos, ResourceKey<Level> world,
-            Optional<AccessSettings> accessSettings, Item icon) {
+            Optional<AccessSettings> accessSettings, Item icon, boolean nameShown) {
         this(owner, ownerName, waystoneName, pos, world, accessSettings.orElseGet(AccessSettings::new), icon);
+        this.nameShown = nameShown;
     }
 
     public WaystoneRecord(UUID owner, String ownerName, String waystoneName, BlockPos pos, ResourceKey<Level> world,
@@ -181,6 +184,15 @@ public final class WaystoneRecord {
 
     public void setIcon(Item icon) {
         this.icon = icon;
+    }
+
+    /** Whether the name floats above the waystone. */
+    public boolean isNameShown() {
+        return nameShown;
+    }
+
+    public void setNameShown(boolean nameShown) {
+        this.nameShown = nameShown;
     }
 
     public static class AccessSettings {
