@@ -5,7 +5,7 @@
     "B": "minecraft:red_nether_bricks",
     "E": "minecraft:ender_eye",
     "R": "minecraft:redstone",
-    "W": "minecraft:red_nether_brick_wall"
+    "W": "minecraft:red_nether_brick_slab"
   },
   "pattern": [
     " E ",

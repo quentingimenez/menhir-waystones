@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "sswaystones:copper_block_waystone",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "sswaystones:copper_block_waystone"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

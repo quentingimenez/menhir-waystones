@@ -8,6 +8,13 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "sswaystones:mud_bricks_waystone",
+            "state": {
+              "half": "lower"
+            }
+          },
           "name": "sswaystones:mud_bricks_waystone"
         }
       ],

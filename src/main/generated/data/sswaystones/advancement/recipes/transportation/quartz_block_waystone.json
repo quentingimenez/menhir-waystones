@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_quartz_block_waystone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "sswaystones:quartz_block_waystone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "sswaystones:quartz_block_waystone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_quartz_block_waystone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "sswaystones:quartz_block_waystone"
+    ]
+  }
+}

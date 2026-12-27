@@ -32,7 +32,7 @@ public class WaystoneRecipeGenerator extends FabricRecipeProvider {
                 for (WaystoneBlockItem item : ModItems.WAYSTONES) {
                     WaystoneStyle style = item.getStyle();
                     shaped(RecipeCategory.TRANSPORTATION, item, 1).pattern(" E ").pattern("RWR").pattern("BBB")
-                            .define('E', Items.ENDER_EYE).define('R', Items.REDSTONE).define('W', style.getWall())
+                            .define('E', Items.ENDER_EYE).define('R', Items.REDSTONE).define('W', style.getSlab())
                             .define('B', style.getBase()).group("waystone").unlockedBy(getHasName(item), has(item))
                             .save(output);
                 }

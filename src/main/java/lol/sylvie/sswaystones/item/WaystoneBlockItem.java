@@ -8,6 +8,7 @@ import eu.pb4.polymer.core.api.item.PolymerItem;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import java.util.List;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
+import lol.sylvie.sswaystones.block.WaystoneModel;
 import lol.sylvie.sswaystones.block.WaystoneStyle;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.HolderLookup;
@@ -32,14 +33,18 @@ public class WaystoneBlockItem extends BlockItem implements PolymerItem {
 
     @Override
     public Item getPolymerItem(ItemStack itemStack, PacketContext packetContext) {
-        return style.getWall().asItem();
+        return WaystoneModel.getItem(style).getItem();
     }
 
     @Override
     public ItemStack getPolymerItemStack(ItemStack itemStack, TooltipFlag tooltipType, PacketContext context,
             HolderLookup.Provider lookup) {
         ItemStack out = PolymerItemUtils.createItemStack(itemStack, tooltipType, context, lookup);
-        out.set(DataComponents.ITEM_MODEL, style.getWallId());
+        ItemStack model = WaystoneModel.getItem(style);
+        out.set(DataComponents.ITEM_MODEL, model.get(DataComponents.ITEM_MODEL));
+        out.set(DataComponents.PROFILE, model.get(DataComponents.PROFILE));
+        // Heads can be worn
+        out.remove(DataComponents.EQUIPPABLE);
         out.set(DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(), List.of(style.getId().toString()), List.of()));
         return out;

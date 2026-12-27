@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 
 public class ModBlocks {
     // This is considered the "default" waystone for backwards compatibility;
@@ -31,10 +32,14 @@ public class ModBlocks {
     public static final WaystoneBlock RED_NETHER_BRICK_WAYSTONE = registerWaystoneStyle(WaystoneStyle.RED_NETHER_BRICK);
     public static final WaystoneBlock BLACKSTONE_WAYSTONE = registerWaystoneStyle(WaystoneStyle.BLACKSTONE);
     public static final WaystoneBlock END_STONE_WAYSTONE = registerWaystoneStyle(WaystoneStyle.END_STONE);
+    public static final WaystoneBlock ANDESITE_WAYSTONE = registerWaystoneStyle(WaystoneStyle.ANDESITE);
+    public static final WaystoneBlock COPPER_WAYSTONE = registerWaystoneStyle(WaystoneStyle.COPPER);
+    public static final WaystoneBlock QUARTZ_WAYSTONE = registerWaystoneStyle(WaystoneStyle.QUARTZ);
 
     public static final List<WaystoneBlock> WAYSTONES = List.of(WAYSTONE, DEEPSLATE_WAYSTONE, TUFF_WAYSTONE,
             MUD_WAYSTONE, RESIN_WAYSTONE, SANDSTONE_WAYSTONE, RED_SANDSTONE_WAYSTONE, PRISMARINE_WAYSTONE,
-            NETHER_BRICK_WAYSTONE, RED_NETHER_BRICK_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE);
+            NETHER_BRICK_WAYSTONE, RED_NETHER_BRICK_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE,
+            ANDESITE_WAYSTONE, COPPER_WAYSTONE, QUARTZ_WAYSTONE);
 
     public static final BlockEntityType<WaystoneBlockEntity> WAYSTONE_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE,
@@ -47,7 +52,7 @@ public class ModBlocks {
 
     public static WaystoneBlock registerWaystoneStyle(WaystoneStyle style) {
         BlockBehaviour.Properties settings = BlockBehaviour.Properties.of().setId(style.getBlockRegistryKey())
-                .destroyTime(1.5f).explosionResistance(3600000);
+                .destroyTime(1.5f).explosionResistance(3600000).noOcclusion().pushReaction(PushReaction.IMMOVEABLE);
         return (WaystoneBlock) register(new WaystoneBlock(style, settings), style.getId());
     }
 

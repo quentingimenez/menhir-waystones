@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "group": "waystone",
   "key": {
-    "B": "minecraft:stone_bricks",
+    "B": "minecraft:mossy_stone_bricks",
     "E": "minecraft:ender_eye",
     "R": "minecraft:redstone",
-    "W": "minecraft:stone_brick_wall"
+    "W": "minecraft:mossy_stone_brick_slab"
   },
   "pattern": [
     " E ",

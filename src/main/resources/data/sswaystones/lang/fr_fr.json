@@ -1,6 +1,6 @@
 {
   "itemGroup.sswaystones.item_group": "Waystones",
-  "block.sswaystones.waystone": "Waystone",
+  "block.sswaystones.waystone": "Waystone moussue",
   "block.sswaystones.deepslate_bricks_waystone": "Waystone en briques d'ardoise des abîmes",
   "block.sswaystones.end_stone_bricks_waystone": "Waystone en briques de pierre de l'End",
   "block.sswaystones.mud_bricks_waystone": "Waystone en briques de terre crue",
@@ -12,6 +12,9 @@
   "block.sswaystones.resin_bricks_waystone": "Waystone en briques de résine",
   "block.sswaystones.sandstone_waystone": "Waystone en grès",
   "block.sswaystones.tuff_bricks_waystone": "Waystone en briques de tuf",
+  "block.sswaystones.andesite_waystone": "Waystone en andésite",
+  "block.sswaystones.copper_block_waystone": "Waystone en cuivre",
+  "block.sswaystones.quartz_block_waystone": "Waystone en quartz",
   "item.sswaystones.portable_waystone": "Waystone portable",
   "error.sswaystones.no_dimension": "La dimension de cette waystone n'existe plus !",
   "error.sswaystones.not_enough_xp": "Il te manque %s niveau(x) d'expérience pour te téléporter !",
@@ -71,7 +74,6 @@
   "config.sswaystones.combat_cooldown": "Durée pendant laquelle les waystones sont bloquées après un coup reçu.",
   "config.sswaystones.pve_combat": "Bloque aussi les waystones après un coup donné par un monstre.",
   "config.sswaystones.waystone_limit": "Nombre maximal de waystones par joueur. (0 pour illimité)",
-  "config.sswaystones.physical_icon_display": "Remplace l'œil de l'Ender au-dessus de la waystone par son icône.",
   "config.sswaystones.random_name_language": "Langue des noms choisis au hasard, sous forme de code. (en_us par défaut)",
   "config.sswaystones.village_structures": "Ajoute des waystones dans les villages (après un redémarrage)"
 }

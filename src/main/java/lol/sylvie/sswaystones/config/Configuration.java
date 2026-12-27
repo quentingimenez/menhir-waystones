@@ -89,10 +89,6 @@ public class Configuration {
         @Description(translation = "config.sswaystones.remove_invalid_waystones")
         public boolean removeInvalidWaystones = true;
 
-        @SerializedName("physical_icon_display")
-        @Description(translation = "config.sswaystones.physical_icon_display")
-        public boolean physicalIconDisplay = false;
-
         @SerializedName("random_name_language")
         @Description(translation = "config.sswaystones.random_name_language")
         public String randomGeneratedNameLanguage = "en_us";

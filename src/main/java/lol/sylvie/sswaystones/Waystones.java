@@ -6,6 +6,7 @@ package lol.sylvie.sswaystones;
 
 import java.util.HashMap;
 import java.util.UUID;
+import lol.sylvie.sswaystones.block.MiningFeedback;
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.command.WaystonesCommand;
 import lol.sylvie.sswaystones.config.Configuration;
@@ -39,6 +40,7 @@ public class Waystones implements ModInitializer {
         LOGGER.info("{} is made with <3 by sylvie", MOD_ID);
         ModBlocks.initialize();
         ModItems.initialize();
+        MiningFeedback.initialize();
 
         CommandRegistrationCallback.EVENT
                 .register((dispatcher, registryAccess, environment) -> WaystonesCommand.register(dispatcher));

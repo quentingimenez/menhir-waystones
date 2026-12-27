@@ -5,7 +5,7 @@
     "B": "minecraft:tuff_bricks",
     "E": "minecraft:ender_eye",
     "R": "minecraft:redstone",
-    "W": "minecraft:tuff_brick_wall"
+    "W": "minecraft:polished_tuff_slab"
   },
   "pattern": [
     " E ",

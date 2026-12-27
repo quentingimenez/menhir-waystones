@@ -1,6 +1,6 @@
 {
   "itemGroup.sswaystones.item_group": "Server-Side Waystones",
-  "block.sswaystones.waystone": "Waystone",
+  "block.sswaystones.waystone": "Mossy Waystone",
   "block.sswaystones.deepslate_bricks_waystone": "Deepslate Brick Waystone",
   "block.sswaystones.end_stone_bricks_waystone": "End Stone Brick Waystone",
   "block.sswaystones.mud_bricks_waystone": "Mud Brick Waystone",
@@ -12,6 +12,9 @@
   "block.sswaystones.resin_bricks_waystone": "Resin Brick Waystone",
   "block.sswaystones.sandstone_waystone": "Sandstone Waystone",
   "block.sswaystones.tuff_bricks_waystone": "Tuff Brick Waystone",
+  "block.sswaystones.andesite_waystone": "Andesite Waystone",
+  "block.sswaystones.copper_block_waystone": "Copper Waystone",
+  "block.sswaystones.quartz_block_waystone": "Quartz Waystone",
   "item.sswaystones.portable_waystone": "Portable Waystone",
   "error.sswaystones.no_dimension": "The dimension you are trying to teleport to no longer exists!",
   "error.sswaystones.not_enough_xp": "You must obtain %s more experience level(s) to teleport!",
@@ -71,7 +74,6 @@
   "config.sswaystones.combat_cooldown": "Disallows using waystones for a configurable amount of time after being hit.",
   "config.sswaystones.pve_combat": "Whether the combat cooldown should apply when non-player mobs attack the player.",
   "config.sswaystones.waystone_limit": "The maximum number of waystones a player can have. (0 for unlimited)",
-  "config.sswaystones.physical_icon_display": "Changes the Eye of Ender above each waystone to the icon it has.",
   "config.sswaystones.random_name_language": "The language of randomly generated waystone names, in language code. (en_us by default)",
   "config.sswaystones.village_structures": "Add waystone structures inside of villages (applies on restart)"
 }

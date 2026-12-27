@@ -5,7 +5,7 @@
     "B": "minecraft:resin_bricks",
     "E": "minecraft:ender_eye",
     "R": "minecraft:redstone",
-    "W": "minecraft:resin_brick_wall"
+    "W": "minecraft:resin_brick_slab"
   },
   "pattern": [
     " E ",

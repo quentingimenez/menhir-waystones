@@ -6,102 +6,68 @@ package lol.sylvie.sswaystones.block;
 
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.ChunkAttachment;
-import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
-import eu.pb4.polymer.virtualentity.api.elements.TextDisplayElement;
-import java.awt.*;
-import java.util.Random;
-import lol.sylvie.sswaystones.Waystones;
-import lol.sylvie.sswaystones.storage.WaystoneRecord;
-import lol.sylvie.sswaystones.storage.WaystoneStorage;
-import lol.sylvie.sswaystones.util.HashUtil;
+import eu.pb4.polymer.virtualentity.api.elements.InteractionElement;
+import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 public class WaystoneBlockEntity extends BlockEntity {
-    private static final Random RANDOM = new Random();
+    private static final int CRACKS_TICKS = 10;
+
     private final ElementHolder holder = new ElementHolder();
+    private final WaystoneModel model;
     private ChunkAttachment attachment;
-
-    public TextDisplayElement nameDisplay = null;
-    public ItemDisplayElement eyeDisplay = null;
-
-    public WaystoneRecord waystone;
+    private long lastMined = 0;
 
     public WaystoneBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.WAYSTONE_BLOCK_ENTITY, pos, state);
+        this.model = new WaystoneModel(((WaystoneBlock) state.getBlock()).getStyle());
+        this.model.getParts().forEach(holder::addElement);
+        this.model.getCracks().forEach(holder::addElement);
+        holder.addElement(createPillarHitbox(pos.immutable()));
+    }
+
+    // The foot is only half a block high: clicks on the pillar would go through
+    private static InteractionElement createPillarHitbox(BlockPos pos) {
+        InteractionElement hitbox = new InteractionElement(new VirtualElement.InteractionHandler() {
+            @Override
+            public void interact(ServerPlayer player, InteractionHand hand, Vec3 at, boolean usingSecondaryAction) {
+                if (hand == InteractionHand.MAIN_HAND && !usingSecondaryAction)
+                    WaystoneBlock.open(player, pos);
+            }
+        });
+        hitbox.setSize(0.6875f, 0.5f);
+        return hitbox;
+    }
+
+    public WaystoneModel getModel() {
+        return model;
+    }
+
+    public void onMined(int progress) {
+        if (level != null)
+            this.lastMined = level.getGameTime();
+        this.model.setCracks(progress);
     }
 
     public static void tick(Level world, WaystoneBlockEntity waystoneEntity) {
-        WaystoneRecord record = waystoneEntity.getThisWaystone(world);
-        boolean waystoneOwned = record != null;
-        boolean shouldCreateName = record != null && waystoneEntity.nameDisplay == null;
+        if (!(world instanceof ServerLevel serverWorld))
+            return;
 
-        // Create the display itself
-        if (waystoneEntity.eyeDisplay == null || shouldCreateName) {
-            waystoneEntity.createHologramDisplay(world);
-        }
-
-        // Eye rotation
-        // We use game time instead of just adding yaw because the display is recreated
-        // when a waystone is discovered
-        // and it would reset jarringly if it wasn't separate from the display objects
-        waystoneEntity.eyeDisplay.setYaw(((world.getGameTime() + waystoneEntity.hashCode()) % 90) * 4);
-
-        if (waystoneOwned) {
-            // TODO: Maybe cache this value?
-            waystoneEntity.eyeDisplay.setItem(getDisplayIcon(world.getServer(), record));
-
-            if (waystoneEntity.nameDisplay == null)
-                return;
-
-            waystoneEntity.nameDisplay.setText(record.getWaystoneText());
-
-            // Bob up and down
-            double y = (Math.sin((double) System.currentTimeMillis() / 1000) / 32) + 1.55d;
-            waystoneEntity.nameDisplay.setOffset(new Vec3(0, y, 0));
-        }
-
-        // Particles
-        if (RANDOM.nextInt(0, waystoneOwned ? 20 : 10) == 0 && world instanceof ServerLevel serverWorld) {
-            Vec3 pos = Vec3.atBottomCenterOf(waystoneEntity.getBlockPos()).add(0, 1, 0);
-
-            serverWorld.sendParticles(ParticleTypes.PORTAL, pos.x(), pos.y(), pos.z(), 8, 0.1d, 0.1d, 0.1d, 0.1d);
-        }
-    }
-
-    private @Nullable WaystoneRecord getThisWaystone(Level world) {
-        if (world.isClientSide())
-            return null;
-        assert world.getServer() != null; // World can't be client.
-
-        // Grab waystone if it isn't there
-        if (this.waystone == null) {
-            WaystoneStorage storage = WaystoneStorage.getServerState(world.getServer());
-            this.waystone = storage.getWaystone(HashUtil.getHash(worldPosition, world.dimension()));
-        }
-
-        // This can still be null!
-        return this.waystone;
-    }
-
-    public static ItemStack getDisplayIcon(MinecraftServer server, @Nullable WaystoneRecord record) {
-        ItemStack iconStack = Waystones.configuration.getInstance().physicalIconDisplay && record != null
-                ? record.getIconOrHead(server)
-                : Items.ENDER_EYE.getDefaultInstance();
-        iconStack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        return iconStack;
+        BlockPos pos = waystoneEntity.getBlockPos();
+        if (waystoneEntity.attachment == null)
+            waystoneEntity.attachment = (ChunkAttachment) ChunkAttachment.ofTicking(waystoneEntity.holder, serverWorld,
+                    pos);
+        if (!world.getBlockState(pos.above()).is(waystoneEntity.getBlockState().getBlock()))
+            WaystoneBlock.growUpperHalf(world, pos, waystoneEntity.getBlockState());
+        if (world.getGameTime() - waystoneEntity.lastMined > CRACKS_TICKS)
+            waystoneEntity.model.setCracks(WaystoneModel.NO_CRACKS);
     }
 
     @Override
@@ -111,43 +77,7 @@ public class WaystoneBlockEntity extends BlockEntity {
             WaystoneBlock.onRemoved(level, pos);
     }
 
-    public void createHologramDisplay(Level world) {
-        this.removeDisplay();
-
-        WaystoneRecord record = getThisWaystone(world);
-        boolean exists = record != null;
-
-        // Eye display
-        ItemStack glowingEnderPearl = Items.ENDER_PEARL.getDefaultInstance();
-        glowingEnderPearl.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-
-        ItemStack stack = exists ? getDisplayIcon(world.getServer(), record) : glowingEnderPearl;
-        eyeDisplay = new ItemDisplayElement(stack);
-        eyeDisplay.setOffset(new Vec3(0, 1.125, 0));
-        eyeDisplay.setScale(new Vector3f(0.75f, 0.75f, 0.75f));
-        eyeDisplay.setInterpolationDuration(1);
-
-        holder.addElement(eyeDisplay);
-
-        // Waystone name display
-        if (exists) {
-            nameDisplay = new TextDisplayElement();
-
-            nameDisplay.setText(record.getWaystoneText());
-            nameDisplay.setTextAlignment(Display.TextDisplay.Align.CENTER);
-            nameDisplay.setBillboardMode(Display.BillboardConstraints.CENTER);
-
-            holder.addElement(nameDisplay);
-        }
-
-        attachment = (ChunkAttachment) ChunkAttachment.ofTicking(holder, (ServerLevel) world, worldPosition);
-    }
-
     public void removeDisplay() {
-        if (eyeDisplay != null)
-            holder.removeElement(eyeDisplay);
-        if (nameDisplay != null)
-            holder.removeElement(nameDisplay);
         if (attachment != null)
             attachment.destroy();
     }

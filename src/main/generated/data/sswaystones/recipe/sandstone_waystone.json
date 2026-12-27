@@ -5,7 +5,7 @@
     "B": "minecraft:sandstone",
     "E": "minecraft:ender_eye",
     "R": "minecraft:redstone",
-    "W": "minecraft:sandstone_wall"
+    "W": "minecraft:cut_sandstone_slab"
   },
   "pattern": [
     " E ",

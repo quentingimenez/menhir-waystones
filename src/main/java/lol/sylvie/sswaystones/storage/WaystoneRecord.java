@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -19,7 +20,6 @@ import lol.sylvie.sswaystones.gui.ViewerUtil;
 import lol.sylvie.sswaystones.util.HashUtil;
 import lol.sylvie.sswaystones.util.WaystonePermissions;
 import net.minecraft.ChatFormatting;
-import net.minecraft.IdentifierException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.Vec3i;
@@ -44,7 +44,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -142,25 +141,6 @@ public final class WaystoneRecord {
         }
 
         if (config.safeTeleport) {
-            // Remove any blocks trying to suffocate the player except those marked as
-            // unremoveable
-            List<Block> unremoveableBlocks = config.safeTeleportUnremovableBlocks.stream().map(x -> {
-                try {
-                    Identifier id = Identifier.parse(x);
-                    return BuiltInRegistries.BLOCK.getValue(id);
-                } catch (IdentifierException ignored) {
-                }
-                return null;
-            }).toList();
-            BlockPos head = target.offset(0, 1, 0);
-            BlockState headState = targetWorld.getBlockState(head);
-            if (!headState.getCollisionShape(targetWorld, head).isEmpty()) {
-                if (headState.getDestroySpeed(targetWorld, head) != -1
-                        && !unremoveableBlocks.contains(headState.getBlock())) {
-                    server.executeIfPossible(() -> targetWorld.destroyBlock(head, true));
-                }
-            }
-
             // Make sure there is a platform beneath the waystone
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {
@@ -177,8 +157,12 @@ public final class WaystoneRecord {
                 new Vec3i(0, -1, 1), new Vec3i(-1, -1, -1), new Vec3i(1, -1, 1), new Vec3i(1, -1, -1),
                 new Vec3i(-1, -1, 1));
 
+        BlockPos waystone = target;
+        target = waystone.above(2); // On top when there is no room around
+        boolean foundRoom = false;
+
         for (Vec3i checkPos : positionChecks) {
-            BlockPos ground = target.offset(checkPos);
+            BlockPos ground = waystone.offset(checkPos);
             BlockPos feet = ground.offset(0, 1, 0);
             BlockPos head = feet.offset(0, 1, 0);
 
@@ -186,8 +170,14 @@ public final class WaystoneRecord {
                     && targetWorld.getBlockState(feet).getCollisionShape(targetWorld, feet).isEmpty()
                     && targetWorld.getBlockState(head).getCollisionShape(targetWorld, head).isEmpty()) {
                 target = feet;
+                foundRoom = true;
                 break;
             }
+        }
+
+        if (!foundRoom && config.safeTeleport) {
+            this.clear(targetWorld, target);
+            this.clear(targetWorld, target.above());
         }
 
         // Teleport!
@@ -197,6 +187,20 @@ public final class WaystoneRecord {
         targetWorld.playSound(null, target, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
         targetWorld.sendParticles(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1f), center.x(),
                 center.y() + 1f, center.z(), 16, 0.5d, 0.5d, 0.5d, 0.1d);
+    }
+
+    // Remove a block that would suffocate the player, except those marked as
+    // unremoveable
+    private void clear(ServerLevel world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
+        if (state.getCollisionShape(world, pos).isEmpty() || state.getDestroySpeed(world, pos) == -1)
+            return;
+
+        boolean unremoveable = Waystones.configuration.getInstance().safeTeleportUnremovableBlocks.stream()
+                .map(Identifier::tryParse).filter(Objects::nonNull)
+                .anyMatch(id -> BuiltInRegistries.BLOCK.getValue(id) == state.getBlock());
+        if (!unremoveable)
+            world.destroyBlock(pos, true);
     }
 
     public boolean canPlayerAccess(ServerPlayer player) {

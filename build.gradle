@@ -115,7 +115,7 @@ fabricApi {
 		createSourceSet = true
 		modId = "sswaystones-gametest"
 		eula = true
-		enableClientGameTests = false
+		enableClientGameTests = true
 	}
 }
 

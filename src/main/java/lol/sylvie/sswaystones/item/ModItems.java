@@ -9,6 +9,7 @@ import java.util.List;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
+import lol.sylvie.sswaystones.block.WaystoneModel;
 import lol.sylvie.sswaystones.block.WaystoneStyle;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -37,10 +38,14 @@ public class ModItems {
             ModBlocks.RED_NETHER_BRICK_WAYSTONE);
     public static final WaystoneBlockItem BLACKSTONE_WAYSTONE = registerWaystoneStyle(ModBlocks.BLACKSTONE_WAYSTONE);
     public static final WaystoneBlockItem END_STONE_WAYSTONE = registerWaystoneStyle(ModBlocks.END_STONE_WAYSTONE);
+    public static final WaystoneBlockItem ANDESITE_WAYSTONE = registerWaystoneStyle(ModBlocks.ANDESITE_WAYSTONE);
+    public static final WaystoneBlockItem COPPER_WAYSTONE = registerWaystoneStyle(ModBlocks.COPPER_WAYSTONE);
+    public static final WaystoneBlockItem QUARTZ_WAYSTONE = registerWaystoneStyle(ModBlocks.QUARTZ_WAYSTONE);
 
     public static final List<WaystoneBlockItem> WAYSTONES = List.of(WAYSTONE, DEEPSLATE_WAYSTONE, TUFF_WAYSTONE,
             MUD_WAYSTONE, RESIN_WAYSTONE, SANDSTONE_WAYSTONE, RED_SANDSTONE_WAYSTONE, PRISMARINE_WAYSTONE,
-            NETHER_BRICK_WAYSTONE, RED_NETHER_BRICK_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE);
+            NETHER_BRICK_WAYSTONE, RED_NETHER_BRICK_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE,
+            ANDESITE_WAYSTONE, COPPER_WAYSTONE, QUARTZ_WAYSTONE);
 
     public static final Item PORTABLE_WAYSTONE = register(
             new PortableWaystoneItem(
@@ -50,7 +55,7 @@ public class ModItems {
 
     public static final CreativeModeTab ITEM_GROUP = PolymerCreativeModeTabUtils.builder()
             .title(Component.translatable("itemGroup.sswaystones.item_group"))
-            .icon(Items.STONE_BRICK_WALL::getDefaultInstance).displayItems((context, entries) -> {
+            .icon(() -> WaystoneModel.getItem(WaystoneStyle.STONE)).displayItems((context, entries) -> {
                 for (Item item : WAYSTONES) {
                     entries.accept(item);
                 }

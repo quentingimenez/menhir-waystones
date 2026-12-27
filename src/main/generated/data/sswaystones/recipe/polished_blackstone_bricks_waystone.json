@@ -5,7 +5,7 @@
     "B": "minecraft:polished_blackstone_bricks",
     "E": "minecraft:ender_eye",
     "R": "minecraft:redstone",
-    "W": "minecraft:polished_blackstone_wall"
+    "W": "minecraft:polished_blackstone_brick_slab"
   },
   "pattern": [
     " E ",

@@ -43,3 +43,8 @@ If you would like to translate this mod into another language, you can do so by 
 
 > [!NOTE]  
 > I will not *maintain* added languages, so they may fall out of date as new features are added!
+
+## Credits
+The waystones look like those of [KawaMood's Waystones](https://modrinth.com/datapack/waystones-data-pack). The files in
+`src/main/resources/kawamood` are adapted from it and keep its license, CC BY-NC-SA 4.0 (non-commercial use only). The
+rest of the mod is under the MIT license.
