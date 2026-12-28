@@ -1,0 +1,62 @@
+name: Release
+
+# To release: raise mod_version in gradle.properties, push it to main, then push the tag v<mod_version>.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      minecraft: ${{ steps.check.outputs.minecraft }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the version of the mod
+        id: check
+        run: |
+          property() { sed -n "s/^$1 *= *//p" gradle.properties; }
+          version=$(property mod_version)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error file=gradle.properties::The tag is $GITHUB_REF_NAME, but mod_version is $version"
+            exit 1
+          fi
+          echo "minecraft=$(property minecraft_version)" >> "$GITHUB_OUTPUT"
+
+  verify:
+    name: Checks
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  # Alone with the right to write: no code of the build runs here.
+  publish:
+    name: Publish
+    needs: [version, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: jar
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MINECRAFT: ${{ needs.version.outputs.minecraft }}
+        run: |
+          cat > notes.md <<EOF
+          For Fabric servers on Minecraft $MINECRAFT. Put the jar in \`mods/\`, next to [Fabric API](https://modrinth.com/mod/fabric-api): the players install nothing.
+
+          The code is under the MIT license. The look of the stones comes from KawaMood's Waystones, under CC BY-NC-SA 4.0: no commercial use.
+          EOF
+          gh release create "$GITHUB_REF_NAME" ./*.jar --verify-tag \
+            --title "Menhir Waystones ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes
