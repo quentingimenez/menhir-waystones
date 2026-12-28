@@ -47,8 +47,8 @@ The file is saved in `config/sswaystones.json`, and can be edited either manuall
 
 # Resource pack
 The mod works without a resource pack: the waystones in the inventory then look like their middle block, and the portable
-one like a shimmering ender eye. With the pack, their icons are small waystones in 3D, and the portable one is a small
-stone on a ring. Bedrock players never use it.
+one like a shimmering ender eye. With the pack, their icons are small waystones in 3D, and the portable one is a violet
+stone with a green glowing sign. Bedrock players never use it.
 
 The mod adds its files to the pack made by [Polymer](https://modrinth.com/mod/polymer), but does not send it. To send
 it, install Polymer on the server and set `enabled` to `true` in `config/polymer/auto-host.json`. Players may refuse it.

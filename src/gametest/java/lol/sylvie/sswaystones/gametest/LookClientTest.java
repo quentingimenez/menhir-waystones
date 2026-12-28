@@ -11,6 +11,7 @@ import lol.sylvie.sswaystones.block.WaystoneStyle;
 import lol.sylvie.sswaystones.gui.IconChoices;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.item.ModItems;
+import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -111,7 +112,15 @@ public class LookClientTest implements FabricClientGameTest {
             giveItems(player);
         });
         look(server, 6.5, GROUND, 2.6, 0, 40);
-        photographHand(context, server, name + "_hand");
+        context.runOnClient(client -> client.gui.hud.toggle());
+        photographHand(context, server, name + "_hand", "sandstone_waystone", "mud_bricks_waystone");
+        look(server, 6.5, GROUND, 2.6, 0, 25);
+        server.runCommand("item replace entity @a weapon.mainhand with sswaystones:portable_waystone");
+        photographHand(context, server, name + "_portable", "portable_waystone", "portable_waystone");
+        server.runCommand("item replace entity @a weapon.mainhand with sswaystones:waystone");
+        look(server, 6.5, GROUND, 2.6, 0, 40);
+        context.waitTicks(20);
+        context.runOnClient(client -> client.gui.hud.toggle());
         photographRecipeBook(context, name);
         server.runOnServer(minecraft -> {
             ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
@@ -130,15 +139,14 @@ public class LookClientTest implements FabricClientGameTest {
         player.getRecipeBook().sendInitialRecipeBook(player);
     }
 
-    // With two others on the table
-    private static void photographHand(ClientGameTestContext context, TestServerContext server, String name) {
+    // With two items on the table
+    private static void photographHand(ClientGameTestContext context, TestServerContext server, String name,
+            String left, String right) {
         String dropped = "summon item %s %d 4.5 {PickupDelay:32767,Item:{id:\"sswaystones:%s\"}}";
-        server.runCommand(dropped.formatted("6.2", GROUND + 1, "sandstone_waystone"));
-        server.runCommand(dropped.formatted("6.8", GROUND + 1, "mud_bricks_waystone"));
-        context.runOnClient(client -> client.gui.hud.toggle());
+        server.runCommand(dropped.formatted("6.8", GROUND + 1, left));
+        server.runCommand(dropped.formatted("6.2", GROUND + 1, right));
         context.waitTicks(20);
         picture(context, name);
-        context.runOnClient(client -> client.gui.hud.toggle());
         server.runCommand("kill @e[type=item]");
     }
 
@@ -147,6 +155,7 @@ public class LookClientTest implements FabricClientGameTest {
         context.waitTicks(40);
         // In the book, on the left of the table
         point(context, -111, -40);
+        check(context.computeOnClient(client -> client.gui.screen() != null), "The table is closed");
         context.takeScreenshot(name);
         context.setScreen(() -> null);
     }
@@ -161,6 +170,7 @@ public class LookClientTest implements FabricClientGameTest {
             add(storage, player, "Tour de l'End", new BlockPos(900, 70, 0), Level.END, Items.ELYTRA);
             WaystoneRecord base = add(storage, player, "Base", new BlockPos(-300, 70, 200), Level.OVERWORLD,
                     Items.CAMPFIRE);
+            base.getAccessSettings().setMode(AccessMode.PUBLIC);
             WaystoneStorage.getPlayerState(player).setFavorite(base.getHash(), true);
         });
         look(server, 6.5, GROUND, 2.6, 180, 5);
@@ -169,6 +179,7 @@ public class LookClientTest implements FabricClientGameTest {
         context.waitTicks(40);
         context.takeScreenshot("menu");
         hover(context, 6, 0, 0, "menu_waystone");
+        hover(context, 6, 2, 0, "menu_cost");
         context.getInput().pressKey(options -> options.keySwapOffhand);
         context.waitTicks(20);
         hover(context, 6, 0, 0, "menu_details");
