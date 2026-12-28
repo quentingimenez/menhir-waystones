@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sswaystones:quartz_block_waystone"
+        "recipes": "sswaystones:_waystone/style/quartz_block_waystone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "sswaystones:quartz_block_waystone"
+      "sswaystones:_waystone/style/quartz_block_waystone"
     ]
   }
 }

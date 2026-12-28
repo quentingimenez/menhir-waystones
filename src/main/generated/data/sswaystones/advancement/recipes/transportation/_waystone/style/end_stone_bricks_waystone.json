@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sswaystones:deepslate_bricks_waystone"
+        "recipes": "sswaystones:_waystone/style/end_stone_bricks_waystone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "sswaystones:deepslate_bricks_waystone"
+      "sswaystones:_waystone/style/end_stone_bricks_waystone"
     ]
   }
 }

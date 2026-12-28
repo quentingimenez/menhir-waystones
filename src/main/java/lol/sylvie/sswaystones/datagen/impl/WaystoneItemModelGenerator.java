@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * The items of the resource pack: small copies of the monuments of the world,
- * made of the same blocks.
+ * made of the same blocks, and a drawing for the portable waystone.
  */
 public class WaystoneItemModelGenerator implements DataProvider {
     // The tallest which stays inside a slot
@@ -40,7 +40,7 @@ public class WaystoneItemModelGenerator implements DataProvider {
     private static final Part FOOT = new Part(0.5f, 1);
     private static final Part CENTRE = new Part(1.5f, 1);
 
-    private static final Identifier EYE = Waystones.id("item/ender_eye_corner");
+    private static final Identifier PORTABLE = Waystones.id("item/portable_waystone");
 
     private final PackOutput.PathProvider items;
     private final PackOutput.PathProvider models;
@@ -58,11 +58,10 @@ public class WaystoneItemModelGenerator implements DataProvider {
             if (style.isEngraved())
                 files.put(models.json(getEngraving(style)), engraving(getEngraving(style)));
         }
-        files.put(items.json(PortableWaystoneItem.ID), portable());
-        // Leaning back, it is in the light like the top of the blocks
-        files.put(models.json(EYE), """
-                {"parent": "minecraft:item/ender_eye", "display": {"gui": {
-                  "rotation": [-30, 0, 0], "translation": [4, -4, 8], "scale": [0.5, 0.57, 0.5]}}}""");
+        files.put(items.json(PortableWaystoneItem.ID), """
+                {"model": {"type": "minecraft:model", "model": "%s"}}""".formatted(PORTABLE));
+        files.put(models.json(PORTABLE), """
+                {"parent": "minecraft:item/generated", "textures": {"layer0": "%s"}}""".formatted(PORTABLE));
 
         return CompletableFuture.allOf(files.entrySet().stream()
                 .map(file -> DataProvider.saveStable(cache, parse(file.getValue()), file.getKey()))
@@ -114,15 +113,6 @@ public class WaystoneItemModelGenerator implements DataProvider {
 
     private static double round(double value) {
         return Math.round(value * 10_000) / 10_000.0;
-    }
-
-    // A waystone, with an ender eye in the corner of the slot
-    private static String portable() {
-        String eye = """
-                {"type": "minecraft:select", "property": "minecraft:display_context",
-                  "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "%s"}}],
-                  "fallback": {"type": "minecraft:empty"}}""".formatted(EYE);
-        return item(Stream.concat(getMonument(WaystoneStyle.STONE), Stream.of(eye)));
     }
 
     @Override

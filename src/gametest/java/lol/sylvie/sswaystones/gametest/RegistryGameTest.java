@@ -5,11 +5,14 @@
 package lol.sylvie.sswaystones.gametest;
 
 import eu.pb4.polymer.core.api.item.PolymerItem;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
@@ -30,7 +33,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -49,6 +54,10 @@ public class RegistryGameTest {
             "polished_blackstone_bricks_waystone", "end_stone_bricks_waystone", "andesite_waystone",
             "copper_block_waystone", "quartz_block_waystone");
     private static final String PORTABLE = "portable_waystone";
+    // Saved with what each player knows: after a change, they lose them until their next Eye of Ender
+    private static final Set<String> RECIPES = Stream
+            .concat(WAYSTONES.stream().map("_waystone/style/"::concat), Stream.of("_waystone/portable"))
+            .collect(Collectors.toCollection(TreeSet::new));
 
     private static Set<String> with(String... others) {
         return Stream.concat(WAYSTONES.stream(), Stream.of(others)).collect(Collectors.toCollection(TreeSet::new));
@@ -78,7 +87,7 @@ public class RegistryGameTest {
         helper.assertValueEqual(ours(BuiltInRegistries.BLOCK_ENTITY_TYPE), Set.of("waystone_block_entity"),
                 "block entities");
         helper.assertValueEqual(ours(helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
-                .map(recipe -> recipe.id().identifier())), with(PORTABLE), "recipes");
+                .map(recipe -> recipe.id().identifier())), RECIPES, "recipes");
         helper.succeed();
     }
 
@@ -89,8 +98,28 @@ public class RegistryGameTest {
         helper.assertValueEqual(knownRecipes(player), Set.of(), "recipes at first");
         player.getInventory().add(new ItemStack(Items.ENDER_EYE));
         player.inventoryMenu.broadcastChanges();
-        helper.assertValueEqual(knownRecipes(player), with(PORTABLE), "recipes with an Eye of Ender");
+        helper.assertValueEqual(knownRecipes(player), RECIPES, "recipes with an Eye of Ender");
         helper.succeed();
+    }
+
+    // The recipe book follows these numbers: with others, new players would often see them apart
+    @GameTest
+    public void theRecipesHaveTheFirstPlacesOfTheBook(GameTestHelper helper) {
+        RecipeManager recipes = helper.getLevel().getServer().getRecipeManager();
+        Map<Boolean, List<Integer>> places = recipes.getRecipes().stream().map(RecipeHolder::id)
+                .filter(recipe -> recipe.identifier().getNamespace().equals(Waystones.MOD_ID))
+                .collect(Collectors.partitioningBy(recipe -> recipe.identifier().getPath().contains("portable"),
+                        Collectors.flatMapping(recipe -> places(recipes, recipe), Collectors.toList())));
+        helper.assertValueEqual(places.get(true), List.of(0), "place of the portable one");
+        helper.assertValueEqual(places.get(false).stream().sorted().toList(),
+                IntStream.rangeClosed(1, WAYSTONES.size()).boxed().toList(), "places of the others");
+        helper.succeed();
+    }
+
+    private static Stream<Integer> places(RecipeManager recipes, ResourceKey<Recipe<?>> recipe) {
+        List<Integer> places = new ArrayList<>();
+        recipes.listDisplaysForRecipe(recipe, entry -> places.add(entry.id().index()));
+        return places.stream();
     }
 
     private static Set<String> knownRecipes(ServerPlayer player) {

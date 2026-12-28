@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sswaystones:sandstone_waystone"
+        "recipes": "sswaystones:_waystone/style/red_sandstone_waystone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "sswaystones:sandstone_waystone"
+      "sswaystones:_waystone/style/red_sandstone_waystone"
     ]
   }
 }

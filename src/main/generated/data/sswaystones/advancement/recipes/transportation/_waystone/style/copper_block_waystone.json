@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sswaystones:resin_bricks_waystone"
+        "recipes": "sswaystones:_waystone/style/copper_block_waystone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "sswaystones:resin_bricks_waystone"
+      "sswaystones:_waystone/style/copper_block_waystone"
     ]
   }
 }

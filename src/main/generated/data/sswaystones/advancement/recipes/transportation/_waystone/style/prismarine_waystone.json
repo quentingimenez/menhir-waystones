@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "sswaystones:portable_waystone"
+        "recipes": "sswaystones:_waystone/style/prismarine_waystone"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "sswaystones:portable_waystone"
+      "sswaystones:_waystone/style/prismarine_waystone"
     ]
   }
 }
