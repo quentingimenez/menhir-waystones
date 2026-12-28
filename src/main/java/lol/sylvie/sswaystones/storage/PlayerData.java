@@ -17,15 +17,17 @@ import java.util.Set;
 /** What a player knows about the waystones, and how they like to see them. */
 public class PlayerData {
     // Everything but the first field is missing from the saves of the original mod
-    public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.listOf().fieldOf("discovered_waystones")
+    public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(instance -> instance
+            .group(Codec.STRING.listOf().fieldOf("discovered_waystones")
                     .forGetter(data -> List.copyOf(data.discoveredWaystones)),
-            Codec.STRING.listOf().optionalFieldOf("favorites", List.of())
-                    .forGetter(data -> List.copyOf(data.favorites)),
-            Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("last_used", Map.of())
-                    .forGetter(data -> data.lastUsed),
-            SortOrder.CODEC.optionalFieldOf("sort", SortOrder.NAME).forGetter(PlayerData::getSortOrder),
-            Codec.STRING.listOf().optionalFieldOf("hidden", List.of()).forGetter(data -> List.copyOf(data.hidden)))
+                    Codec.STRING.listOf().optionalFieldOf("favorites", List.of())
+                            .forGetter(data -> List.copyOf(data.favorites)),
+                    Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("last_used", Map.of())
+                            .forGetter(data -> data.lastUsed),
+                    SortOrder.CODEC.optionalFieldOf("sort", SortOrder.NAME).forGetter(PlayerData::getSortOrder),
+                    Codec.STRING.listOf().optionalFieldOf("hidden", List.of())
+                            .forGetter(data -> List.copyOf(data.hidden)),
+                    Codec.BOOL.optionalFieldOf("detailed", false).forGetter(PlayerData::isDetailed))
             .apply(instance, PlayerData::new));
 
     private final Set<String> discoveredWaystones;
@@ -33,19 +35,21 @@ public class PlayerData {
     private final Map<String, Long> lastUsed;
     private final Set<String> hidden;
     private SortOrder sortOrder;
+    private boolean detailed;
 
     public PlayerData() {
-        this(List.of(), List.of(), Map.of(), SortOrder.NAME, List.of());
+        this(List.of(), List.of(), Map.of(), SortOrder.NAME, List.of(), false);
     }
 
     public PlayerData(List<String> discoveredWaystones, List<String> favorites, Map<String, Long> lastUsed,
-            SortOrder sortOrder, List<String> hidden) {
+            SortOrder sortOrder, List<String> hidden, boolean detailed) {
         // The original mod wrote the same waystone several times
         this.discoveredWaystones = new LinkedHashSet<>(discoveredWaystones);
         this.favorites = new HashSet<>(favorites);
         this.lastUsed = new HashMap<>(lastUsed);
         this.sortOrder = sortOrder;
         this.hidden = new HashSet<>(hidden);
+        this.detailed = detailed;
     }
 
     public Set<String> getDiscoveredWaystones() {
@@ -88,6 +92,15 @@ public class PlayerData {
 
     public void setSortOrder(SortOrder sortOrder) {
         this.sortOrder = sortOrder;
+    }
+
+    /** Whether the list also tells the coordinates and the biomes. */
+    public boolean isDetailed() {
+        return detailed;
+    }
+
+    public void setDetailed(boolean detailed) {
+        this.detailed = detailed;
     }
 
     public void forget(String hash) {

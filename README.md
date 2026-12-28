@@ -7,6 +7,9 @@ Polymer-based server sided Waystone mod, with Geyser and vanilla client support.
 ## Features
 - Server-side Waystone blocks that allow you to teleport long distances and across dimensions.
 - Feature-full GUIs for both Bedrock and Java players, using forms and chest GUIs respectively.
+- New waystones are numbered: W-001, W-002... A number is never given twice.
+- The list tells how far each waystone is and which way to go. The key to swap hands (F) also shows the exact
+  coordinates and the biomes, until it is pressed again. Bedrock players only get the distance and the way.
 - Waystones can have up to 32 character long names. Their owner chooses who may travel to them: the players who found them, everyone, or only some players.
 - Players can only break their own waystones, the public ones, and the private ones they are invited to. Those of the
   server are for the operators.
@@ -44,7 +47,8 @@ The file is saved in `config/sswaystones.json`, and can be edited either manuall
 
 # Resource pack
 The mod works without a resource pack: the waystones in the inventory then look like their middle block, and the portable
-one like a shimmering ender eye. With the pack, their icons are small waystones in 3D. Bedrock players never use it.
+one like a shimmering ender eye. With the pack, their icons are small waystones in 3D, and the portable one is a small
+stone on a ring. Bedrock players never use it.
 
 The mod adds its files to the pack made by [Polymer](https://modrinth.com/mod/polymer), but does not send it. To send
 it, install Polymer on the server and set `enabled` to `true` in `config/polymer/auto-host.json`. Players may refuse it.

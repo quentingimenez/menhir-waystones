@@ -22,6 +22,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
@@ -88,16 +90,36 @@ public class JavaViewerGui extends PagedGui {
                 ? Component.translatable("gui.sswaystones.server_owned")
                 : Component.literal(record.getOwnerName()), ChatFormatting.WHITE));
         lines.add(line(Places.describe(player, record), ChatFormatting.AQUA));
+        if (data.isDetailed()) {
+            lines.add(line(Places.coordinates(record), ChatFormatting.AQUA));
+            Places.biome(player.level().getServer(), record).map(biome -> line(biome, ChatFormatting.AQUA))
+                    .ifPresent(lines::add);
+        }
         lines.add(Component.empty());
         lines.add(line("gui.sswaystones.travel"));
         lines.add(line(favorite ? "gui.sswaystones.favorite.remove" : "gui.sswaystones.favorite.add"));
         if (record.canPlayerForget(player))
             lines.add(line("gui.sswaystones.forget"));
+        lines.add(line(data.isDetailed() ? "gui.sswaystones.details.hide" : "gui.sswaystones.details.show",
+                Component.keybind("key.swapOffhand")));
 
         Component name = Component.literal((favorite ? "★ " : "") + record.getWaystoneName())
                 .withStyle(favorite ? ChatFormatting.GOLD : ChatFormatting.YELLOW);
         return button(Buttons.icon(record), name, lines.toArray(Component[]::new)).glow(serverOwned)
                 .setCallback((index, type, action, gui) -> this.onWaystoneClicked(record, type));
+    }
+
+    // The key to swap hands, one of the few that a game sends from a menu
+    @Override
+    public boolean click(int index, ClickType type, ContainerInput action) {
+        if (type != ClickType.OFFHAND_SWAP)
+            return super.click(index, type, action);
+
+        data.setDetailed(!data.isDetailed());
+        this.saveAndUpdate();
+        // On their side, the player now holds the icon
+        player.connection.send(player.getInventory().createInventoryUpdatePacket(Inventory.SLOT_OFFHAND));
+        return true;
     }
 
     private void onWaystoneClicked(WaystoneRecord record, ClickType type) {

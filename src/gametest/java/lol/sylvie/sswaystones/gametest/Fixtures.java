@@ -151,7 +151,16 @@ final class Fixtures {
 
     /** The names of the texts the player gets above the hotbar during the action. */
     static List<String> overlayMessages(ServerPlayer player, Runnable action) {
-        List<String> messages = new ArrayList<>();
+        return sent(player, action).stream()
+                .filter(packet -> packet instanceof ClientboundSystemChatPacket chat && chat.overlay())
+                .map(packet -> ((ClientboundSystemChatPacket) packet).content().getContents())
+                .filter(TranslatableContents.class::isInstance).map(text -> ((TranslatableContents) text).getKey())
+                .toList();
+    }
+
+    /** What the game of the player receives during the action. */
+    static List<Packet<?>> sent(ServerPlayer player, Runnable action) {
+        List<Packet<?>> packets = new ArrayList<>();
         ServerGamePacketListenerImpl before = player.connection;
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
@@ -159,9 +168,7 @@ final class Fixtures {
                 CommonListenerCookie.createInitial(player.getGameProfile(), false)) {
             @Override
             public void send(Packet<?> packet, @Nullable ChannelFutureListener listener) {
-                if (packet instanceof ClientboundSystemChatPacket chat && chat.overlay()
-                        && chat.content().getContents() instanceof TranslatableContents text)
-                    messages.add(text.getKey());
+                packets.add(packet);
             }
         };
         try {
@@ -169,7 +176,7 @@ final class Fixtures {
         } finally {
             player.connection = before;
         }
-        return messages;
+        return packets;
     }
 
     // The mock player of the game is always in creative mode: it pays nothing and

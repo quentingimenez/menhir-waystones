@@ -169,6 +169,10 @@ public class LookClientTest implements FabricClientGameTest {
         context.waitTicks(40);
         context.takeScreenshot("menu");
         hover(context, 6, 0, 0, "menu_waystone");
+        context.getInput().pressKey(options -> options.keySwapOffhand);
+        context.waitTicks(20);
+        hover(context, 6, 0, 0, "menu_details");
+        check(context.computeOnClient(client -> client.player.getOffhandItem().isEmpty()), "An icon is in the hand");
         hover(context, 6, 0, 5, "menu_sort");
         hover(context, 6, 1, 5, "menu_filter");
         hover(context, 6, 8, 5, "menu_settings");

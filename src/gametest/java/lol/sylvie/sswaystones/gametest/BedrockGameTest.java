@@ -111,6 +111,18 @@ public class BedrockGameTest {
     }
 
     @GameTest
+    public void theListTellsWhichWayToGo(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Vec3 here = Vec3.atBottomCenterOf(helper.absolutePos(WAYSTONE));
+        player.teleportTo(here.x, here.y, here.z);
+        Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE.north(20).west(20), PUBLIC);
+        helper.assertValueEqual(Screen.open(player, null).buttons().buttons().getFirst().text(),
+                "A\nOverworld, 28 blocks north-west", "button");
+        helper.succeed();
+    }
+
+    @GameTest
     public void theSettingsAreForTheOwner(GameTestHelper helper) {
         Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();

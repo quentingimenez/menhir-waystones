@@ -7,15 +7,19 @@ package lol.sylvie.sswaystones.gui;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /** Tells players where a waystone is. */
 public final class Places {
@@ -53,12 +57,28 @@ public final class Places {
         return dimension.equals(Level.END) ? Items.END_STONE : Items.ENDER_PEARL;
     }
 
-    /** The dimension, and the distance when it means something. */
+    /** The dimension, then how far and which way to go when it means something. */
     public static MutableComponent describe(ServerPlayer player, WaystoneRecord waystone) {
         MutableComponent dimension = name(waystone.getWorldKey());
         OptionalDouble distance = waystone.getDistance(player);
-        return distance.isEmpty()
-                ? dimension
-                : Component.translatable("gui.sswaystones.place", dimension, Math.round(distance.getAsDouble()));
+        if (distance.isEmpty())
+            return dimension;
+        Vec3 way = Vec3.atBottomCenterOf(waystone.getPos()).subtract(player.position());
+        String key = CompassPoint.towards(way.x, way.z).map(CompassPoint::translationKey)
+                .orElse("gui.sswaystones.place");
+        return Component.translatable(key, dimension, Math.round(distance.getAsDouble()));
+    }
+
+    public static MutableComponent coordinates(WaystoneRecord waystone) {
+        BlockPos pos = waystone.getPos();
+        return Component.translatable("gui.sswaystones.coordinates", pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    /** Named by the game. Nothing when the dimension is gone. The chunk does not have to be loaded. */
+    public static Optional<MutableComponent> biome(MinecraftServer server, WaystoneRecord waystone) {
+        return Optional.ofNullable(waystone.getWorld(server))
+                .flatMap(level -> level.getBiome(waystone.getPos()).unwrapKey()).map(ResourceKey::identifier)
+                .map(biome -> Component.translatable("gui.sswaystones.biome", Component
+                        .translatableWithFallback(biome.toLanguageKey("biome"), biome.getPath().replace('_', ' '))));
     }
 }

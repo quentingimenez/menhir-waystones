@@ -10,6 +10,7 @@ import static lol.sylvie.sswaystones.storage.AccessMode.*;
 import eu.pb4.sgui.api.ClickType;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.item.ModItems;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
@@ -19,8 +20,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -194,6 +198,79 @@ public class MenuGameTest {
                 "opened again");
         helper.assertTrue(tooltip(helper, player, stack(gui, 0)).stream().anyMatch(line -> line.contains("12")),
                 "No distance");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theListTellsWhichWayToGo(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Vec3 here = Vec3.atBottomCenterOf(helper.absolutePos(WAYSTONE));
+        player.teleportTo(here.x, here.y, here.z);
+        Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE.north(20), PUBLIC);
+        Fixtures.add(helper, Fixtures.OWNER, "B", WAYSTONE.south(30).east(30), PUBLIC);
+        Fixtures.add(helper, Fixtures.OWNER, "C", WAYSTONE.west(12).north(2), PUBLIC);
+        Fixtures.add(helper, Fixtures.OWNER, "D", WAYSTONE.above(15), PUBLIC);
+        JavaViewerGui gui = new JavaViewerGui(player, null);
+        List<String> places = IntStream.range(0, 4).mapToObj(slot -> tooltip(helper, player, stack(gui, slot)).get(2))
+                .toList();
+        helper.assertValueEqual(places, List.of("Overworld, 20 blocks north", "Overworld, 42 blocks south-east",
+                "Overworld, 12 blocks west", "Overworld, 15 blocks away"), "places");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aKeyShowsTheExactPlaces(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos pos = new BlockPos(840, 12, -30);
+        Fixtures.add(helper.getLevel().getServer(), Fixtures.OWNER, "A", pos, Level.END, PUBLIC, Items.PLAYER_HEAD);
+        Fixtures.addInLostDimension(helper, pos);
+        JavaViewerGui gui = new JavaViewerGui(player, null);
+        gui.open();
+        String key = Component.keybind("key.swapOffhand").getString();
+        List<String> before = tooltip(helper, player, stack(gui, 0));
+        helper.assertTrue(before.contains(key + ": coordinates and biome"), "Not told: " + before);
+        helper.assertTrue(before.stream().noneMatch(line -> line.contains("840")), "Not asked yet: " + before);
+
+        swapHands(player, 0);
+        List<String> after = tooltip(helper, player, stack(gui, 0));
+        helper.assertValueEqual(after.subList(2, 5), List.of("The End", "X 840, Y 12, Z -30", "Biome: The End"),
+                "details");
+        helper.assertTrue(after.contains(key + ": hide these details"), "Not told: " + after);
+        List<String> lost = tooltip(helper, player, stack(gui, 1));
+        helper.assertValueEqual(lost.subList(2, 5), List.of("world", "X 840, Y 12, Z -30", ""), "unknown biome");
+        helper.assertValueEqual(tooltip(helper, player, stack(new JavaViewerGui(player, null), 0)), after,
+                "opened again");
+
+        swapHands(player, 30);
+        helper.assertValueEqual(tooltip(helper, player, stack(gui, 0)), before, "after the key on an empty slot");
+        helper.succeed();
+    }
+
+    // The game of the player does not wait for the answer to swap the icon with what they hold
+    @GameTest
+    public void theKeyOnlyShowsThePlaces(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Fixtures.add(helper, Fixtures.OWNER, "Far", WAYSTONE.above(30), PUBLIC);
+        Fixtures.add(helper, Fixtures.OWNER, "Near", WAYSTONE.above(12), PUBLIC);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        Vec3 start = Vec3.atBottomCenterOf(helper.absolutePos(WAYSTONE));
+        player.teleportTo(start.x, start.y, start.z);
+        JavaViewerGui gui = new JavaViewerGui(player, null);
+        gui.open();
+        List<String> names = names(helper, player, gui);
+        for (int slot : List.of(0, SORT)) {
+            boolean handSent = Fixtures.sent(player, () -> swapHands(player, slot)).stream()
+                    .anyMatch(packet -> packet instanceof ClientboundSetPlayerInventoryPacket update
+                            && update.slot() == Inventory.SLOT_OFFHAND && update.contents().is(Items.SHIELD));
+            helper.assertTrue(handSent, "An icon stays in the hand");
+        }
+        helper.assertValueEqual(names(helper, player, gui), names, "list");
+        helper.assertTrue(player.getOffhandItem().is(Items.SHIELD), "Hand changed");
+        helper.assertTrue(player.position().equals(start), "Left");
+        helper.assertTrue(openGui(player) == gui, "Closed");
         helper.succeed();
     }
 

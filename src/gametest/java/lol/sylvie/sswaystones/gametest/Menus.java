@@ -7,14 +7,19 @@ package lol.sylvie.sswaystones.gametest;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.SguiUtils;
 import eu.pb4.sgui.api.gui.SimpleGui;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import java.util.List;
 import java.util.stream.IntStream;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.HashedStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +58,7 @@ final class Menus {
     }
 
     static void click(SimpleGui gui, int slot, ClickType type) {
-        gui.getGuiElement(slot).getGuiCallback().click(slot, type, ContainerInput.PICKUP, gui);
+        gui.click(slot, type, ContainerInput.PICKUP);
     }
 
     static SimpleGui openSettings(ServerPlayer player, WaystoneRecord waystone) {
@@ -64,6 +69,14 @@ final class Menus {
     static List<String> names(GameTestHelper helper, ServerPlayer player, SimpleGui gui) {
         return IntStream.range(0, 45).filter(slot -> gui.getGuiElement(slot) != null)
                 .mapToObj(slot -> tooltip(helper, player, stack(gui, slot)).getFirst()).toList();
+    }
+
+    // The key to swap hands, over a slot
+    static void swapHands(ServerPlayer player, int slot) {
+        AbstractContainerMenu menu = player.containerMenu;
+        player.connection.handleContainerClick(new ServerboundContainerClickPacket(menu.containerId, menu.getStateId(),
+                (short) slot, (byte) Inventory.SLOT_OFFHAND, ContainerInput.SWAP, Int2ObjectMaps.emptyMap(),
+                HashedStack.EMPTY));
     }
 
     // The Escape key

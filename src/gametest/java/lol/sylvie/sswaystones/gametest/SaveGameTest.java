@@ -184,6 +184,8 @@ public class SaveGameTest {
         JavaViewerGui list = new JavaViewerGui(player, null);
         watcher.savedAfter("favorite", () -> click(list, 0, ClickType.MOUSE_RIGHT));
         watcher.savedAfter("order", () -> click(list, 45));
+        list.open();
+        watcher.savedAfter("details", () -> swapHands(player, 0));
         SimpleGui settings = openSettings(player, mine);
         watcher.savedAfter("name above", () -> click(settings, 11));
         watcher.savedAfter("access", () -> click(settings, 14));
@@ -240,6 +242,29 @@ public class SaveGameTest {
         mine.forget(player);
         Tag save = WaystoneStorage.CODEC.encodeStart(format(helper), storage).getOrThrow();
         helper.assertTrue(load(helper, save).getPlayers().get(player.getUUID()).isHidden(mine.getHash()), "Lost");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theNumbersGoOnAfterARestart(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 2, 3));
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        storage.destroyWaystone(storage.createWaystone(pos, helper.getLevel(), player));
+        Tag save = WaystoneStorage.CODEC.encodeStart(format(helper), storage).getOrThrow();
+        helper.assertValueEqual(load(helper, save).createWaystone(pos, helper.getLevel(), player).getWaystoneName(),
+                "W-002", "name");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theDetailsStayShownAfterARestart(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        new JavaViewerGui(player, null).open();
+        swapHands(player, 0);
+        Tag save = WaystoneStorage.CODEC.encodeStart(format(helper), storage).getOrThrow();
+        helper.assertTrue(load(helper, save).getPlayers().get(player.getUUID()).isDetailed(), "Lost");
         helper.succeed();
     }
 
