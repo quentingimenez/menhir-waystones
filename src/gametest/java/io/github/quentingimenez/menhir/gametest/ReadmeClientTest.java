@@ -8,6 +8,7 @@ import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import io.github.quentingimenez.menhir.block.ModBlocks;
 import io.github.quentingimenez.menhir.block.WaystoneBlock;
 import io.github.quentingimenez.menhir.block.WaystoneStyle;
+import io.github.quentingimenez.menhir.gui.IconChoices;
 import io.github.quentingimenez.menhir.gui.JavaViewerGui;
 import io.github.quentingimenez.menhir.gui.SearchGui;
 import io.github.quentingimenez.menhir.item.ModItems;
@@ -52,6 +53,7 @@ import net.minecraft.world.phys.Vec3;
 /** Takes the pictures of the README, always in the same places. The menus are in both languages. */
 public class ReadmeClientTest implements FabricClientGameTest {
     private static final String SEED = "menhir";
+    private static final int NEXT_PAGE = 52;
 
     /** Where a waystone stands, and from where it is seen: x, y, z, yaw, pitch. */
     private record Scene(String name, ResourceKey<Level> level, WaystoneStyle style, BlockPos stone, Direction facing,
@@ -252,6 +254,7 @@ public class ReadmeClientTest implements FabricClientGameTest {
         });
         context.waitTicks(20);
         hover(context, 6, 0, 1, "menu" + speech.suffix());
+        photographPages(context, server, "pages" + speech.suffix());
         withPlayer(server, player -> new SearchGui(player, null).open());
         context.waitTicks(10);
         context.getInput().setCursorPos(5, 5);
@@ -270,6 +273,26 @@ public class ReadmeClientTest implements FabricClientGameTest {
         photographRecipe(context, server, "recipe_portable" + speech.suffix(),
                 new ItemStack(ModItems.PORTABLE_WAYSTONE), Items.IRON_INGOT, Items.ENDER_EYE, Items.IRON_INGOT,
                 Items.REDSTONE, Items.NETHER_STAR, Items.REDSTONE, Items.IRON_INGOT, Items.QUARTZ, Items.IRON_INGOT);
+    }
+
+    // On the middle one of three pages, to have both arrows
+    private static void photographPages(ClientGameTestContext context, TestServerContext server, String name) {
+        withPlayer(server, player -> {
+            WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
+            for (int i = 0; i < 100; i++)
+                add(storage, player, "W-%03d".formatted(i + 1), new BlockPos(i, 100, 5000), Level.OVERWORLD,
+                        IconChoices.ALL.get(i % IconChoices.ALL.size()));
+            JavaViewerGui gui = new JavaViewerGui(player, null);
+            gui.open();
+            Menus.click(gui, NEXT_PAGE);
+        });
+        context.waitTicks(20);
+        hover(context, 6, 7, 5, name);
+        withPlayer(server, player -> {
+            WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
+            storage.getWaystones().values().stream().filter(record -> record.getWaystoneName().startsWith("W-"))
+                    .toList().forEach(storage::destroyWaystone);
+        });
     }
 
     private static WaystoneRecord home(ServerPlayer player, Speech speech) {
