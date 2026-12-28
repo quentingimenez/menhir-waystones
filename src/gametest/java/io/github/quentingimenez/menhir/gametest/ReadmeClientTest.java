@@ -16,7 +16,6 @@ import io.github.quentingimenez.menhir.storage.AccessMode;
 import io.github.quentingimenez.menhir.storage.AccessSettings;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
 import io.github.quentingimenez.menhir.storage.WaystoneStorage;
-import io.github.quentingimenez.menhir.teleport.Teleporter;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -24,7 +23,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
-import net.minecraft.client.CameraType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -32,23 +30,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.animal.equine.Horse;
-import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.Vec3;
 
 /** Takes the pictures of the README, always in the same places. The menus are in both languages. */
 public class ReadmeClientTest implements FabricClientGameTest {
@@ -72,16 +61,14 @@ public class ReadmeClientTest implements FabricClientGameTest {
 
     /** The menus as a player with this language sees them, and what they called their waystones. */
     private record Speech(String language, String suffix, String home, String blazes, String cherries, String ships,
-            String harbor, String mine, String market, String pass, String fields, String hills) {
+            String harbor, String mine, String market, String pass, String fields, String hills, String crossroads) {
     }
 
     private static final Speech ENGLISH = new Speech("en_us", "", "Home", "Blaze farm", "Cherry valley", "End ships",
-            "Harbor", "Iron mine", "Market", "Mountain pass", "Wheat fields", "Red hills");
+            "Harbor", "Iron mine", "Market", "Mountain pass", "Wheat fields", "Red hills", "Crossroads");
     private static final Speech FRENCH = new Speech("fr_fr", "_fr", "Maison", "Ferme à blazes", "Vallée aux cerisiers",
             "Vaisseaux de l'End", "Port", "Mine de fer", "Marché", "Col de montagne", "Champs de blé",
-            "Collines rouges");
-
-    private static final List<String> RED_HILLS = List.of(ENGLISH.hills(), FRENCH.hills());
+            "Collines rouges", "Carrefour");
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -103,7 +90,6 @@ public class ReadmeClientTest implements FabricClientGameTest {
             context.runOnClient(client -> client.gui.hud.toggle());
             photographVillage(context, server);
             photographStyles(context, server);
-            photographTravel(context, server);
             photographScene(context, server, BADLANDS);
             photographScene(context, server, CHERRY);
             photographMenus(context, server, ENGLISH);
@@ -161,56 +147,6 @@ public class ReadmeClientTest implements FabricClientGameTest {
         picture(context, "styles");
     }
 
-    // A real travel, on a horse and with a sheep
-    private static void photographTravel(ClientGameTestContext context, TestServerContext server) {
-        BlockPos stone = new BlockPos(-1993, 70, -1417);
-        look(server, Level.OVERWORLD, "-1993 90 -1417 0 60");
-        waitForChunks(context);
-        server.runOnServer(minecraft -> {
-            ServerLevel level = minecraft.overworld();
-            BlockPos ground = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, stone);
-            level.setBlockAndUpdate(ground, stone(WaystoneStyle.RED_SANDSTONE, Direction.EAST));
-            ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
-            player.setGameMode(GameType.CREATIVE);
-            player.snapTo(Vec3
-                    .atBottomCenterOf(level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, stone.offset(20, 0, 0))));
-            WaystoneRecord record = add(WaystoneStorage.getServerState(minecraft), player, ENGLISH.hills(), ground,
-                    Level.OVERWORLD, Items.CACTUS);
-            Horse horse = EntityTypes.HORSE.spawn(level, player.blockPosition(), EntitySpawnReason.COMMAND);
-            horse.setTamed(true);
-            horse.setNoAi(true);
-            horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
-            horse.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.GOLDEN_HORSE_ARMOR));
-            Sheep sheep = EntityTypes.SHEEP.spawn(level, player.blockPosition(), EntitySpawnReason.COMMAND);
-            sheep.setColor(DyeColor.WHITE);
-            sheep.setNoAi(true);
-            sheep.setLeashedTo(player, true);
-            player.startRiding(horse);
-            if (!Teleporter.travel(player, record))
-                throw new AssertionError("No travel");
-            if (player.getVehicle() != horse || sheep.getLeashHolder() != player)
-                throw new AssertionError("An animal stayed behind");
-            // With a saddle, the horse would turn with the eyes of its rider
-            horse.setItemSlot(EquipmentSlot.SADDLE, ItemStack.EMPTY);
-            // They all arrive on the same spot, and this one cannot walk away
-            sheep.snapTo(player.getX() + 1.4, horse.getY(), player.getZ() - 2.2, -20, 0);
-            sheep.setYBodyRot(-20);
-            sheep.setYHeadRot(-20);
-        });
-        context.waitTicks(60);
-        server.runCommand("attribute @p minecraft:camera_distance base set 5");
-        context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-        context.getInput().lookAt(-45, 8);
-        context.waitTicks(10);
-        picture(context, "travel");
-        context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
-        withPlayer(server, player -> {
-            player.stopRiding();
-            player.setGameMode(GameType.SPECTATOR);
-        });
-        server.runCommand("kill @e[type=!player]");
-    }
-
     private static void picture(ClientGameTestContext context, String name) {
         context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
     }
@@ -248,22 +184,23 @@ public class ReadmeClientTest implements FabricClientGameTest {
             add(storage, player, speech.market(), here.offset(-200, 0, -80), Level.OVERWORLD, Items.EMERALD);
             add(storage, player, speech.pass(), here.offset(1500, 90, 700), Level.OVERWORLD, Items.SNOWBALL);
             add(storage, player, speech.fields(), here.offset(100, 0, -40), Level.OVERWORLD, Items.WHEAT);
-            storage.getWaystones().values().stream().filter(record -> RED_HILLS.contains(record.getWaystoneName()))
-                    .findFirst().orElseThrow().setWaystoneName(speech.hills());
-            new JavaViewerGui(player, null).open();
+            add(storage, player, speech.hills(), new BlockPos(-1993, 70, -1417), Level.OVERWORLD, Items.CACTUS);
+            // The settings are only there in front of a waystone of the player
+            new JavaViewerGui(player, add(storage, player, speech.crossroads(), here, Level.OVERWORLD, Items.BELL))
+                    .open();
         });
         context.waitTicks(20);
         hover(context, 6, 0, 1, "menu" + speech.suffix());
-        photographPages(context, server, "pages" + speech.suffix());
+        photographPages(context, server, speech);
         withPlayer(server, player -> new SearchGui(player, null).open());
         context.waitTicks(10);
         context.getInput().setCursorPos(5, 5);
         LookClientTest.search(context, "m");
         picture(context, "search" + speech.suffix());
-        withPlayer(server, player -> Menus.openSettings(player, home(player, speech)));
+        withPlayer(server, player -> Menus.openSettings(player, named(player, speech.home())));
         context.waitTicks(10);
         hover(context, 3, 5, 1, "settings" + speech.suffix());
-        withPlayer(server, player -> Menus.click(Menus.openSettings(player, home(player, speech)), 12));
+        withPlayer(server, player -> Menus.click(Menus.openSettings(player, named(player, speech.home())), 12));
         context.waitTicks(10);
         hover(context, 5, 4, 4, "icons" + speech.suffix());
         photographRecipe(context, server, "recipe_waystone" + speech.suffix(),
@@ -276,28 +213,33 @@ public class ReadmeClientTest implements FabricClientGameTest {
     }
 
     // On the middle one of three pages, to have both arrows
-    private static void photographPages(ClientGameTestContext context, TestServerContext server, String name) {
+    private static void photographPages(ClientGameTestContext context, TestServerContext server, Speech speech) {
         withPlayer(server, player -> {
             WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
             for (int i = 0; i < 100; i++)
                 add(storage, player, "W-%03d".formatted(i + 1), new BlockPos(i, 100, 5000), Level.OVERWORLD,
                         IconChoices.ALL.get(i % IconChoices.ALL.size()));
-            JavaViewerGui gui = new JavaViewerGui(player, null);
+            JavaViewerGui gui = new JavaViewerGui(player, named(player, speech.crossroads()));
             gui.open();
             Menus.click(gui, NEXT_PAGE);
         });
         context.waitTicks(20);
-        hover(context, 6, 7, 5, name);
+        // The tooltip of an arrow would hide the settings
+        context.getInput().setCursorPos(5, 5);
+        context.waitTicks(5);
+        picture(context, "pages" + speech.suffix());
         withPlayer(server, player -> {
             WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
             storage.getWaystones().values().stream().filter(record -> record.getWaystoneName().startsWith("W-"))
                     .toList().forEach(storage::destroyWaystone);
+            // Not among the results of the search
+            storage.destroyWaystone(named(player, speech.crossroads()));
         });
     }
 
-    private static WaystoneRecord home(ServerPlayer player, Speech speech) {
+    private static WaystoneRecord named(ServerPlayer player, String name) {
         return WaystoneStorage.getServerState(player.level().getServer()).getWaystones().values().stream()
-                .filter(record -> record.getWaystoneName().equals(speech.home())).findFirst().orElseThrow();
+                .filter(record -> record.getWaystoneName().equals(name)).findFirst().orElseThrow();
     }
 
     private static WaystoneRecord add(WaystoneStorage storage, ServerPlayer owner, String name, BlockPos pos,

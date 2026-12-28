@@ -17,6 +17,23 @@ Des waystones pour les serveurs Minecraft. Rien à installer pour les joueurs : 
 
 </div>
 
+**Sommaire**
+
+- Pour les joueurs
+  - [En trois étapes](#en-trois-étapes)
+  - [Tous tes lieux dans une seule liste](#tous-tes-lieux-dans-une-seule-liste)
+  - [Quinze apparences](#quinze-apparences)
+  - [En fabriquer une](#en-fabriquer-une)
+  - [À toi de la régler](#à-toi-de-la-régler)
+  - [Sur PlayStation, Xbox, Switch ou téléphone](#sur-playstation-xbox-switch-ou-téléphone)
+- [Pour les propriétaires de serveur](#pour-les-propriétaires-de-serveur)
+  - [Pack de ressources](#pack-de-ressources)
+  - [Options](#options)
+  - [Commandes](#commandes)
+  - [Permissions](#permissions)
+- [Pour les développeurs](#pour-les-développeurs)
+- [Crédits et licence](#crédits-et-licence)
+
 ## En trois étapes
 
 | 1. Trouves-en une, ou fabrique-la | 2. Touche-la | 3. Voyage |
@@ -25,8 +42,6 @@ Des waystones pour les serveurs Minecraft. Rien à installer pour les joueurs : 
 
 Pas d'attente ni de texte de chargement : tu arrives devant la pierre. Ta monture et les animaux que tu tiens en laisse
 viennent avec toi.
-
-<img src="docs/images/travel.jpg" alt="Un cavalier et un mouton en laisse, tout juste arrivés devant une waystone" width="100%">
 
 ## Tous tes lieux dans une seule liste
 
@@ -37,7 +52,7 @@ viennent avec toi.
   accents. Clic droit pour garder tes favorites en premier, tri par nom, par distance ou par dernière utilisation,
   affichage d'une seule dimension.
 - **Envie d'en savoir plus ?** La touche pour échanger avec la main secondaire (F) affiche les coordonnées exactes, le
-  biome et le propriétaire.
+  biome et le propriétaire. Maj + clic droit oublie une waystone : touche-la à nouveau pour la retrouver.
 
 <img src="docs/images/fr/search.jpg" alt="La recherche : six waystones ont la lettre m dans leur nom, la favorite est la première" width="100%">
 
@@ -196,7 +211,7 @@ Java 25, Fabric avec les noms de Mojang, [Polymer](https://github.com/Patbox/pol
 | `./gradlew runClientGameTest` | Joue dans un vrai client et prend des images, dont celles de cette page. Demande un écran |
 
 GitHub lance `verify` sur chaque pull request et chaque push sur `main`. Pour publier une version, augmente `mod_version`
-dans `gradle.properties`, pousse ce changement, puis pousse le tag `v<mod_version>` : le jar est publié une fois que
+dans `gradle.properties`, merge ce changement, puis pousse le tag `v<mod_version>` : le jar est publié une fois que
 `verify` a réussi.
 
 Les textes sont dans `src/main/resources/data/menhir/lang` (`data`, et non `assets` : le serveur les traduit pour chaque
