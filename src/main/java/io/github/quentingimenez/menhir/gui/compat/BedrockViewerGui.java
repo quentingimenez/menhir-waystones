@@ -3,6 +3,7 @@
 */
 package io.github.quentingimenez.menhir.gui.compat;
 
+import io.github.quentingimenez.menhir.gui.NameSearch;
 import io.github.quentingimenez.menhir.gui.Places;
 import io.github.quentingimenez.menhir.gui.ViewerUtil;
 import io.github.quentingimenez.menhir.storage.AccessMode;
@@ -89,13 +90,35 @@ public final class BedrockViewerGui {
 
     private void openList() {
         ButtonList buttons = new ButtonList(waystone == null ? "Waystones" : waystone.getWaystoneName());
-        for (WaystoneRecord record : this.getAccessibleWaystones())
+        List<WaystoneRecord> accessible = this.getAccessibleWaystones();
+        for (WaystoneRecord record : accessible)
             buttons.addWaystone(record, () -> Teleporter.travel(player, record));
         if (waystone != null && waystone.canPlayerEdit(player))
             buttons.add(text("gui.menhir.settings"), FormImage.Type.PATH, "textures/gui/newgui/anvil-hammer.png",
                     () -> this.openSettings(waystone));
         buttons.add(text("gui.menhir.forget_waystones"), FormImage.Type.PATH, "textures/ui/icon_trash.png",
                 this::openForgetList);
+        if (accessible.size() > 1)
+            buttons.add(text("gui.menhir.search.open"), FormImage.Type.PATH, "textures/ui/magnifyingGlass.png",
+                    this::openSearch);
+        buttons.send();
+    }
+
+    private void openSearch() {
+        CustomForm.Builder form = CustomForm.builder().title(text("gui.menhir.search"))
+                .input(text("gui.menhir.search.description"));
+        form.validResultHandler(response -> server.execute(() -> this.openResults(response.asInput())));
+        sendForm.accept(form.build());
+    }
+
+    private void openResults(String written) {
+        ButtonList buttons = new ButtonList(text("gui.menhir.search"));
+        List<WaystoneRecord> found = NameSearch.find(this.getAccessibleWaystones(), written);
+        if (found.isEmpty())
+            buttons.explain(text("gui.menhir.search.nothing"));
+        for (WaystoneRecord record : found)
+            buttons.addWaystone(record, () -> Teleporter.travel(player, record));
+        buttons.add(text("gui.menhir.back"), FormImage.Type.PATH, "textures/ui/cancel.png", this::openList);
         buttons.send();
     }
 
@@ -190,7 +213,6 @@ public final class BedrockViewerGui {
 
     // Forms are plain text, they have to be translated here
     private String text(String key) {
-        String translated = Localization.raw(key, player);
-        return translated == null ? key : translated;
+        return ViewerUtil.translate(player, key);
     }
 }

@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
  * The real shape of the items, in the resource pack that Polymer can send to
  * the players. It is optional: without it, the items look like some of the game.
  */
-final class ItemModels {
+public final class ItemModels {
     private ItemModels() {
     }
 
@@ -32,10 +32,13 @@ final class ItemModels {
     // The logo is only for the server
     private static void addTo(ResourcePackBuilder pack) {
         ModContainer mod = FabricLoader.getInstance().getModContainer(Menhir.MOD_ID).orElseThrow();
-        for (String folder : List.of("items", "models", "textures")) {
+        for (String folder : List.of("items", "models", "textures", "font")) {
             String path = "assets/" + Menhir.MOD_ID + "/" + folder + "/";
             pack.copyFromPath(mod.findPath(path).orElseThrow(), path);
         }
+        // The letters of the game that our models show
+        String atlases = "assets/minecraft/atlases/";
+        pack.copyFromPath(mod.findPath(atlases).orElseThrow(), atlases);
         pack.addModToCredits(Menhir.MOD_ID);
         pack.addData("licenses/" + Menhir.MOD_ID + "/KawaMood.md", readEngravingLicense(mod));
     }
@@ -49,7 +52,7 @@ final class ItemModels {
     }
 
     /** Whether the game of this player has our models. */
-    static boolean areSeen(@Nullable PacketContext context) {
+    public static boolean areSeen(@Nullable PacketContext context) {
         // Geyser may accept the pack for a game which cannot read it
         return PolymerResourcePackUtils.hasMainPack(context) && !isBedrock(context);
     }

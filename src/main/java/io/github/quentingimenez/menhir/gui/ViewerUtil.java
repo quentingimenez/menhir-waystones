@@ -13,6 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
+import xyz.nucleoid.server.translations.api.Localization;
 
 public final class ViewerUtil {
     private ViewerUtil() {
@@ -46,6 +47,12 @@ public final class ViewerUtil {
                 Component.translatable(exists ? "error.menhir.not_owner" : "error.menhir.invalid_waystone")
                         .withStyle(ChatFormatting.RED));
         return false;
+    }
+
+    /** For what the game cannot translate alone: our own drawings and the windows of Bedrock. */
+    public static String translate(ServerPlayer player, String key) {
+        String translated = Localization.raw(key, player);
+        return translated == null ? key : translated;
     }
 
     /** Whether this player joined from the Bedrock version of the game. */

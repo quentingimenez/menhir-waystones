@@ -3,8 +3,6 @@
 */
 package io.github.quentingimenez.menhir.gametest;
 
-import eu.pb4.polymer.common.api.PolymerCommonUtils;
-import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import io.github.quentingimenez.menhir.block.ModBlocks;
 import io.github.quentingimenez.menhir.block.WaystoneStyle;
 import io.github.quentingimenez.menhir.gui.IconChoices;
@@ -106,7 +104,7 @@ public class LookClientTest implements FabricClientGameTest {
         BlockPos table = new BlockPos(6, GROUND, 4);
         server.runOnServer(minecraft -> {
             ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
-            PolymerCommonUtils.setHasResourcePack(player.connection, PolymerResourcePackUtils.getMainUuid(), hasPack);
+            Fixtures.setPack(player, hasPack);
             player.level().setBlockAndUpdate(table, Blocks.CRAFTING_TABLE.defaultBlockState());
             giveItems(player);
         });
@@ -162,6 +160,7 @@ public class LookClientTest implements FabricClientGameTest {
     private static void photographMenus(ClientGameTestContext context, TestServerContext server) {
         server.runOnServer(minecraft -> {
             ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+            Fixtures.setPack(player, false);
             WaystoneStorage storage = WaystoneStorage.getServerState(minecraft);
             add(storage, player, "Mine de fer", new BlockPos(840, 12, 30), Level.OVERWORLD, Items.IRON_PICKAXE);
             add(storage, player, "Ferme", new BlockPos(120, 64, -40), Level.OVERWORLD, Items.WHEAT);
@@ -224,6 +223,8 @@ public class LookClientTest implements FabricClientGameTest {
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);
         hover(context, 6, 8, 8, "page_middle");
+        photographSearch(context, server, false);
+        photographSearch(context, server, true);
         server.runOnServer(minecraft -> {
             WaystoneStorage storage = WaystoneStorage.getServerState(minecraft);
             storage.getWaystones().values().stream().filter(record -> record.getWaystoneName().startsWith("Zone"))
@@ -233,6 +234,50 @@ public class LookClientTest implements FabricClientGameTest {
         look(server, 5, GROUND, 4.5, 200, -5);
         context.waitTicks(20);
         picture(context, "name_above");
+    }
+
+    private static void photographSearch(ClientGameTestContext context, TestServerContext server, boolean hasPack) {
+        String name = hasPack ? "pack_" : "plain_";
+        server.runOnServer(minecraft -> {
+            ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+            Fixtures.setPack(player, hasPack);
+            WaystoneStorage storage = WaystoneStorage.getServerState(minecraft);
+            storage.getWaystones().values().stream().filter(record -> record.getWaystoneName().endsWith("7"))
+                    .forEach(record -> WaystoneStorage.getPlayerState(player).setFavorite(record.getHash(), true));
+            new JavaViewerGui(player, storage.getAccessibleWaystones(player, null).getFirst()).open();
+        });
+        context.waitTicks(20);
+        if (hasPack) {
+            hover(context, 6, 7, 5, name + "next");
+            context.getInput().pressMouse(LEFT_BUTTON);
+            context.waitTicks(20);
+            hover(context, 6, 1, 5, name + "dimensions");
+        }
+        hover(context, 6, 2, 5, name + "list");
+        context.getInput().pressMouse(LEFT_BUTTON);
+        context.waitTicks(20);
+        point(context, 0, 100);
+        context.takeScreenshot(name + "search");
+        for (String text : new String[]{"zone 7", "PORT", "xyz", "zone 1"}) {
+            search(context, text);
+            context.takeScreenshot(name + "search_" + text.replace(' ', '_'));
+            check(context.computeOnClient(client -> client.player.containerMenu.getSlot(2).hasItem()), "No way back");
+        }
+        // The first result, then the button which clears the text
+        point(context, -72, 9);
+        context.takeScreenshot(name + "search_result");
+        point(context, -53, -28);
+        context.getInput().pressMouse(LEFT_BUTTON);
+        context.waitTicks(20);
+        context.takeScreenshot(name + "search_cleared");
+        check(context.computeOnClient(client -> find(client.gui.screen(), EditBox.class).getValue()).isEmpty(),
+                "Text not cleared");
+        context.setScreen(() -> null);
+    }
+
+    static void search(ClientGameTestContext context, String text) {
+        context.runOnClient(client -> find(client.gui.screen(), EditBox.class).setValue(text));
+        context.waitTicks(20);
     }
 
     private static void hover(ClientGameTestContext context, int rows, int column, int row, String name) {

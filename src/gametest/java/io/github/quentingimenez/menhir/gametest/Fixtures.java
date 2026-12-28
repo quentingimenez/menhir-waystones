@@ -4,6 +4,8 @@
 package io.github.quentingimenez.menhir.gametest;
 
 import com.mojang.authlib.GameProfile;
+import eu.pb4.polymer.common.api.PolymerCommonUtils;
+import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import io.github.quentingimenez.menhir.Menhir;
 import io.github.quentingimenez.menhir.block.ModBlocks;
 import io.github.quentingimenez.menhir.block.WaystoneBlock;
@@ -177,6 +179,11 @@ final class Fixtures {
             player.connection = before;
         }
         return packets;
+    }
+
+    /** Whether their game took the resource pack of the server. */
+    static void setPack(ServerPlayer player, boolean hasPack) {
+        PolymerCommonUtils.setHasResourcePack(player.connection, PolymerResourcePackUtils.getMainUuid(), hasPack);
     }
 
     /** Changes the language of their game. */

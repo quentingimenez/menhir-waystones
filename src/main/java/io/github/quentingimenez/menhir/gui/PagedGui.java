@@ -34,8 +34,12 @@ abstract class PagedGui extends WaystoneGui {
         super(MenuType.GENERIC_9x6, player);
     }
 
-    /** Draws the current page, and arrows only where there is a page to go to. */
-    protected <T> void showPage(List<T> items, Function<T, GuiElementBuilder> button) {
+    /**
+     * Draws the current page, and arrows only where there is a page to go to.
+     *
+     * @return what is on this page
+     */
+    protected <T> List<T> showPage(List<T> items, Function<T, GuiElementBuilder> button) {
         this.pageCount = Pagination.pageCount(items.size(), ITEMS_PER_PAGE);
         this.page = Math.min(page, pageCount - 1);
 
@@ -47,13 +51,28 @@ abstract class PagedGui extends WaystoneGui {
                 this.clearSlot(slot);
         }
 
-        this.fillBackground(ITEMS_PER_PAGE);
+        this.clearControls(ITEMS_PER_PAGE);
         if (page > 0)
-            this.setSlot(PREVIOUS, pageButton("gui.menhir.page_previous", page - 1, BannerPatterns.DIAGONAL_LEFT,
+            this.showPrevious(pageButton("gui.menhir.page_previous", page - 1, BannerPatterns.DIAGONAL_LEFT,
                     BannerPatterns.DIAGONAL_LEFT_MIRROR));
         if (page < pageCount - 1)
-            this.setSlot(NEXT, pageButton("gui.menhir.page_next", page + 1, BannerPatterns.DIAGONAL_RIGHT,
+            this.showNext(pageButton("gui.menhir.page_next", page + 1, BannerPatterns.DIAGONAL_RIGHT,
                     BannerPatterns.DIAGONAL_RIGHT_MIRROR));
+        int start = page * ITEMS_PER_PAGE;
+        return items.subList(start, Math.min(start + ITEMS_PER_PAGE, items.size()));
+    }
+
+    /** Removes every button below the list. */
+    protected void clearControls(int firstSlot) {
+        this.fillBackground(firstSlot);
+    }
+
+    protected void showPrevious(GuiElementBuilder button) {
+        this.setSlot(PREVIOUS, button);
+    }
+
+    protected void showNext(GuiElementBuilder button) {
+        this.setSlot(NEXT, button);
     }
 
     protected String withPageNumber(String title) {

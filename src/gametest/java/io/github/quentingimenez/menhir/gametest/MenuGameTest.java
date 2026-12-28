@@ -7,6 +7,7 @@ import static io.github.quentingimenez.menhir.gametest.Menus.*;
 import static io.github.quentingimenez.menhir.storage.AccessMode.*;
 
 import eu.pb4.sgui.api.ClickType;
+import eu.pb4.sgui.api.gui.SimpleGui;
 import io.github.quentingimenez.menhir.gui.JavaViewerGui;
 import io.github.quentingimenez.menhir.item.ModItems;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
@@ -57,8 +58,8 @@ public class MenuGameTest {
         helper.assertValueEqual(tooltip(helper, player, stack(openSettings(player, mine), 12)).size(), 1,
                 "head button lines");
 
-        helper.assertTrue(isDecoration(gui, 47), "Slot 47 is decoration");
-        helper.assertTrue(stack(gui, 47).get(DataComponents.TOOLTIP_DISPLAY).hideTooltip(), "Empty box is shown");
+        helper.assertTrue(isDecoration(gui, 49), "Slot 49 is decoration");
+        helper.assertTrue(stack(gui, 49).get(DataComponents.TOOLTIP_DISPLAY).hideTooltip(), "Empty box is shown");
         helper.succeed();
     }
 
@@ -123,6 +124,18 @@ public class MenuGameTest {
         helper.assertFalse(storage.getAccessibleWaystones(player, null).isEmpty(), "Forgotten without asking");
         click(openGui(player), 10);
         helper.assertTrue(storage.getAccessibleWaystones(player, null).isEmpty(), "Not forgotten");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void whatStaysInTheListIsNotForgotten(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Fixtures.add(helper, Fixtures.OWNER, "Public", WAYSTONE, PUBLIC);
+        SimpleGui gui = new JavaViewerGui(player, null);
+        gui.open();
+        click(gui, 0, ClickType.MOUSE_RIGHT_SHIFT);
+        helper.assertTrue(openGui(player) == gui, "Asks to forget it");
         helper.succeed();
     }
 

@@ -1,0 +1,6 @@
+{
+  "parent": "menhir:item/menu/flat",
+  "textures": {
+    "face": "menhir:letter/6b"
+  }
+}

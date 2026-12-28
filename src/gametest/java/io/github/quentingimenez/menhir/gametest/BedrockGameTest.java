@@ -98,7 +98,8 @@ public class BedrockGameTest {
 
         Screen screen = Screen.open(player, mine);
         helper.assertValueEqual(screen.buttons().title(), "Mine", "title");
-        helper.assertValueEqual(screen.labels(), List.of("A", "B", "Settings", "Forget Waystones"), "buttons");
+        helper.assertValueEqual(screen.labels(),
+                List.of("A", "B", "Settings", "Forget Waystones", "Search for a waystone"), "buttons");
         screen.press("B");
         helper.assertTrue(player.position().closerThan(Vec3.atCenterOf(helper.absolutePos(WAYSTONE)), 3), "Stayed");
         helper.assertValueEqual(screen.sent.size(), 1, "windows");
@@ -152,12 +153,14 @@ public class BedrockGameTest {
         screen.press("Forget Waystones");
         helper.assertValueEqual(screen.labels(), List.of("B", "C", "Back"), "buttons");
         screen.press("Back");
-        helper.assertValueEqual(screen.labels(), List.of("A", "B", "C", "Forget Waystones"), "buttons");
+        helper.assertValueEqual(screen.labels(), List.of("A", "B", "C", "Forget Waystones", "Search for a waystone"),
+                "buttons");
         screen.press("Forget Waystones");
         storage.setDirty(false);
         screen.press("B");
         helper.assertTrue(storage.isDirty(), "Not saved");
-        helper.assertValueEqual(screen.labels(), List.of("A", "C", "Forget Waystones"), "buttons");
+        helper.assertValueEqual(screen.labels(), List.of("A", "C", "Forget Waystones", "Search for a waystone"),
+                "buttons");
         helper.succeed();
     }
 
@@ -173,6 +176,43 @@ public class BedrockGameTest {
         helper.assertValueEqual(screen.buttons().content(), "Touch it again to get it back", "explanation");
         screen.press("Shared");
         helper.assertValueEqual(screen.labels(), List.of("Alone", "Forget Waystones"), "buttons");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aNameIsEnoughToFindAWaystone(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Fixtures.add(helper, Fixtures.OWNER, "Aéroport", WAYSTONE.above(9), PUBLIC);
+        Fixtures.add(helper, Fixtures.OWNER, "Mine", WAYSTONE.above(12), PUBLIC);
+        Fixtures.add(helper, Fixtures.OWNER, "Port du nord", WAYSTONE, PUBLIC);
+        Fixtures.add(helper, Fixtures.OWNER, "Secret port", WAYSTONE.above(15), PRIVATE);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
+
+        Screen screen = Screen.open(player, null);
+        screen.press("Search for a waystone");
+        helper.assertValueEqual(screen.fields().title(), "Search", "title");
+        helper.assertValueEqual(fields(screen), List.of("Type part of its name"), "fields");
+        screen.answer("[\"PORT\"]");
+        helper.assertValueEqual(screen.labels(), List.of("Aéroport", "Port du nord", "Back"), "results");
+        helper.assertValueEqual(screen.buttons().content(), "", "explanation");
+        screen.press("Port du nord");
+        helper.assertTrue(player.position().closerThan(Vec3.atCenterOf(helper.absolutePos(WAYSTONE)), 3), "Stayed");
+
+        screen = Screen.open(player, null);
+        screen.press("Search for a waystone");
+        screen.answer("[\"castle\"]");
+        helper.assertValueEqual(screen.labels(), List.of("Back"), "no result");
+        helper.assertValueEqual(screen.buttons().content(), "No waystone found", "explanation");
+        screen.press("Back");
+        helper.assertValueEqual(screen.labels(),
+                List.of("Aéroport", "Mine", "Port du nord", "Forget Waystones", "Search for a waystone"), "list");
+        screen.press("Search for a waystone");
+        int windows = screen.sent.size();
+        screen.answer("null");
+        helper.assertValueEqual(screen.sent.size(), windows, "windows after closing");
+        screen.answer("[null]");
+        helper.assertValueEqual(screen.sent.size(), windows, "windows after an answer without a text");
         helper.succeed();
     }
 

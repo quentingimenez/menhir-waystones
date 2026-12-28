@@ -30,6 +30,7 @@ import net.minecraft.world.item.TooltipFlag;
  * in the tests on purpose: a button that moves has to be noticed.
  */
 final class Menus {
+    static final int SEARCH = 47;
     static final int SETTINGS = 53;
 
     private Menus() {
@@ -72,10 +73,18 @@ final class Menus {
 
     // The key to swap hands, over a slot
     static void swapHands(ServerPlayer player, int slot) {
+        send(player, slot, Inventory.SLOT_OFFHAND, ContainerInput.SWAP);
+    }
+
+    // A button of the mouse, with all that comes with it
+    static void press(ServerPlayer player, int slot, int button) {
+        send(player, slot, button, ContainerInput.PICKUP);
+    }
+
+    private static void send(ServerPlayer player, int slot, int button, ContainerInput input) {
         AbstractContainerMenu menu = player.containerMenu;
         player.connection.handleContainerClick(new ServerboundContainerClickPacket(menu.containerId, menu.getStateId(),
-                (short) slot, (byte) Inventory.SLOT_OFFHAND, ContainerInput.SWAP, Int2ObjectMaps.emptyMap(),
-                HashedStack.EMPTY));
+                (short) slot, (byte) button, input, Int2ObjectMaps.emptyMap(), HashedStack.EMPTY));
     }
 
     // The Escape key

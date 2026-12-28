@@ -3,6 +3,7 @@
 */
 package io.github.quentingimenez.menhir.datagen;
 
+import io.github.quentingimenez.menhir.datagen.impl.MenuLookGenerator;
 import io.github.quentingimenez.menhir.datagen.impl.WaystoneBlockTagGenerator;
 import io.github.quentingimenez.menhir.datagen.impl.WaystoneItemModelGenerator;
 import io.github.quentingimenez.menhir.datagen.impl.WaystoneLootTableGenerator;
@@ -17,6 +18,7 @@ public class WaystoneDataGenerator implements DataGeneratorEntrypoint {
         pack.addProvider(WaystoneRecipeGenerator::new);
         pack.addProvider(WaystoneLootTableGenerator::new);
         pack.addProvider(WaystoneItemModelGenerator::new);
+        pack.addProvider(MenuLookGenerator::new);
         pack.addProvider(WaystoneBlockTagGenerator::new);
     }
 }

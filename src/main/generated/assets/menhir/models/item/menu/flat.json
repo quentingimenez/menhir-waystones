@@ -1,0 +1,32 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "south": {
+          "texture": "#face",
+          "tintindex": 0,
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ]
+    }
+  ],
+  "gui_light": "front",
+  "textures": {
+    "particle": "#face"
+  }
+}

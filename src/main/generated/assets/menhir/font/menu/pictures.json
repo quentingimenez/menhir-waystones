@@ -1,0 +1,135 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "": 1,
+        "": 2,
+        "": 4,
+        "": 8,
+        "": 16,
+        "": 32,
+        "": 64,
+        "": 128,
+        "": 256,
+        "": -1,
+        "": -2,
+        "": -4,
+        "": -8,
+        "": -16,
+        "": -32,
+        "": -64,
+        "": -128,
+        "": -256
+      }
+    },
+    {
+      "type": "bitmap",
+      "ascent": -94,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:font/menu/controls.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": -94,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:font/menu/button.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": -94,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:font/menu/search_bar.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": -4,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:item/menu/favorite.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": -22,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:item/menu/favorite.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": -40,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:item/menu/favorite.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": -58,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:item/menu/favorite.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": -76,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:item/menu/favorite.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": 6,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:font/menu/search_window.png",
+      "height": 75
+    },
+    {
+      "type": "bitmap",
+      "ascent": -33,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:font/menu/button.png",
+      "height": 18
+    },
+    {
+      "type": "bitmap",
+      "ascent": -7,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:font/menu/magnifier.png",
+      "height": 16
+    },
+    {
+      "type": "bitmap",
+      "ascent": -34,
+      "chars": [
+        ""
+      ],
+      "file": "menhir:item/menu/back.png",
+      "height": 16
+    }
+  ]
+}

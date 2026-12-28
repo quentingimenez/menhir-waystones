@@ -1,0 +1,5256 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "menhir:item/menu/cover",
+        "transformation": {
+          "left_rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "right_rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            10.125,
+            0.75,
+            1
+          ],
+          "translation": [
+            -4.3125,
+            -1.1875,
+            0.0
+          ]
+        }
+      },
+      {
+        "type": "minecraft:model",
+        "model": "menhir:item/menu/cover",
+        "transformation": {
+          "left_rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "right_rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1.75,
+            1.3125,
+            1
+          ],
+          "translation": [
+            1.4375,
+            -0.1875,
+            0.0
+          ]
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 0,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -4.3125,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 1,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -3.1875,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 2,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -2.0625,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 3,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -0.9375,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 4,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              0.1875,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 5,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              1.3125,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 6,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              2.4375,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 7,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              3.5625,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 8,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              4.6875,
+              -2.375,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 9,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -4.3125,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 10,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -3.1875,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 11,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -2.0625,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 12,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -0.9375,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 13,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              0.1875,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 14,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              1.3125,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 15,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              2.4375,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 16,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              3.5625,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 17,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              4.6875,
+              -3.5,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 18,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -4.3125,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 19,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -3.1875,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 20,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -2.0625,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 21,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -0.9375,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 22,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              0.1875,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 23,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              1.3125,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 24,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              2.4375,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 25,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              3.5625,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 26,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              4.6875,
+              -4.625,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 27,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -4.3125,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 28,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -3.1875,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 29,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -2.0625,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 30,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              -0.9375,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 31,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              0.1875,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 32,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              1.3125,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 33,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              2.4375,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 34,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              3.5625,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:condition",
+        "index": 35,
+        "on_false": {
+          "type": "minecraft:empty"
+        },
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "menhir:item/menu/favorite",
+          "transformation": {
+            "left_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "right_rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1.125,
+              1.125,
+              1
+            ],
+            "translation": [
+              4.6875,
+              -6.0,
+              0.0
+            ]
+          }
+        },
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/42",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.0,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/61",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.375,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/63",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.75,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6b",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.125,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                }
+              ]
+            },
+            "when": "Back"
+          },
+          {
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/52",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      1.3125,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/65",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      1.6875,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/74",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.0625,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6f",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.3125,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/75",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.6875,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/72",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.0625,
+                      0.25,
+                      0.0625
+                    ]
+                  }
+                }
+              ]
+            },
+            "when": "Retour"
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        },
+        "index": 0,
+        "property": "minecraft:custom_model_data"
+      },
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/4e",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6f",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.625,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6e",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.0,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/65",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.375,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 2,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.625,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 3,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 4,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.875,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                }
+              ]
+            },
+            "when": "None"
+          },
+          {
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/66",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.9375,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6f",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/75",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.625,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6e",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.0,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/64",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.375,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 2,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.3125,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 3,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.9375,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 4,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.5625,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                }
+              ]
+            },
+            "when": "found"
+          },
+          {
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/41",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.5,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/75",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.875,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/63",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/75",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.625,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6e",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.0,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/65",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.375,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 2,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.875,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 3,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.5,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 4,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.125,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                }
+              ]
+            },
+            "when": "Aucune"
+          },
+          {
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/74",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/72",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.5,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6f",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.875,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/75",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/76",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.625,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/e9",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5625,
+                      0.75,
+                      1
+                    ],
+                    "translation": [
+                      5.0,
+                      3.0,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/65",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.375,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 2,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.625,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 3,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 4,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      1.875,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                }
+              ]
+            },
+            "when": "trouvée"
+          },
+          {
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/74",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.875,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/72",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.125,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/6f",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.5,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/75",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      3.875,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/76",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      4.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/e9",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5625,
+                      0.75,
+                      1
+                    ],
+                    "translation": [
+                      4.625,
+                      3.0,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/65",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.0,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "menhir:item/menu/letter/73",
+                  "tints": [
+                    {
+                      "type": "minecraft:constant",
+                      "value": 4210752
+                    }
+                  ],
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      5.375,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 2,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      2.25,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 3,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      1.875,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "cases": [
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/30",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "0"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/31",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "1"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/32",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "2"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/33",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "3"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/34",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "4"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/35",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "5"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/36",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "6"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/37",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "7"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/38",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "8"
+                    },
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "menhir:item/menu/letter/39",
+                        "tints": [
+                          {
+                            "type": "minecraft:constant",
+                            "value": 4210752
+                          }
+                        ]
+                      },
+                      "when": "9"
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  },
+                  "index": 4,
+                  "property": "minecraft:custom_model_data",
+                  "transformation": {
+                    "left_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "right_rotation": [
+                      0,
+                      0,
+                      0,
+                      1
+                    ],
+                    "scale": [
+                      0.5,
+                      0.5,
+                      1
+                    ],
+                    "translation": [
+                      1.5,
+                      3.0625,
+                      0.0625
+                    ]
+                  }
+                }
+              ]
+            },
+            "when": "trouvées"
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        },
+        "index": 1,
+        "property": "minecraft:custom_model_data"
+      }
+    ]
+  },
+  "oversized_in_gui": true
+}

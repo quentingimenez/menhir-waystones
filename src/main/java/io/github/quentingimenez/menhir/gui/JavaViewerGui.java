@@ -9,14 +9,17 @@ import static io.github.quentingimenez.menhir.gui.Buttons.line;
 
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
+import io.github.quentingimenez.menhir.gui.pack.PackIcon;
+import io.github.quentingimenez.menhir.gui.pack.PackWindows;
+import io.github.quentingimenez.menhir.item.ItemModels;
 import io.github.quentingimenez.menhir.storage.PlayerData;
 import io.github.quentingimenez.menhir.storage.SortOrder;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
 import io.github.quentingimenez.menhir.storage.WaystoneStorage;
-import io.github.quentingimenez.menhir.teleport.Teleporter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -32,10 +35,16 @@ public class JavaViewerGui extends PagedGui {
     private static final int EMPTY = 22;
     private static final int SORT = 45;
     private static final int FILTER = 46;
+    private static final int SEARCH = 47;
     private static final int SETTINGS = 53;
+    // The search bar of the pack takes the usual place of the arrows
+    private static final int PACK_PREVIOUS = 51;
+    private static final int PACK_NEXT = 52;
 
     private final @Nullable WaystoneRecord waystone;
     private final PlayerData data;
+    private final WaystoneButtons buttons;
+    private final boolean hasPack;
     private @Nullable ResourceKey<Level> dimension = null;
 
     /**
@@ -46,6 +55,8 @@ public class JavaViewerGui extends PagedGui {
         super(player);
         this.waystone = waystone;
         this.data = WaystoneStorage.getPlayerState(player);
+        this.buttons = new WaystoneButtons(player, waystone, this::updateMenu);
+        this.hasPack = ItemModels.areSeen(player.connection.getPacketContext());
         this.updateMenu();
     }
 
@@ -59,74 +70,83 @@ public class JavaViewerGui extends PagedGui {
         List<WaystoneRecord> shown = accessible.stream()
                 .filter(record -> dimension == null || record.getWorldKey().equals(dimension)).toList();
 
-        this.showPage(shown, this::waystoneButton);
+        List<WaystoneRecord> page = this.showPage(shown, this::waystoneButton);
         if (shown.isEmpty())
             this.setSlot(EMPTY, button(Items.COMPASS, "gui.menhir.empty", ChatFormatting.YELLOW,
                     line("gui.menhir.empty.description")));
 
         // Controls are only there when they have something to do
-        if (accessible.size() > 1)
+        if (accessible.size() > 1) {
             this.setSlot(SORT, sortButton());
+            this.showSearch();
+        }
         if (dimensions.size() > 1)
             this.setSlot(FILTER, filterButton(dimensions));
         if (waystone != null && waystone.canPlayerEdit(player))
-            this.setSlot(SETTINGS,
-                    button(Items.COMPARATOR, "gui.menhir.settings", ChatFormatting.YELLOW,
-                            line("gui.menhir.settings.description"))
-                            .setCallback(editing(waystone, () -> new SettingsGui(player, waystone).open())));
+            this.setSlot(SETTINGS, this
+                    .draw(PackIcon.SETTINGS,
+                            button(Items.COMPARATOR, "gui.menhir.settings", ChatFormatting.YELLOW,
+                                    line("gui.menhir.settings.description")))
+                    .setCallback(editing(waystone, () -> new SettingsGui(player, waystone).open())));
 
         // Sends the whole window: what is drawn after it would blink
-        this.setTitle(
-                Component.literal(this.withPageNumber(waystone == null ? "Waystones" : waystone.getWaystoneName())));
+        String title = this.withPageNumber(waystone == null ? "Waystones" : waystone.getWaystoneName());
+        this.setTitle(hasPack ? this.drawWindow(title, page) : Component.literal(title));
+    }
+
+    private Component drawWindow(String title, List<WaystoneRecord> page) {
+        List<Integer> favorites = IntStream.range(0, page.size()).filter(slot -> buttons.isFavorite(page.get(slot)))
+                .boxed().toList();
+        List<Integer> controls = IntStream.range(SORT, this.getSize()).filter(slot -> this.getGuiElement(slot) != null)
+                .boxed().toList();
+        return PackWindows.list(player, title, favorites, controls);
+    }
+
+    private GuiElementBuilder draw(PackIcon icon, GuiElementBuilder button) {
+        return hasPack ? button.model(icon.getId()) : button;
+    }
+
+    private void showSearch() {
+        GuiElementBuilder search = button(Items.SPYGLASS, "gui.menhir.search.open", ChatFormatting.YELLOW,
+                line("gui.menhir.search.description"))
+                .setCallback(action(() -> new SearchGui(player, waystone).open()));
+        this.setSlot(SEARCH, this.draw(PackIcon.FIND, search));
+        // The rest of the bar does the same
+        for (int slot = SEARCH + 1; hasPack && slot <= PackWindows.SEARCH_BAR_END; slot++)
+            this.setSlot(slot, search.model(PackIcon.NOTHING));
+    }
+
+    // With the pack, the window has no slot where there is no button
+    @Override
+    protected void clearControls(int firstSlot) {
+        if (!hasPack) {
+            super.clearControls(firstSlot);
+            return;
+        }
+        for (int slot = firstSlot; slot < this.getSize(); slot++)
+            this.clearSlot(slot);
+    }
+
+    @Override
+    protected void showPrevious(GuiElementBuilder button) {
+        if (hasPack)
+            this.setSlot(PACK_PREVIOUS, this.draw(PackIcon.PREVIOUS, button));
+        else
+            super.showPrevious(button);
+    }
+
+    @Override
+    protected void showNext(GuiElementBuilder button) {
+        if (hasPack)
+            this.setSlot(PACK_NEXT, this.draw(PackIcon.NEXT, button));
+        else
+            super.showNext(button);
     }
 
     private GuiElementBuilder waystoneButton(WaystoneRecord record) {
-        boolean favorite = data.isFavorite(record.getHash());
-        List<Component> lines = new ArrayList<>(this.explainPlace(record));
-        if (data.isDetailed())
-            lines.addAll(this.explainDetails(record));
-        lines.add(Component.empty());
-        lines.addAll(this.explainKeys(record, favorite));
-
-        Component name = Component.literal((favorite ? "★ " : "") + record.getWaystoneName())
-                .withStyle(favorite ? ChatFormatting.GOLD : ChatFormatting.YELLOW);
-        return button(Buttons.icon(record), name, lines.toArray(Component[]::new))
-                .glow(record.getAccessSettings().isServerOwned())
-                .setCallback((index, type, action, gui) -> this.onWaystoneClicked(record, type));
-    }
-
-    // What helps to choose
-    private List<Component> explainPlace(WaystoneRecord record) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(line(Places.name(record.getWorldKey()), ChatFormatting.AQUA));
-        Places.way(player, record).map(way -> line(way, ChatFormatting.AQUA)).ifPresent(lines::add);
-        int cost = Teleporter.getXpCost(player, record);
-        if (cost > 0)
-            lines.add(line(Component.translatable(cost == 1 ? "gui.menhir.cost.one" : "gui.menhir.cost", cost),
-                    ChatFormatting.GREEN));
-        return lines;
-    }
-
-    private List<Component> explainDetails(WaystoneRecord record) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(line(Places.coordinates(record), ChatFormatting.WHITE));
-        Places.biome(player.level().getServer(), record).map(biome -> line(biome, ChatFormatting.WHITE))
-                .ifPresent(lines::add);
-        lines.add(line(record.getAccessSettings().isServerOwned()
-                ? Component.translatable("gui.menhir.server_owned")
-                : Component.translatable("gui.menhir.owner", record.getOwnerName()), ChatFormatting.WHITE));
-        return lines;
-    }
-
-    private List<Component> explainKeys(WaystoneRecord record, boolean favorite) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(line("gui.menhir.travel"));
-        lines.add(line(favorite ? "gui.menhir.favorite.remove" : "gui.menhir.favorite.add"));
-        if (data.isDetailed() && record.canPlayerForget(player))
-            lines.add(line("gui.menhir.forget"));
-        lines.add(line(data.isDetailed() ? "gui.menhir.details.hide" : "gui.menhir.details.show",
-                Component.keybind("key.swapOffhand")));
-        return lines;
+        return buttons.create(record)
+                .addLoreLine(line(data.isDetailed() ? "gui.menhir.details.hide" : "gui.menhir.details.show",
+                        Component.keybind("key.swapOffhand")));
     }
 
     // The key to swap hands, one of the few that a game sends from a menu
@@ -142,29 +162,16 @@ public class JavaViewerGui extends PagedGui {
         return true;
     }
 
-    private void onWaystoneClicked(WaystoneRecord record, ClickType type) {
-        if (type.isLeft) {
-            this.close();
-            Teleporter.travel(player, record);
-        } else if (!WaystoneStorage.getServerState(player).contains(record)) {
-            this.updateMenu();
-        } else if (type.isRight && !type.shift) {
-            data.setFavorite(record.getHash(), !data.isFavorite(record.getHash()));
-            this.saveAndUpdate();
-        } else if (type.isRight && record.canPlayerForget(player)) {
-            new ConfirmDeleteGui(player, waystone, record).open();
-        }
-    }
-
     private GuiElementBuilder sortButton() {
         SortOrder current = data.getSortOrder();
         List<Component> choices = Arrays.stream(SortOrder.values())
                 .<Component>map(order -> Component.translatable(order.translationKey())).toList();
-        return Buttons.choice(Items.HOPPER, "gui.menhir.sort", choices, current.ordinal()).setCallback(action(() -> {
-            data.setSortOrder(current.next());
-            this.goToFirstPage();
-            this.saveAndUpdate();
-        }));
+        return this.draw(PackIcon.SORT, Buttons.choice(Items.HOPPER, "gui.menhir.sort", choices, current.ordinal()))
+                .setCallback(action(() -> {
+                    data.setSortOrder(current.next());
+                    this.goToFirstPage();
+                    this.saveAndUpdate();
+                }));
     }
 
     private GuiElementBuilder filterButton(List<ResourceKey<Level>> dimensions) {
@@ -174,11 +181,12 @@ public class JavaViewerGui extends PagedGui {
         // The first choice is all of them
         int current = dimensions.indexOf(dimension) + 1;
 
-        return Buttons.choice(dimension == null ? Items.MAP : Places.icon(dimension), "gui.menhir.dimension", choices,
-                current).setCallback(action(() -> {
-                    this.dimension = current < dimensions.size() ? dimensions.get(current) : null;
-                    this.goToFirstPage();
-                    this.updateMenu();
-                }));
+        GuiElementBuilder button = Buttons.choice(dimension == null ? Items.MAP : Places.icon(dimension),
+                "gui.menhir.dimension", choices, current);
+        return (dimension == null ? this.draw(PackIcon.WORLDS, button) : button).setCallback(action(() -> {
+            this.dimension = current < dimensions.size() ? dimensions.get(current) : null;
+            this.goToFirstPage();
+            this.updateMenu();
+        }));
     }
 }
