@@ -8,8 +8,9 @@ Polymer-based server sided Waystone mod, with Geyser and vanilla client support.
 - Server-side Waystone blocks that allow you to teleport long distances and across dimensions.
 - Feature-full GUIs for both Bedrock and Java players, using forms and chest GUIs respectively.
 - New waystones are numbered: W-001, W-002... A number is never given twice.
-- The list tells how far each waystone is and which way to go. The key to swap hands (F) also shows the exact
-  coordinates and the biomes, until it is pressed again. Bedrock players only get the distance and the way.
+- The list tells how far each waystone is, which way to go and what the travel costs. The key to swap hands (F) adds the
+  exact coordinates, the biomes, the owners and how to forget a waystone, until it is pressed again. Bedrock players
+  only get the distance and the way.
 - Waystones can have up to 32 character long names. Their owner chooses who may travel to them: the players who found them, everyone, or only some players.
 - Players can only break their own waystones, the public ones, and the private ones they are invited to. Those of the
   server are for the operators.

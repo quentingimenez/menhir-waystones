@@ -40,6 +40,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -177,6 +178,14 @@ final class Fixtures {
             player.connection = before;
         }
         return packets;
+    }
+
+    /** Changes the language of their game. */
+    static void speak(ServerPlayer player, String language) {
+        ClientInformation now = player.clientInformation();
+        player.updateOptions(new ClientInformation(language, now.viewDistance(), now.chatVisibility(), now.chatColors(),
+                now.modelCustomisation(), now.mainHand(), now.textFilteringEnabled(), now.allowsListing(),
+                now.particleStatus()));
     }
 
     // The mock player of the game is always in creative mode: it pays nothing and

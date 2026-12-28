@@ -8,14 +8,14 @@ import java.util.Optional;
 
 /** The way to a place, clockwise from the north. */
 enum CompassPoint {
-    NORTH("gui.sswaystones.place.north"),
-    NORTH_EAST("gui.sswaystones.place.north_east"),
-    EAST("gui.sswaystones.place.east"),
-    SOUTH_EAST("gui.sswaystones.place.south_east"),
-    SOUTH("gui.sswaystones.place.south"),
-    SOUTH_WEST("gui.sswaystones.place.south_west"),
-    WEST("gui.sswaystones.place.west"),
-    NORTH_WEST("gui.sswaystones.place.north_west");
+    NORTH("gui.sswaystones.distance.north"),
+    NORTH_EAST("gui.sswaystones.distance.north_east"),
+    EAST("gui.sswaystones.distance.east"),
+    SOUTH_EAST("gui.sswaystones.distance.south_east"),
+    SOUTH("gui.sswaystones.distance.south"),
+    SOUTH_WEST("gui.sswaystones.distance.south_west"),
+    WEST("gui.sswaystones.distance.west"),
+    NORTH_WEST("gui.sswaystones.distance.north_west");
 
     private final String translationKey;
 
@@ -32,7 +32,7 @@ enum CompassPoint {
         return Optional.of(values()[Math.floorMod(Math.round(turn * count), count)]);
     }
 
-    /** Takes the dimension and the distance. */
+    /** Takes the distance. */
     String translationKey() {
         return translationKey;
     }

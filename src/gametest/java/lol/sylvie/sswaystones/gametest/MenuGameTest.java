@@ -26,6 +26,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -48,7 +49,7 @@ public class MenuGameTest {
         helper.assertTrue(tooltip(helper, player, Items.DIAMOND_SWORD.getDefaultInstance()).size() > 2,
                 "The test needs an item with details");
         List<String> listed = tooltip(helper, player, stack(gui, 0));
-        helper.assertValueEqual(listed.subList(0, 2), List.of("Other", "Owner"), "listed waystone");
+        helper.assertValueEqual(listed.subList(0, 2), List.of("Other", "Overworld"), "listed waystone");
         helper.assertTrue(listed.stream().noneMatch(line -> line.contains("Damage")), "Item details: " + listed);
         helper.assertValueEqual(tooltip(helper, player, stack(openSettings(player, mine), 12)).size(), 1,
                 "icon button lines");
@@ -104,6 +105,8 @@ public class MenuGameTest {
         click(gui, 1, ClickType.MOUSE_RIGHT);
         helper.assertValueEqual(names(helper, player, gui), List.of("★ B", "A"), "list");
         helper.assertTrue(storage.getPlayers().get(player.getUUID()).isFavorite(last.getHash()), "Not saved");
+        helper.assertTrue(tooltip(helper, player, stack(gui, 0)).contains("Right click: remove from favorites"),
+                "Not told how to undo it");
         click(gui, 0, ClickType.MOUSE_RIGHT);
         helper.assertValueEqual(names(helper, player, gui), List.of("A", "B"), "list");
         helper.assertTrue(player.position().equals(start), "A right click must not travel");
@@ -129,12 +132,14 @@ public class MenuGameTest {
         WaystoneStorage storage = Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        WaystoneStorage.getPlayerState(player).setDetailed(true);
         String line = "Shift + right click: forget";
         helper.assertFalse(tooltip(helper, player, stack(new JavaViewerGui(player, null), 0)).contains(line),
                 "Nobody else would have it");
         mine.getAccessSettings().setMode(PUBLIC);
         JavaViewerGui gui = new JavaViewerGui(player, null);
         helper.assertTrue(tooltip(helper, player, stack(gui, 0)).contains(line), "Not told");
+        WaystoneStorage.getPlayerState(player).setDetailed(false);
         click(gui, 0, ClickType.MOUSE_RIGHT_SHIFT);
         helper.assertValueEqual(tooltip(helper, player, stack(openGui(player), 10)),
                 List.of("Forget", "Touch it again to get it back"), "button");
@@ -212,40 +217,82 @@ public class MenuGameTest {
         Fixtures.add(helper, Fixtures.OWNER, "C", WAYSTONE.west(12).north(2), PUBLIC);
         Fixtures.add(helper, Fixtures.OWNER, "D", WAYSTONE.above(15), PUBLIC);
         JavaViewerGui gui = new JavaViewerGui(player, null);
-        List<String> places = IntStream.range(0, 4).mapToObj(slot -> tooltip(helper, player, stack(gui, slot)).get(2))
-                .toList();
-        helper.assertValueEqual(places, List.of("Overworld, 20 blocks north", "Overworld, 42 blocks south-east",
-                "Overworld, 12 blocks west", "Overworld, 15 blocks away"), "places");
+        List<List<String>> places = IntStream.range(0, 4)
+                .mapToObj(slot -> tooltip(helper, player, stack(gui, slot)).subList(1, 3)).toList();
+        helper.assertValueEqual(places,
+                List.of(List.of("Overworld", "20 blocks north"), List.of("Overworld", "42 blocks south-east"),
+                        List.of("Overworld", "12 blocks west"), List.of("Overworld", "15 blocks away")),
+                "places");
         helper.succeed();
     }
 
     @GameTest
-    public void aKeyShowsTheExactPlaces(GameTestHelper helper) {
+    public void aKeyShowsTheDetails(GameTestHelper helper) {
         Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         BlockPos pos = new BlockPos(840, 12, -30);
-        Fixtures.add(helper.getLevel().getServer(), Fixtures.OWNER, "A", pos, Level.END, PUBLIC, Items.PLAYER_HEAD);
-        Fixtures.addInLostDimension(helper, pos);
+        Fixtures.discover(player, Fixtures.add(helper.getLevel().getServer(), Fixtures.OWNER, "A", pos, Level.END,
+                DISCOVER, Items.PLAYER_HEAD));
+        Fixtures.addInLostDimension(helper, pos).getAccessSettings().setServerOwned(true);
         JavaViewerGui gui = new JavaViewerGui(player, null);
         gui.open();
         String key = Component.keybind("key.swapOffhand").getString();
-        List<String> before = tooltip(helper, player, stack(gui, 0));
-        helper.assertTrue(before.contains(key + ": coordinates and biome"), "Not told: " + before);
-        helper.assertTrue(before.stream().noneMatch(line -> line.contains("840")), "Not asked yet: " + before);
+        List<String> before = tooltip(helper, player, stack(gui, 1));
+        helper.assertValueEqual(before,
+                List.of("A", "The End", "", "Click: teleport", "Right click: add to favorites", key + ": more info"),
+                "at first");
 
-        swapHands(player, 0);
-        List<String> after = tooltip(helper, player, stack(gui, 0));
-        helper.assertValueEqual(after.subList(2, 5), List.of("The End", "X 840, Y 12, Z -30", "Biome: The End"),
+        swapHands(player, 1);
+        List<String> after = tooltip(helper, player, stack(gui, 1));
+        helper.assertValueEqual(after,
+                List.of("A", "The End", "X 840, Y 12, Z -30", "Biome: The End", "Owner: Owner", "", "Click: teleport",
+                        "Right click: add to favorites", "Shift + right click: forget", key + ": less info"),
                 "details");
-        helper.assertTrue(after.contains(key + ": hide these details"), "Not told: " + after);
-        List<String> lost = tooltip(helper, player, stack(gui, 1));
-        helper.assertValueEqual(lost.subList(2, 5), List.of("world", "X 840, Y 12, Z -30", ""), "unknown biome");
-        helper.assertValueEqual(tooltip(helper, player, stack(new JavaViewerGui(player, null), 0)), after,
+        List<String> lost = tooltip(helper, player, stack(gui, 0));
+        helper.assertValueEqual(lost.subList(1, 5), List.of("world", "X 840, Y 12, Z -30", "Server waystone", ""),
+                "unknown biome");
+        helper.assertValueEqual(tooltip(helper, player, stack(new JavaViewerGui(player, null), 1)), after,
                 "opened again");
 
         swapHands(player, 30);
-        helper.assertValueEqual(tooltip(helper, player, stack(gui, 0)), before, "after the key on an empty slot");
+        helper.assertValueEqual(tooltip(helper, player, stack(gui, 1)), before, "after the key on an empty slot");
         helper.succeed();
+    }
+
+    @GameTest
+    public void theCostIsToldBefore(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = Fixtures.survivor(helper);
+        Vec3 here = Vec3.atBottomCenterOf(helper.absolutePos(WAYSTONE));
+        player.teleportTo(here.x, here.y, here.z);
+        Fixtures.add(helper, Fixtures.OWNER, "Here", WAYSTONE.north(20), PUBLIC);
+        Fixtures.add(helper.getLevel().getServer(), Fixtures.OWNER, "There", WAYSTONE, Level.NETHER, PUBLIC,
+                Items.PLAYER_HEAD);
+        Fixtures.configured(config -> {
+            config.xpCost = 0;
+            config.crossDimensionXpCost = 1;
+        }, () -> helper.assertValueEqual(costs(helper, player),
+                List.of(List.of("Overworld", "20 blocks north"), List.of("Nether", "Costs 1 experience level")),
+                "one level to change dimension"));
+        Fixtures.configured(config -> {
+            config.xpCost = 2;
+            config.crossDimensionXpCost = 0;
+        }, () -> {
+            helper.assertValueEqual(costs(helper, player),
+                    List.of(List.of("Overworld", "20 blocks north", "Costs 2 experience levels"), List.of("Nether")),
+                    "two levels in the same one");
+            player.setGameMode(GameType.CREATIVE);
+            helper.assertValueEqual(costs(helper, player),
+                    List.of(List.of("Overworld", "20 blocks north"), List.of("Nether")), "in creative mode");
+        });
+        helper.succeed();
+    }
+
+    // What comes between the name and the empty line
+    private static List<List<String>> costs(GameTestHelper helper, ServerPlayer player) {
+        JavaViewerGui gui = new JavaViewerGui(player, null);
+        return IntStream.range(0, 2).mapToObj(slot -> tooltip(helper, player, stack(gui, slot)))
+                .map(lines -> lines.subList(1, lines.indexOf(""))).toList();
     }
 
     // The game of the player does not wait for the answer to swap the icon with what they hold

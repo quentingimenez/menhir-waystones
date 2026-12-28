@@ -119,6 +119,9 @@ public class BedrockGameTest {
         Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE.north(20).west(20), PUBLIC);
         helper.assertValueEqual(Screen.open(player, null).buttons().buttons().getFirst().text(),
                 "A\nOverworld, 28 blocks north-west", "button");
+        Fixtures.speak(player, "fr_fr");
+        helper.assertValueEqual(Screen.open(player, null).buttons().buttons().getFirst().text(),
+                "A\nOverworld, à 28 blocs au nord-ouest", "button in French");
         helper.succeed();
     }
 

@@ -83,30 +83,54 @@ public class JavaViewerGui extends PagedGui {
 
     private GuiElementBuilder waystoneButton(WaystoneRecord record) {
         boolean favorite = data.isFavorite(record.getHash());
-        boolean serverOwned = record.getAccessSettings().isServerOwned();
-
-        List<Component> lines = new ArrayList<>();
-        lines.add(line(serverOwned
-                ? Component.translatable("gui.sswaystones.server_owned")
-                : Component.literal(record.getOwnerName()), ChatFormatting.WHITE));
-        lines.add(line(Places.describe(player, record), ChatFormatting.AQUA));
-        if (data.isDetailed()) {
-            lines.add(line(Places.coordinates(record), ChatFormatting.AQUA));
-            Places.biome(player.level().getServer(), record).map(biome -> line(biome, ChatFormatting.AQUA))
-                    .ifPresent(lines::add);
-        }
+        List<Component> lines = new ArrayList<>(this.explainPlace(record));
+        if (data.isDetailed())
+            lines.addAll(this.explainDetails(record));
         lines.add(Component.empty());
-        lines.add(line("gui.sswaystones.travel"));
-        lines.add(line(favorite ? "gui.sswaystones.favorite.remove" : "gui.sswaystones.favorite.add"));
-        if (record.canPlayerForget(player))
-            lines.add(line("gui.sswaystones.forget"));
-        lines.add(line(data.isDetailed() ? "gui.sswaystones.details.hide" : "gui.sswaystones.details.show",
-                Component.keybind("key.swapOffhand")));
+        lines.addAll(this.explainKeys(record, favorite));
 
         Component name = Component.literal((favorite ? "★ " : "") + record.getWaystoneName())
                 .withStyle(favorite ? ChatFormatting.GOLD : ChatFormatting.YELLOW);
-        return button(Buttons.icon(record), name, lines.toArray(Component[]::new)).glow(serverOwned)
+        return button(Buttons.icon(record), name, lines.toArray(Component[]::new))
+                .glow(record.getAccessSettings().isServerOwned())
                 .setCallback((index, type, action, gui) -> this.onWaystoneClicked(record, type));
+    }
+
+    // What helps to choose
+    private List<Component> explainPlace(WaystoneRecord record) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(line(Places.name(record.getWorldKey()), ChatFormatting.AQUA));
+        Places.way(player, record).map(way -> line(way, ChatFormatting.AQUA)).ifPresent(lines::add);
+        int cost = Teleporter.getXpCost(player, record);
+        if (cost > 0)
+            lines.add(
+                    line(Component.translatable(cost == 1 ? "gui.sswaystones.cost.one" : "gui.sswaystones.cost", cost),
+                            ChatFormatting.GREEN));
+        return lines;
+    }
+
+    private List<Component> explainDetails(WaystoneRecord record) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(line(Places.coordinates(record), ChatFormatting.WHITE));
+        Places.biome(player.level().getServer(), record).map(biome -> line(biome, ChatFormatting.WHITE))
+                .ifPresent(lines::add);
+        lines.add(line(
+                record.getAccessSettings().isServerOwned()
+                        ? Component.translatable("gui.sswaystones.server_owned")
+                        : Component.translatable("gui.sswaystones.owner", record.getOwnerName()),
+                ChatFormatting.WHITE));
+        return lines;
+    }
+
+    private List<Component> explainKeys(WaystoneRecord record, boolean favorite) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(line("gui.sswaystones.travel"));
+        lines.add(line(favorite ? "gui.sswaystones.favorite.remove" : "gui.sswaystones.favorite.add"));
+        if (data.isDetailed() && record.canPlayerForget(player))
+            lines.add(line("gui.sswaystones.forget"));
+        lines.add(line(data.isDetailed() ? "gui.sswaystones.details.hide" : "gui.sswaystones.details.show",
+                Component.keybind("key.swapOffhand")));
+        return lines;
     }
 
     // The key to swap hands, one of the few that a game sends from a menu

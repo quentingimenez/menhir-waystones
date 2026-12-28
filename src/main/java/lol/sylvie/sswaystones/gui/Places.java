@@ -57,16 +57,22 @@ public final class Places {
         return dimension.equals(Level.END) ? Items.END_STONE : Items.ENDER_PEARL;
     }
 
-    /** The dimension, then how far and which way to go when it means something. */
+    /** The dimension and the way, on one line. */
     public static MutableComponent describe(ServerPlayer player, WaystoneRecord waystone) {
         MutableComponent dimension = name(waystone.getWorldKey());
+        return way(player, waystone).map(way -> Component.translatable("gui.sswaystones.place", dimension, way))
+                .orElse(dimension);
+    }
+
+    /** How far and which way to go. Nothing in another dimension. */
+    static Optional<MutableComponent> way(ServerPlayer player, WaystoneRecord waystone) {
         OptionalDouble distance = waystone.getDistance(player);
         if (distance.isEmpty())
-            return dimension;
+            return Optional.empty();
         Vec3 way = Vec3.atBottomCenterOf(waystone.getPos()).subtract(player.position());
         String key = CompassPoint.towards(way.x, way.z).map(CompassPoint::translationKey)
-                .orElse("gui.sswaystones.place");
-        return Component.translatable(key, dimension, Math.round(distance.getAsDouble()));
+                .orElse("gui.sswaystones.distance");
+        return Optional.of(Component.translatable(key, Math.round(distance.getAsDouble())));
     }
 
     public static MutableComponent coordinates(WaystoneRecord waystone) {

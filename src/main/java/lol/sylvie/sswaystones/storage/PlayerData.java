@@ -94,7 +94,7 @@ public class PlayerData {
         this.sortOrder = sortOrder;
     }
 
-    /** Whether the list also tells the coordinates and the biomes. */
+    /** Whether the list tells everything about the waystones, or only what helps to choose. */
     public boolean isDetailed() {
         return detailed;
     }
