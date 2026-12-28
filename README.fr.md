@@ -41,6 +41,10 @@ viennent avec toi.
 
 <img src="docs/images/fr/search.jpg" alt="La recherche : six waystones ont la lettre m dans leur nom, la favorite est la première" width="100%">
 
+Plus de 45 lieux ? La liste continue sur plusieurs pages, et des flèches apparaissent en dessous.
+
+<img src="docs/images/fr/pages.jpg" alt="La deuxième page sur trois, avec les flèches vers la précédente et la suivante" width="100%">
+
 Voyager dans une même dimension est gratuit. Changer de dimension coûte un niveau d'expérience.
 
 ## Quinze apparences

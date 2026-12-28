@@ -38,6 +38,10 @@ No waiting, no loading text: you arrive in front of the stone. Your mount and th
 
 <img src="docs/images/search.jpg" alt="The search: five waystones have the letter m in their names, the favorite one comes first" width="100%">
 
+More than 45 places? The list goes on over several pages, and arrows appear below it.
+
+<img src="docs/images/pages.jpg" alt="The second of three pages, with the arrows to the previous and next ones" width="100%">
+
 Travelling is free within a dimension. Going to another one costs one experience level.
 
 ## Fifteen looks
