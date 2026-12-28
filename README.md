@@ -2,6 +2,8 @@
 
 # Menhir Waystones
 
+**English** · [Français](README.fr.md)
+
 **Touch a standing stone once. Come back to it from anywhere.**
 
 Waystones for Minecraft servers. Nothing to install for the players: Java, Bedrock and consoles share the same stones.

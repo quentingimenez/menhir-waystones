@@ -48,7 +48,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
-/** Takes the pictures of the README, in English, always in the same places. */
+/** Takes the pictures of the README, always in the same places. The menus are in both languages. */
 public class ReadmeClientTest implements FabricClientGameTest {
     private static final String SEED = "menhir";
 
@@ -66,6 +66,19 @@ public class ReadmeClientTest implements FabricClientGameTest {
                     "1240.5 63.8 116.6 10 3"),
             new Scene("nether", Level.NETHER, WaystoneStyle.NETHER_BRICK, new BlockPos(29, 66, 56), Direction.EAST,
                     "35.1 65.8 54.5 70 3"));
+
+    /** The menus as a player with this language sees them, and what they called their waystones. */
+    private record Speech(String language, String suffix, String home, String blazes, String cherries, String ships,
+            String harbor, String mine, String market, String pass, String fields, String hills) {
+    }
+
+    private static final Speech ENGLISH = new Speech("en_us", "", "Home", "Blaze farm", "Cherry valley", "End ships",
+            "Harbor", "Iron mine", "Market", "Mountain pass", "Wheat fields", "Red hills");
+    private static final Speech FRENCH = new Speech("fr_fr", "_fr", "Maison", "Ferme à blazes", "Vallée aux cerisiers",
+            "Vaisseaux de l'End", "Port", "Mine de fer", "Marché", "Col de montagne", "Champs de blé",
+            "Collines rouges");
+
+    private static final List<String> RED_HILLS = List.of(ENGLISH.hills(), FRENCH.hills());
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -90,7 +103,8 @@ public class ReadmeClientTest implements FabricClientGameTest {
             photographTravel(context, server);
             photographScene(context, server, BADLANDS);
             photographScene(context, server, CHERRY);
-            photographMenus(context, server);
+            photographMenus(context, server, ENGLISH);
+            photographMenus(context, server, FRENCH);
             server.runCommand("effect give @a minecraft:night_vision infinite 0 true");
             DARK.forEach(scene -> photographScene(context, server, scene));
         }
@@ -157,7 +171,7 @@ public class ReadmeClientTest implements FabricClientGameTest {
             player.setGameMode(GameType.CREATIVE);
             player.snapTo(Vec3
                     .atBottomCenterOf(level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, stone.offset(20, 0, 0))));
-            WaystoneRecord record = add(WaystoneStorage.getServerState(minecraft), player, "Red hills", ground,
+            WaystoneRecord record = add(WaystoneStorage.getServerState(minecraft), player, ENGLISH.hills(), ground,
                     Level.OVERWORLD, Items.CACTUS);
             Horse horse = EntityTypes.HORSE.spawn(level, player.blockPosition(), EntitySpawnReason.COMMAND);
             horse.setTamed(true);
@@ -202,43 +216,59 @@ public class ReadmeClientTest implements FabricClientGameTest {
         server.runOnServer(minecraft -> action.accept(minecraft.getPlayerList().getPlayers().getFirst()));
     }
 
-    private static void photographMenus(ClientGameTestContext context, TestServerContext server) {
+    // The labels of the game itself come from the client, those of the mod from the server
+    private static void speak(ClientGameTestContext context, String language) {
+        context.runOnClient(client -> {
+            client.options.languageCode = language;
+            client.getLanguageManager().setSelected(language);
+            client.getLanguageManager().onResourceManagerReload(client.getResourceManager());
+            client.options.broadcastOptions();
+        });
+        context.waitTicks(10);
+    }
+
+    private static void photographMenus(ClientGameTestContext context, TestServerContext server, Speech speech) {
+        speak(context, speech.language());
         withPlayer(server, player -> {
             PolymerCommonUtils.setHasResourcePack(player.connection, PolymerResourcePackUtils.getMainUuid(), true);
             WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
             BlockPos here = player.blockPosition();
-            WaystoneRecord home = add(storage, player, "Home", here.offset(40, 0, 12), Level.OVERWORLD, Items.CAMPFIRE);
+            WaystoneRecord home = add(storage, player, speech.home(), here.offset(40, 0, 12), Level.OVERWORLD,
+                    Items.CAMPFIRE);
             home.getAccessSettings().setMode(AccessMode.PUBLIC);
             WaystoneStorage.getPlayerState(player).setFavorite(home.getHash(), true);
-            add(storage, player, "Blaze farm", here.offset(8, 0, 8), Level.NETHER, Items.BLAZE_ROD);
-            add(storage, player, "Cherry valley", here.offset(-600, 0, 300), Level.OVERWORLD, Items.OAK_SAPLING);
-            add(storage, player, "End ships", new BlockPos(1200, 70, 0), Level.END, Items.ELYTRA);
-            add(storage, player, "Harbor", here.offset(320, 0, -900), Level.OVERWORLD, Items.OAK_BOAT);
-            add(storage, player, "Iron mine", here.offset(840, -50, 30), Level.OVERWORLD, Items.IRON_PICKAXE);
-            add(storage, player, "Market", here.offset(-200, 0, -80), Level.OVERWORLD, Items.EMERALD);
-            add(storage, player, "Mountain pass", here.offset(1500, 90, 700), Level.OVERWORLD, Items.SNOWBALL);
-            add(storage, player, "Wheat fields", here.offset(100, 0, -40), Level.OVERWORLD, Items.WHEAT);
+            add(storage, player, speech.blazes(), here.offset(8, 0, 8), Level.NETHER, Items.BLAZE_ROD);
+            add(storage, player, speech.cherries(), here.offset(-600, 0, 300), Level.OVERWORLD, Items.OAK_SAPLING);
+            add(storage, player, speech.ships(), new BlockPos(1200, 70, 0), Level.END, Items.ELYTRA);
+            add(storage, player, speech.harbor(), here.offset(320, 0, -900), Level.OVERWORLD, Items.OAK_BOAT);
+            add(storage, player, speech.mine(), here.offset(840, -50, 30), Level.OVERWORLD, Items.IRON_PICKAXE);
+            add(storage, player, speech.market(), here.offset(-200, 0, -80), Level.OVERWORLD, Items.EMERALD);
+            add(storage, player, speech.pass(), here.offset(1500, 90, 700), Level.OVERWORLD, Items.SNOWBALL);
+            add(storage, player, speech.fields(), here.offset(100, 0, -40), Level.OVERWORLD, Items.WHEAT);
+            storage.getWaystones().values().stream().filter(record -> RED_HILLS.contains(record.getWaystoneName()))
+                    .findFirst().orElseThrow().setWaystoneName(speech.hills());
             new JavaViewerGui(player, null).open();
         });
         context.waitTicks(20);
-        hover(context, 6, 0, 1, "menu");
-        withPlayer(server, player -> Menus.openSettings(player, home(player)));
+        hover(context, 6, 0, 1, "menu" + speech.suffix());
+        withPlayer(server, player -> Menus.openSettings(player, home(player, speech)));
         context.waitTicks(10);
-        hover(context, 3, 5, 1, "settings");
-        withPlayer(server, player -> Menus.click(Menus.openSettings(player, home(player)), 12));
+        hover(context, 3, 5, 1, "settings" + speech.suffix());
+        withPlayer(server, player -> Menus.click(Menus.openSettings(player, home(player, speech)), 12));
         context.waitTicks(10);
-        hover(context, 5, 4, 4, "icons");
-        photographRecipe(context, server, "recipe_waystone", new ItemStack(ModItems.WAYSTONES.getFirst()), null,
-                Items.ENDER_EYE, null, Items.REDSTONE, Items.MOSSY_STONE_BRICK_SLAB, Items.REDSTONE,
-                Items.MOSSY_STONE_BRICKS, Items.MOSSY_STONE_BRICKS, Items.MOSSY_STONE_BRICKS);
-        photographRecipe(context, server, "recipe_portable", new ItemStack(ModItems.PORTABLE_WAYSTONE),
-                Items.IRON_INGOT, Items.ENDER_EYE, Items.IRON_INGOT, Items.REDSTONE, Items.NETHER_STAR, Items.REDSTONE,
-                Items.IRON_INGOT, Items.QUARTZ, Items.IRON_INGOT);
+        hover(context, 5, 4, 4, "icons" + speech.suffix());
+        photographRecipe(context, server, "recipe_waystone" + speech.suffix(),
+                new ItemStack(ModItems.WAYSTONES.getFirst()), null, Items.ENDER_EYE, null, Items.REDSTONE,
+                Items.MOSSY_STONE_BRICK_SLAB, Items.REDSTONE, Items.MOSSY_STONE_BRICKS, Items.MOSSY_STONE_BRICKS,
+                Items.MOSSY_STONE_BRICKS);
+        photographRecipe(context, server, "recipe_portable" + speech.suffix(),
+                new ItemStack(ModItems.PORTABLE_WAYSTONE), Items.IRON_INGOT, Items.ENDER_EYE, Items.IRON_INGOT,
+                Items.REDSTONE, Items.NETHER_STAR, Items.REDSTONE, Items.IRON_INGOT, Items.QUARTZ, Items.IRON_INGOT);
     }
 
-    private static WaystoneRecord home(ServerPlayer player) {
+    private static WaystoneRecord home(ServerPlayer player, Speech speech) {
         return WaystoneStorage.getServerState(player.level().getServer()).getWaystones().values().stream()
-                .filter(record -> record.getWaystoneName().equals("Home")).findFirst().orElseThrow();
+                .filter(record -> record.getWaystoneName().equals(speech.home())).findFirst().orElseThrow();
     }
 
     private static WaystoneRecord add(WaystoneStorage storage, ServerPlayer owner, String name, BlockPos pos,
