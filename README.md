@@ -32,8 +32,11 @@ No waiting, no loading text: you arrive in front of the stone. Your mount and th
 <img src="docs/images/menu.jpg" alt="The list of waystones, with the distance and direction of the one under the mouse" width="100%">
 
 - **Know where you go**: every waystone tells its dimension, how far it is, which way, and what the travel costs.
-- **Find it fast**: right click to keep your favorites first, sort by name, distance or last use, show one dimension only.
+- **Find it fast**: write a part of its name and the list follows each letter, whatever the capitals and accents. Right
+  click to keep your favorites first, sort by name, distance or last use, show one dimension only.
 - **Want more?** Press the key to swap hands (F) for the exact coordinates, the biome and the owner.
+
+<img src="docs/images/search.jpg" alt="The search: five waystones have the letter m in their names, the favorite one comes first" width="100%">
 
 Travelling is free within a dimension. Going to another one costs one experience level.
 
@@ -129,8 +132,9 @@ It also works in a single player world. The waystones are saved with the world, 
 
 ### Resource pack
 
-Everything works without one. With it, the waystones in the inventory are small 3D stones instead of plain blocks, and
-the portable one has its own icon. The mod adds its files to the pack of [Polymer](https://modrinth.com/mod/polymer): to
+Everything works without one, the search included. With it, the waystones in the inventory are small 3D stones instead of plain blocks, and
+the portable one has its own icon. The menus keep the look of the game, with real buttons, a search bar and a golden
+frame around your favorites. The mod adds its files to the pack of [Polymer](https://modrinth.com/mod/polymer): to
 send it to the players, install Polymer on the server and set `enabled` to `true` in `config/polymer/auto-host.json`.
 Players may refuse it.
 

@@ -33,10 +33,13 @@ viennent avec toi.
 <img src="docs/images/fr/menu.jpg" alt="La liste des waystones, avec la distance et la direction de celle qui est sous la souris" width="100%">
 
 - **Sache où tu vas** : chaque waystone indique sa dimension, sa distance, sa direction et le coût du voyage.
-- **Trouve vite** : clic droit pour garder tes favorites en premier, tri par nom, par distance ou par dernière utilisation,
+- **Trouve vite** : écris une partie du nom et la liste suit chaque lettre, sans tenir compte des majuscules ni des
+  accents. Clic droit pour garder tes favorites en premier, tri par nom, par distance ou par dernière utilisation,
   affichage d'une seule dimension.
 - **Envie d'en savoir plus ?** La touche pour échanger avec la main secondaire (F) affiche les coordonnées exactes, le
   biome et le propriétaire.
+
+<img src="docs/images/fr/search.jpg" alt="La recherche : six waystones ont la lettre m dans leur nom, la favorite est la première" width="100%">
 
 Voyager dans une même dimension est gratuit. Changer de dimension coûte un niveau d'expérience.
 
@@ -132,8 +135,9 @@ Le mod fonctionne aussi dans un monde solo. Les waystones sont enregistrées ave
 
 ### Pack de ressources
 
-Tout fonctionne sans. Avec, les waystones de l'inventaire sont de petites pierres en 3D au lieu de simples blocs, et la
-waystone portable a sa propre icône. Le mod ajoute ses fichiers au pack de [Polymer](https://modrinth.com/mod/polymer) :
+Tout fonctionne sans, recherche comprise. Avec, les waystones de l'inventaire sont de petites pierres en 3D au lieu de simples blocs, et la
+waystone portable a sa propre icône. Les menus gardent l'apparence du jeu, avec de vrais boutons, une barre de recherche
+et un cadre doré autour de tes favorites. Le mod ajoute ses fichiers au pack de [Polymer](https://modrinth.com/mod/polymer) :
 pour l'envoyer aux joueurs, installe Polymer sur le serveur et mets `enabled` à `true` dans
 `config/polymer/auto-host.json`. Les joueurs peuvent le refuser.
 
