@@ -18,6 +18,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 
+/** The recipe book shows them to the players who got an Eye of Ender. */
 public class WaystoneRecipeGenerator extends FabricRecipeProvider {
     public WaystoneRecipeGenerator(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
@@ -33,9 +34,13 @@ public class WaystoneRecipeGenerator extends FabricRecipeProvider {
                     WaystoneStyle style = item.getStyle();
                     shaped(RecipeCategory.TRANSPORTATION, item, 1).pattern(" E ").pattern("RWR").pattern("BBB")
                             .define('E', Items.ENDER_EYE).define('R', Items.REDSTONE).define('W', style.getSlab())
-                            .define('B', style.getBase()).group("waystone").unlockedBy(getHasName(item), has(item))
-                            .save(output);
+                            .define('B', style.getBase()).group("waystone")
+                            .unlockedBy(getHasName(Items.ENDER_EYE), has(Items.ENDER_EYE)).save(output);
                 }
+                shaped(RecipeCategory.TRANSPORTATION, ModItems.PORTABLE_WAYSTONE, 1).pattern("IEI").pattern("RSR")
+                        .pattern("IQI").define('E', Items.ENDER_EYE).define('R', Items.REDSTONE)
+                        .define('S', Items.NETHER_STAR).define('Q', Items.QUARTZ).define('I', Items.IRON_INGOT)
+                        .unlockedBy(getHasName(Items.ENDER_EYE), has(Items.ENDER_EYE)).save(output);
             }
         };
     }

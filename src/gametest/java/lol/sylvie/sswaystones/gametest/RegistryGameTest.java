@@ -23,11 +23,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -77,6 +80,22 @@ public class RegistryGameTest {
         helper.assertValueEqual(ours(helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
                 .map(recipe -> recipe.id().identifier())), with(PORTABLE), "recipes");
         helper.succeed();
+    }
+
+    @GameTest
+    public void anEnderEyeShowsEveryRecipe(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        helper.assertValueEqual(knownRecipes(player), Set.of(), "recipes at first");
+        player.getInventory().add(new ItemStack(Items.ENDER_EYE));
+        player.inventoryMenu.broadcastChanges();
+        helper.assertValueEqual(knownRecipes(player), with(PORTABLE), "recipes with an Eye of Ender");
+        helper.succeed();
+    }
+
+    private static Set<String> knownRecipes(ServerPlayer player) {
+        return ours(player.level().getServer().getRecipeManager().getRecipes().stream().map(RecipeHolder::id)
+                .filter(player.getRecipeBook()::contains).map(ResourceKey::identifier));
     }
 
     // What is read from a world where the property does not exist yet
