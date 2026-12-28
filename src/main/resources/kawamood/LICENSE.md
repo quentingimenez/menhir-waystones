@@ -2,7 +2,7 @@
 
 `waystones.json` is adapted from the data pack [KawaMood's Waystones](https://modrinth.com/datapack/waystones-data-pack)
 (V.3.6.2) by KawaMood: the textures of the engraved blocks and the proportions of the monument. The pictures in
-`assets/sswaystones/textures/block/engraving` are these same textures, put together for each side of the block.
+`assets/menhir/textures/block/engraving` are these same textures, put together for each side of the block.
 
 KawaMood's textures and proportions are licensed under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode), unlike the rest of this repository (MIT).

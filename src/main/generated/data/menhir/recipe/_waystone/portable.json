@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": "minecraft:ender_eye",
+    "I": "minecraft:iron_ingot",
+    "Q": "minecraft:quartz",
+    "R": "minecraft:redstone",
+    "S": "minecraft:nether_star"
+  },
+  "pattern": [
+    "IEI",
+    "RSR",
+    "IQI"
+  ],
+  "result": {
+    "id": "menhir:portable_waystone"
+  }
+}

@@ -1,19 +1,19 @@
 {
   "values": [
-    "sswaystones:waystone",
-    "sswaystones:deepslate_bricks_waystone",
-    "sswaystones:tuff_bricks_waystone",
-    "sswaystones:mud_bricks_waystone",
-    "sswaystones:resin_bricks_waystone",
-    "sswaystones:sandstone_waystone",
-    "sswaystones:red_sandstone_waystone",
-    "sswaystones:prismarine_waystone",
-    "sswaystones:nether_bricks_waystone",
-    "sswaystones:red_nether_bricks_waystone",
-    "sswaystones:polished_blackstone_bricks_waystone",
-    "sswaystones:end_stone_bricks_waystone",
-    "sswaystones:andesite_waystone",
-    "sswaystones:copper_block_waystone",
-    "sswaystones:quartz_block_waystone"
+    "menhir:waystone",
+    "menhir:deepslate_bricks_waystone",
+    "menhir:tuff_bricks_waystone",
+    "menhir:mud_bricks_waystone",
+    "menhir:resin_bricks_waystone",
+    "menhir:sandstone_waystone",
+    "menhir:red_sandstone_waystone",
+    "menhir:prismarine_waystone",
+    "menhir:nether_bricks_waystone",
+    "menhir:red_nether_bricks_waystone",
+    "menhir:polished_blackstone_bricks_waystone",
+    "menhir:end_stone_bricks_waystone",
+    "menhir:andesite_waystone",
+    "menhir:copper_block_waystone",
+    "menhir:quartz_block_waystone"
   ]
 }

@@ -1,4 +1,4 @@
 {
-  "name": "sswaystones",
+  "name": "menhir-waystones",
   "build": { "dockerfile": "Dockerfile" }
 }

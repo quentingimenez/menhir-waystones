@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "waystone",
+  "key": {
+    "B": "minecraft:nether_bricks",
+    "E": "minecraft:ender_eye",
+    "R": "minecraft:redstone",
+    "W": "minecraft:nether_brick_slab"
+  },
+  "pattern": [
+    " E ",
+    "RWR",
+    "BBB"
+  ],
+  "result": {
+    "id": "menhir:nether_bricks_waystone"
+  }
+}

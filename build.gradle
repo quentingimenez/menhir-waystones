@@ -16,7 +16,7 @@ repositories {
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/sswaystones.classtweaker")
+	accessWidenerPath = file("src/main/resources/menhir.classtweaker")
 }
 
 dependencies {
@@ -73,7 +73,7 @@ fabricApi {
 	configureDataGeneration()
 	configureTests {
 		createSourceSet = true
-		modId = "sswaystones-gametest"
+		modId = "menhir-gametest"
 		eula = true
 		enableClientGameTests = true
 	}
@@ -125,6 +125,6 @@ spotless {
 		trimTrailingWhitespace()
 		indentWithSpaces()
 		endWithNewline()
-		licenseHeader '/*\n  This file is licensed under the MIT License!\n  https://github.com/sylvxa/sswaystones/blob/main/LICENSE\n*/'
+		licenseHeader '/*\n  Menhir Waystones, under the MIT License: see the LICENSE file.\n*/'
 	}
 }

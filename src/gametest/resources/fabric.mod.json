@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
-  "id": "sswaystones-gametest",
+  "id": "menhir-gametest",
   "version": "1.0.0",
-  "name": "sswaystones game tests",
+  "name": "Menhir Waystones game tests",
   "environment": "*",
   "provides": [
     "floodgate"
   ],
   "entrypoints": {
     "main": [
-      "lol.sylvie.sswaystones.gametest.BedrockPlayers"
+      "io.github.quentingimenez.menhir.gametest.BedrockPlayers"
     ],
     "fabric-gametest": [
-      "lol.sylvie.sswaystones.gametest.AccessGameTest",
-      "lol.sylvie.sswaystones.gametest.BedrockGameTest",
-      "lol.sylvie.sswaystones.gametest.CombatGameTest",
-      "lol.sylvie.sswaystones.gametest.CommandGameTest",
-      "lol.sylvie.sswaystones.gametest.ConfigGameTest",
-      "lol.sylvie.sswaystones.gametest.ItemLookGameTest",
-      "lol.sylvie.sswaystones.gametest.MenuGameTest",
-      "lol.sylvie.sswaystones.gametest.MiningGameTest",
-      "lol.sylvie.sswaystones.gametest.MultiplayerGameTest",
-      "lol.sylvie.sswaystones.gametest.RegistryGameTest",
-      "lol.sylvie.sswaystones.gametest.SaveGameTest",
-      "lol.sylvie.sswaystones.gametest.SettingsGameTest",
-      "lol.sylvie.sswaystones.gametest.ShapeGameTest",
-      "lol.sylvie.sswaystones.gametest.TeleportGameTest"
+      "io.github.quentingimenez.menhir.gametest.AccessGameTest",
+      "io.github.quentingimenez.menhir.gametest.BedrockGameTest",
+      "io.github.quentingimenez.menhir.gametest.CombatGameTest",
+      "io.github.quentingimenez.menhir.gametest.CommandGameTest",
+      "io.github.quentingimenez.menhir.gametest.ConfigGameTest",
+      "io.github.quentingimenez.menhir.gametest.ItemLookGameTest",
+      "io.github.quentingimenez.menhir.gametest.MenuGameTest",
+      "io.github.quentingimenez.menhir.gametest.MiningGameTest",
+      "io.github.quentingimenez.menhir.gametest.MultiplayerGameTest",
+      "io.github.quentingimenez.menhir.gametest.RegistryGameTest",
+      "io.github.quentingimenez.menhir.gametest.SaveGameTest",
+      "io.github.quentingimenez.menhir.gametest.SettingsGameTest",
+      "io.github.quentingimenez.menhir.gametest.ShapeGameTest",
+      "io.github.quentingimenez.menhir.gametest.TeleportGameTest"
     ],
     "fabric-client-gametest": [
-      "lol.sylvie.sswaystones.gametest.MiningClientTest",
-      "lol.sylvie.sswaystones.gametest.LookClientTest"
+      "io.github.quentingimenez.menhir.gametest.MiningClientTest",
+      "io.github.quentingimenez.menhir.gametest.LookClientTest"
     ]
   },
   "depends": {
-    "sswaystones": "*"
+    "menhir": "*"
   }
 }

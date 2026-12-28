@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "menhir:block/engraving/quartz_top",
+    "east": "menhir:block/engraving/quartz_east",
+    "north": "menhir:block/engraving/quartz_north",
+    "particle": "menhir:block/engraving/quartz_north",
+    "south": "menhir:block/engraving/quartz_north",
+    "up": "menhir:block/engraving/quartz_top",
+    "west": "menhir:block/engraving/quartz_east"
+  }
+}

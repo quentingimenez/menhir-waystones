@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "menhir:block/engraving/prismarine_top",
+    "east": "menhir:block/engraving/prismarine_east",
+    "north": "menhir:block/engraving/prismarine_north",
+    "particle": "menhir:block/engraving/prismarine_north",
+    "south": "menhir:block/engraving/prismarine_north",
+    "up": "menhir:block/engraving/prismarine_top",
+    "west": "menhir:block/engraving/prismarine_east"
+  }
+}
