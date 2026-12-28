@@ -1,7 +1,6 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
-	id 'maven-publish'
-	id "com.diffplug.spotless" version "7.0.0.BETA1"
+	id 'com.diffplug.spotless' version '7.0.0.BETA1'
 }
 
 version = project.mod_version + "+mc" + project.minecraft_version
@@ -12,13 +11,8 @@ base {
 }
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
-	maven { url 'https://maven.nucleoid.xyz' }
-	maven { url = uri("https://repo.opencollab.dev/main/") }
+	maven { url = 'https://maven.nucleoid.xyz' }
+	maven { url = 'https://repo.opencollab.dev/main/' }
 }
 
 loom {
@@ -26,21 +20,18 @@ loom {
 }
 
 dependencies {
-	// To change the versions see the gradle.properties file
+	// The versions are in gradle.properties
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	implementation include("eu.pb4:polymer-core:${project.polymer_version}")
 	implementation include("eu.pb4:polymer-virtual-entity:${project.polymer_version}")
-
 	implementation include("eu.pb4:sgui:${project.sgui_version}")
-
 	implementation include("xyz.nucleoid:server-translations-api:${project.server_translations_version}")
 
-	compileOnly("org.geysermc.floodgate:api:${project.floodgate_version}")
+	// Only there when the server also runs Geyser
+	compileOnly "org.geysermc.floodgate:api:${project.floodgate_version}"
 
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 }
@@ -53,7 +44,7 @@ processResources {
 	inputs.property "version", project.version
 	inputs.property "minecraft_version", project.minecraft_version
 	inputs.property "loader_version", project.loader_version
-	filteringCharset "UTF-8"
+	filteringCharset = "UTF-8"
 
 	filesMatching("fabric.mod.json") {
 		expand "version": project.version,
@@ -62,50 +53,18 @@ processResources {
 	}
 }
 
-def targetJavaVersion = 25
 tasks.withType(JavaCompile).configureEach {
-	// ensure that the encoding is set to UTF-8, no matter what the system default is
-	// this fixes some edge cases with special characters not displaying correctly
-	// see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-	// If Javadoc is generated, this must be specified in that task too.
-	it.options.encoding = "UTF-8"
-	if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-		it.options.release.set(targetJavaVersion)
-	}
+	options.encoding = "UTF-8"
+	options.release = 25
 }
 
 java {
-	def javaVersion = JavaVersion.toVersion(targetJavaVersion)
-	if (JavaVersion.current() < javaVersion) {
-		toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-	}
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 }
 
 jar {
 	from("LICENSE") {
 		rename { "${it}_${project.archives_base_name}"}
-	}
-}
-
-// configure the maven publication
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			artifactId = project.archives_base_name
-			from components.java
-		}
-	}
-
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
 	}
 }
 
@@ -124,29 +83,47 @@ dependencies {
 	gametestImplementation "org.geysermc.floodgate:api:${project.floodgate_version}"
 }
 
+def generatedData = {
+	fileTree("src/main/generated").exclude(".cache").files.collectEntries { [it.path, it.text] }
+}
+
+tasks.register("checkGeneratedData") {
+	description = "Fails when the recipes and loot tables were not generated again after a change."
+	group = "verification"
+	dependsOn "runDatagen"
+	doLast {
+		if (generatedData() != runDatagen.ext.before)
+			throw new GradleException("src/main/generated was out of date: check and keep the new files")
+	}
+}
+
+runDatagen {
+	mustRunAfter "build"
+	doFirst { ext.before = generatedData() }
+}
+
+tasks.register("verify") {
+	description = "Every check of the project: build, format, unit tests, game tests and generated data."
+	group = "verification"
+	dependsOn "build", "checkGeneratedData"
+}
+
 spotless {
 	format 'misc', {
-		// define the files to apply `misc` to
 		target '*.gradle', '.gitattributes', '.gitignore'
-
-		// define the steps to apply to those files
 		trimTrailingWhitespace()
-		indentWithTabs() // or spaces. Takes an integer argument if you don't like 4
+		indentWithTabs()
 		endWithNewline()
 	}
 
 	java {
 		importOrder()
 		removeUnusedImports()
-
 		cleanthat()
-
-		eclipse()
-
+		eclipse().configFile('gradle/eclipse-formatter.prefs')
 		trimTrailingWhitespace()
 		indentWithSpaces()
 		endWithNewline()
-
 		licenseHeader '/*\n  This file is licensed under the MIT License!\n  https://github.com/sylvxa/sswaystones/blob/main/LICENSE\n*/'
 	}
 }

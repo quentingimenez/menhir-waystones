@@ -19,7 +19,10 @@
     "issues": "https://github.com/sylvxa/sswaystones/issues",
     "discord": "https://discord.gg/5qzrB98sBA"
   },
-  "license": "MIT",
+  "license": [
+    "MIT",
+    "CC-BY-NC-SA-4.0"
+  ],
   "icon": "assets/sswaystones/icon.png",
   "environment": "*",
   "entrypoints": {
@@ -33,10 +36,11 @@
   "mixins": [
     "sswaystones.mixins.json"
   ],
-  "accessWidener" : "sswaystones.classtweaker",
+  "accessWidener": "sswaystones.classtweaker",
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
-    "minecraft": ">=${minecraft_version}"
+    "minecraft": ">=${minecraft_version}",
+    "java": ">=25"
   }
 }

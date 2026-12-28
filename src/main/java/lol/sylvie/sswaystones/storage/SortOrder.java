@@ -11,7 +11,9 @@ import java.util.OptionalDouble;
 
 /** How a player wants their list of waystones. Favorites always come first. */
 public enum SortOrder {
-    NAME, DISTANCE, RECENT;
+    NAME,
+    DISTANCE,
+    RECENT;
 
     // An unknown value must not make the whole save unreadable
     public static final Codec<SortOrder> CODEC = Codec.STRING.xmap(SortOrder::fromId, SortOrder::id);
