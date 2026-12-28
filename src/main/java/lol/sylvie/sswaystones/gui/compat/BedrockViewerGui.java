@@ -7,6 +7,8 @@ package lol.sylvie.sswaystones.gui.compat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lol.sylvie.sswaystones.gui.Places;
 import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.AccessSettings;
@@ -75,6 +77,10 @@ public final class BedrockViewerGui {
                 this.add(label, FormImage.Type.URL, AVATARS + record.getOwnerUUID(), action);
         }
 
+        void explain(String text) {
+            form.content(text);
+        }
+
         // The answers come from the threads of Geyser
         void send() {
             form.validResultHandler(response -> server.execute(actions.get(response.clickedButtonId())));
@@ -96,12 +102,15 @@ public final class BedrockViewerGui {
 
     private void openForgetList() {
         ButtonList buttons = new ButtonList(text("gui.sswaystones.forget_waystones"));
-        for (WaystoneRecord record : this.getAccessibleWaystones())
-            if (record.canPlayerForget(player))
-                buttons.addWaystone(record, () -> {
-                    WaystoneStorage.getPlayerState(player).forget(record.getHash());
-                    this.openList();
-                });
+        List<WaystoneRecord> choices = this.getAccessibleWaystones().stream()
+                .filter(record -> record.canPlayerForget(player)).toList();
+        if (!choices.isEmpty())
+            buttons.explain(text("gui.sswaystones.forget.description"));
+        for (WaystoneRecord record : choices)
+            buttons.addWaystone(record, () -> {
+                record.forget(player);
+                this.openList();
+            });
         buttons.add(text("gui.sswaystones.back"), FormImage.Type.PATH, "textures/ui/cancel.png", this::openList);
         buttons.send();
     }
@@ -121,7 +130,7 @@ public final class BedrockViewerGui {
                 .title("%s - %s".formatted(record.getWaystoneName(), text("gui.sswaystones.settings")))
                 .input(text("gui.sswaystones.change_name_title"), NameGenerator.generateName(),
                         record.getWaystoneName())
-                .dropdown(text("gui.sswaystones.access"),
+                .dropdown(this.explainAccess(access, modes),
                         modes.stream().map(mode -> text(mode.translationKey())).toList(),
                         modes.indexOf(access.getMode()))
                 .toggle(text("gui.sswaystones.show_name"), record.isNameShown());
@@ -133,6 +142,14 @@ public final class BedrockViewerGui {
         form.validResultHandler(
                 response -> server.execute(() -> this.applySettings(record, response, modes, serverAllowed, guests)));
         sendForm.accept(form.build());
+    }
+
+    // There is no room for it in the choices
+    private String explainAccess(AccessSettings access, List<AccessMode> modes) {
+        Stream<String> lines = access.isServerOwned()
+                ? Stream.of(text("gui.sswaystones.server_owned.description"))
+                : modes.stream().map(mode -> text(mode.translationKey()) + " - " + text(mode.breakingKey()));
+        return text("gui.sswaystones.access") + "\n" + lines.collect(Collectors.joining("\n"));
     }
 
     private void applySettings(WaystoneRecord record, CustomFormResponse response, List<AccessMode> modes,

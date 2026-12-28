@@ -232,6 +232,17 @@ public class SaveGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void whatAnOwnerForgotIsSaved(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", new BlockPos(3, 2, 3), PUBLIC);
+        mine.forget(player);
+        Tag save = WaystoneStorage.CODEC.encodeStart(format(helper), storage).getOrThrow();
+        helper.assertTrue(load(helper, save).getPlayers().get(player.getUUID()).isHidden(mine.getHash()), "Lost");
+        helper.succeed();
+    }
+
     // Opening a waystone used to write it once more each time
     @GameTest
     public void aWaystoneWrittenTwiceIsForgottenAtOnce(GameTestHelper helper) {

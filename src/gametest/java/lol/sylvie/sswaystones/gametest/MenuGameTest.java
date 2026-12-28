@@ -121,6 +121,25 @@ public class MenuGameTest {
     }
 
     @GameTest
+    public void ownersAreToldHowToForget(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        String line = "Shift + right click: forget";
+        helper.assertFalse(tooltip(helper, player, stack(new JavaViewerGui(player, null), 0)).contains(line),
+                "Nobody else would have it");
+        mine.getAccessSettings().setMode(PUBLIC);
+        JavaViewerGui gui = new JavaViewerGui(player, null);
+        helper.assertTrue(tooltip(helper, player, stack(gui, 0)).contains(line), "Not told");
+        click(gui, 0, ClickType.MOUSE_RIGHT_SHIFT);
+        helper.assertValueEqual(tooltip(helper, player, stack(openGui(player), 10)),
+                List.of("Forget", "Touch it again to get it back"), "button");
+        click(openGui(player), 10);
+        helper.assertTrue(storage.getAccessibleWaystones(player, null).isEmpty(), "Not forgotten");
+        helper.succeed();
+    }
+
+    @GameTest
     public void controlsHideWhenUseless(GameTestHelper helper) {
         Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();

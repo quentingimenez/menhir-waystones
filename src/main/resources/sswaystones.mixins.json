@@ -8,6 +8,7 @@
     "LevelChunkMixin",
     "PlayerMixin",
     "ServerCommonPacketListenerImplMixin",
+    "ServerPlayerGameModeMixin",
     "StructureTemplatePoolAccessor",
     "compat.DataFixersMixin"
   ],

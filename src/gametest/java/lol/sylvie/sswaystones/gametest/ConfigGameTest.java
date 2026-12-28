@@ -12,7 +12,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.config.Configuration;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
@@ -118,17 +117,17 @@ public class ConfigGameTest {
     @GameTest
     public void changingAnOptionWritesIt(GameTestHelper helper) {
         Path file = FabricLoader.getInstance().getConfigDir().resolve("sswaystones.json");
-        try {
-            Fixtures.configured(config -> {
-            }, () -> CommandGameTest.run(helper, "config set waystone_limit 12"));
-            int written = JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("waystone_limit")
-                    .getAsInt();
-            helper.assertValueEqual(written, 12, "option in the file");
-        } catch (IOException exception) {
-            throw new IllegalStateException(exception);
-        } finally {
-            Waystones.CONFIGURATION.save();
-        }
+        Fixtures.configured(config -> {
+        }, () -> {
+            CommandGameTest.run(helper, "config set waystone_limit 12");
+            try {
+                int written = JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("waystone_limit")
+                        .getAsInt();
+                helper.assertValueEqual(written, 12, "option in the file");
+            } catch (IOException exception) {
+                throw new IllegalStateException(exception);
+            }
+        });
         helper.succeed();
     }
 }

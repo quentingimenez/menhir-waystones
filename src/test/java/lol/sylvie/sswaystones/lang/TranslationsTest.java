@@ -64,7 +64,7 @@ class TranslationsTest {
         List<String> keys = new ArrayList<>(List.of("itemGroup.sswaystones.item_group",
                 "item.sswaystones.portable_waystone", "block.sswaystones.waystone"));
         for (AccessMode mode : AccessMode.values())
-            keys.addAll(List.of(mode.translationKey(), mode.descriptionKey()));
+            keys.addAll(List.of(mode.translationKey(), mode.descriptionKey(), mode.breakingKey()));
         for (SortOrder order : SortOrder.values())
             keys.add(order.translationKey());
         for (String option : Configuration.getOptions())

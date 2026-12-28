@@ -10,6 +10,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
+import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -47,7 +48,7 @@ public class AccessGameTest {
         helper.assertFalse(record.canPlayerForget(player), "Forgetting a server waystone does nothing");
         record.getAccessSettings().setServerOwned(false);
         record.setOwner(player);
-        helper.assertFalse(record.canPlayerForget(player), "The owner keeps their waystone");
+        helper.assertFalse(record.canPlayerForget(player), "Nobody else would have it");
         helper.succeed();
     }
 
@@ -163,6 +164,111 @@ public class AccessGameTest {
     private static WaystoneRecord create(GameTestHelper helper, WaystoneStorage storage, ServerPlayer player,
             int height) {
         return storage.createWaystone(helper.absolutePos(WAYSTONE.above(height)), helper.getLevel(), player);
+    }
+
+    @GameTest
+    public void breakingNeedsTheRightPermission(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Theirs", WAYSTONE, DISCOVER);
+        Runnable manager = () -> Fixtures.allowed(player, "manager",
+                () -> helper.assertTrue(record.canPlayerBreak(player) != record.getAccessSettings().isServerOwned(),
+                        "Managers break those of the players"));
+        Runnable server = () -> Fixtures.allowed(player, "create/server",
+                () -> helper.assertTrue(record.canPlayerBreak(player) == record.getAccessSettings().isServerOwned(),
+                        "This permission is for those of the server"));
+        manager.run();
+        server.run();
+        record.getAccessSettings().setServerOwned(true);
+        manager.run();
+        server.run();
+        helper.succeed();
+    }
+
+    @GameTest
+    public void ownersMayForgetWhatOthersUse(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer friend = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord record = Fixtures.add(helper, owner.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        AccessSettings access = record.getAccessSettings();
+        Fixtures.discover(owner, record);
+        helper.assertFalse(record.canPlayerForget(owner), "Only the owner has it");
+        Fixtures.discover(friend, record);
+        helper.assertTrue(record.canPlayerForget(owner), "A friend found it");
+
+        access.setMode(PRIVATE);
+        helper.assertFalse(record.canPlayerForget(owner), "No guest");
+        access.setInvited(owner.nameAndId(), true);
+        helper.assertFalse(record.canPlayerForget(owner), "The owner is not a guest");
+        access.setInvited(friend.nameAndId(), true);
+        helper.assertTrue(record.canPlayerForget(owner), "A friend is invited");
+        access.setMode(PUBLIC);
+        helper.assertTrue(record.canPlayerForget(owner), "Everyone has it");
+        access.setServerOwned(true);
+        helper.assertFalse(record.canPlayerForget(owner), "The waystones of the server stay in every list");
+        access.setServerOwned(false);
+        helper.assertValueEqual(storage.getAccessibleWaystones(owner, null), List.of(record), "list");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aForgottenWaystoneStaysWithItsOwner(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer friend = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord record = Fixtures.add(helper, owner.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
+        record.getAccessSettings().setInvited(friend.nameAndId(), true);
+        for (AccessMode mode : AccessMode.values()) {
+            record.getAccessSettings().setMode(mode);
+            Fixtures.discover(friend, record);
+            record.forget(owner);
+            helper.assertTrue(storage.getAccessibleWaystones(owner, null).isEmpty(), "Still listed: " + mode);
+            helper.assertFalse(record.canPlayerForget(owner), "Already forgotten: " + mode);
+            helper.assertTrue(record.canPlayerEdit(owner) && record.canPlayerBreak(owner), "No longer theirs: " + mode);
+            helper.assertValueEqual(storage.getAccessibleWaystones(friend, null), List.of(record), "friend: " + mode);
+
+            helper.useBlock(WAYSTONE, owner);
+            helper.assertValueEqual(storage.getAccessibleWaystones(owner, null), List.of(record), "touched: " + mode);
+        }
+
+        record.forget(owner);
+        record.setOwner(friend);
+        helper.assertValueEqual(storage.getAccessibleWaystones(friend, null), List.of(record), "new owner");
+        record.getAccessSettings().setMode(PUBLIC);
+        helper.assertValueEqual(storage.getAccessibleWaystones(owner, null), List.of(record), "former owner");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void breakingFollowsTheAccess(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Theirs", WAYSTONE, DISCOVER);
+        AccessSettings access = record.getAccessSettings();
+        Fixtures.discover(player, record);
+        helper.assertFalse(record.canPlayerBreak(player), "Finding a waystone is not enough to break it");
+        access.setMode(PUBLIC);
+        helper.assertTrue(record.canPlayerBreak(player), "A public waystone is for everyone");
+        access.setMode(PRIVATE);
+        helper.assertFalse(record.canPlayerBreak(player), "Not a guest");
+        access.setInvited(player.nameAndId(), true);
+        helper.assertTrue(record.canPlayerBreak(player), "Guests may break a private waystone");
+        access.setMode(DISCOVER);
+        helper.assertFalse(record.canPlayerBreak(player), "There are only guests in a private waystone");
+        Fixtures.asOperator(player, () -> helper.assertTrue(record.canPlayerBreak(player), "Refused to an operator"));
+
+        access.setMode(PUBLIC);
+        access.setServerOwned(true);
+        helper.assertFalse(record.canPlayerBreak(player), "The waystones of the server are for operators");
+        Fixtures.asOperator(player, () -> helper.assertTrue(record.canPlayerBreak(player), "Refused to an operator"));
+        record.setOwner(player);
+        helper.assertFalse(record.canPlayerBreak(player), "Given to the server");
+        access.setServerOwned(false);
+        access.setMode(DISCOVER);
+        helper.assertTrue(record.canPlayerBreak(player), "Refused to the owner");
+        helper.succeed();
     }
 
     @GameTest

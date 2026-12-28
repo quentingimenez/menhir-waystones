@@ -15,32 +15,24 @@ class AccessModeTest {
 
     @Test
     void discoverRequiresHavingFoundTheWaystone() {
-        assertTrue(DISCOVER.allows(false, false, true));
-        assertFalse(DISCOVER.allows(false, false, false));
-        assertFalse(DISCOVER.allows(false, true, false), "The guest list only matters in private mode");
+        assertTrue(DISCOVER.allows(false, true));
+        assertFalse(DISCOVER.allows(false, false));
+        assertFalse(DISCOVER.allows(true, false), "The guest list only matters in private mode");
     }
 
     @Test
     void publicIsOpenToEveryone() {
         for (boolean invited : BOTH)
             for (boolean discovered : BOTH)
-                assertTrue(PUBLIC.allows(false, invited, discovered));
+                assertTrue(PUBLIC.allows(invited, discovered));
     }
 
     @Test
     void privateIsOnlyForGuests() {
-        assertFalse(PRIVATE.allows(false, false, false));
-        assertFalse(PRIVATE.allows(false, false, true), "Having found it before must not be enough");
-        assertTrue(PRIVATE.allows(false, true, false));
-        assertTrue(PRIVATE.allows(false, true, true));
-    }
-
-    @Test
-    void ownerAlwaysHasAccess() {
-        for (AccessMode mode : values())
-            for (boolean invited : BOTH)
-                for (boolean discovered : BOTH)
-                    assertTrue(mode.allows(true, invited, discovered));
+        assertFalse(PRIVATE.allows(false, false));
+        assertFalse(PRIVATE.allows(false, true), "Having found it before must not be enough");
+        assertTrue(PRIVATE.allows(true, false));
+        assertTrue(PRIVATE.allows(true, true));
     }
 
     @Test

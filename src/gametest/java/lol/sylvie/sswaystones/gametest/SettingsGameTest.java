@@ -11,12 +11,14 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.gui.SimpleGui;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lol.sylvie.sswaystones.gui.IconChoices;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.gui.RenameDialog;
+import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -71,6 +73,27 @@ public class SettingsGameTest {
         JavaViewerGui theirs = new JavaViewerGui(player,
                 Fixtures.add(helper, Fixtures.OWNER, "Theirs", WAYSTONE.above(), PUBLIC));
         helper.assertTrue(isDecoration(theirs, SETTINGS), "Only the owner changes the settings");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theAccessTellsWhoMayBreak(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        Map<AccessMode, String> breaking = Map.of(DISCOVER, "Only the owner can break it", PUBLIC,
+                "Anyone can break it", PRIVATE, "You and these players can break it");
+        breaking.forEach((mode, line) -> {
+            mine.getAccessSettings().setMode(mode);
+            List<String> lines = tooltip(helper, player, stack(openSettings(player, mine), ACCESS));
+            helper.assertTrue(lines.contains(line), "Not told for " + mode + ": " + lines);
+        });
+
+        mine.getAccessSettings().setServerOwned(true);
+        List<String> lines = tooltip(helper, player, stack(openSettings(player, mine), ACCESS));
+        helper.assertTrue(lines.containsAll(List.of("Server waystone", "Open to everyone, players cannot break it")),
+                "Server waystone: " + lines);
+        helper.assertTrue(lines.stream().noneMatch(breaking::containsValue), "Two answers: " + lines);
         helper.succeed();
     }
 

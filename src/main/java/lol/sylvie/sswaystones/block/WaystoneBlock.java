@@ -10,7 +10,6 @@ import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.HashUtil;
-import lol.sylvie.sswaystones.util.WaystonePermission;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -153,15 +152,15 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
         }
     }
 
-    // Only operators may break the waystones of the server
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-        ServerLevel world = (ServerLevel) level;
-        WaystoneRecord record = WaystoneStorage.getServerState(world.getServer())
-                .getWaystone(HashUtil.getHash(getLowerPos(pos, state), world.dimension()));
-        boolean isProtected = record != null && record.getAccessSettings().isServerOwned()
-                && !WaystonePermission.CREATE_SERVER.isGrantedTo(player);
-        return isProtected ? 0 : super.getDestroyProgress(state, player, level, pos);
+        return BreakProtection.isRefused(player, pos, state) ? 0 : super.getDestroyProgress(state, player, level, pos);
+    }
+
+    // The first hit
+    @Override
+    protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+        BreakProtection.warnIfRefused(player, pos, state);
     }
 
     @Override

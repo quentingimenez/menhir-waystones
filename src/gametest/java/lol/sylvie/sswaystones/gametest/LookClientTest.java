@@ -31,6 +31,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -90,9 +91,33 @@ public class LookClientTest implements FabricClientGameTest {
                 picture(context, "after" + column);
             }
 
+            photographRecipes(context, server);
             photographMenus(context, server);
             rideToTheNether(context, server);
         }
+    }
+
+    private static void photographRecipes(ClientGameTestContext context, TestServerContext server) {
+        BlockPos table = new BlockPos(6, GROUND, 4);
+        server.runOnServer(minecraft -> {
+            ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+            player.level().setBlockAndUpdate(table, Blocks.CRAFTING_TABLE.defaultBlockState());
+            player.getInventory().add(new ItemStack(Items.ENDER_EYE));
+            player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, true);
+            player.getRecipeBook().sendInitialRecipeBook(player);
+        });
+        look(server, 6.5, GROUND, 2.6, 0, 40);
+        context.waitTicks(20);
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitTicks(40);
+        context.takeScreenshot("recipes");
+        context.setScreen(() -> null);
+        server.runOnServer(minecraft -> {
+            ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+            player.level().setBlockAndUpdate(table, Blocks.AIR.defaultBlockState());
+            player.getInventory().clearContent();
+        });
+        context.waitTicks(10);
     }
 
     private static void photographMenus(ClientGameTestContext context, TestServerContext server) {
@@ -119,6 +144,7 @@ public class LookClientTest implements FabricClientGameTest {
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);
         context.takeScreenshot("settings");
+        hover(context, 3, 5, 1, "settings_access");
         hover(context, 3, 2, 1, "settings_show_name");
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);

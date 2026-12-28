@@ -8,6 +8,7 @@ import static lol.sylvie.sswaystones.storage.AccessMode.*;
 
 import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import java.util.List;
+import lol.sylvie.sswaystones.block.PillarHitbox;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.block.WaystoneBlockEntity;
 import lol.sylvie.sswaystones.block.WaystoneModel;
@@ -20,6 +21,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
@@ -34,6 +36,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class ShapeGameTest {
+    private static final String REFUSED = "error.sswaystones.no_break_permission";
+    // In ticks, to mine a waystone by hand without touching the ground
+    private static final int LONG_ENOUGH = 400;
     private static final BlockPos LOWER = new BlockPos(3, 2, 3);
     private static final BlockPos UPPER = LOWER.above();
 
@@ -146,22 +151,102 @@ public class ShapeGameTest {
     }
 
     @GameTest
-    public void serverWaystoneIsSolidFromTopToBottom(GameTestHelper helper) {
-        Fixtures.emptyStorage(helper);
+    public void aProtectedWaystoneIsSolidFromTopToBottom(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
-        WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Server", LOWER, PUBLIC);
         place(helper);
-        for (BlockPos half : List.of(LOWER, UPPER)) {
-            BlockPos pos = helper.absolutePos(half);
-            record.getAccessSettings().setServerOwned(false);
-            helper.assertTrue(helper.getBlockState(half).getDestroyProgress(player, helper.getLevel(), pos) > 0,
-                    "A normal waystone can be broken");
-            record.getAccessSettings().setServerOwned(true);
-            helper.assertTrue(helper.getBlockState(half).getDestroyProgress(player, helper.getLevel(), pos) == 0,
-                    "A server waystone cannot be broken");
+        helper.assertTrue(canMine(helper, player, LOWER) && canMine(helper, player, UPPER), "Nobody owns it yet");
+        WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Theirs", LOWER, DISCOVER);
+        helper.assertFalse(canMine(helper, player, LOWER) || canMine(helper, player, UPPER), "Not protected");
+        record.getAccessSettings().setMode(PUBLIC);
+        helper.assertTrue(canMine(helper, player, LOWER) && canMine(helper, player, UPPER), "Public but solid");
+        storage.destroyWaystone(record);
+        helper.succeed();
+    }
+
+    private static boolean canMine(GameTestHelper helper, ServerPlayer player, BlockPos half) {
+        return helper.getBlockState(half).getDestroyProgress(player, helper.getLevel(), helper.absolutePos(half)) > 0;
+    }
+
+    @GameTest
+    public void aRefusedPlayerIsToldWhy(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = besideTheWaystone(helper);
+        Fixtures.add(helper, Fixtures.OWNER, "Theirs", LOWER, DISCOVER);
+        for (GameType mode : List.of(GameType.SURVIVAL, GameType.CREATIVE)) {
+            player.setGameMode(mode);
+            for (BlockPos half : List.of(LOWER, UPPER)) {
+                helper.assertValueEqual(messagesOfHitting(helper, player, half), List.of(REFUSED),
+                        "messages in " + mode);
+                helper.assertTrue(isHalf(helper, LOWER, DoubleBlockHalf.LOWER), "Lower half broken in " + mode);
+                helper.assertTrue(isHalf(helper, UPPER, DoubleBlockHalf.UPPER), "Upper half broken in " + mode);
+            }
+            helper.assertValueEqual(messagesOfHittingThePillar(helper, player), List.of(REFUSED), "pillar in " + mode);
         }
         helper.succeed();
+    }
+
+    @GameTest
+    public void anAllowedPlayerIsNotWarned(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = besideTheWaystone(helper);
+        helper.assertValueEqual(messagesOfHittingThePillar(helper, player), List.of(), "messages without a record");
+        Fixtures.add(helper, player.getUUID(), "Mine", LOWER, DISCOVER);
+        helper.assertValueEqual(messagesOfHittingThePillar(helper, player), List.of(), "messages for the pillar");
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertValueEqual(messagesOfHitting(helper, player, LOWER), List.of(), "messages in survival");
+        player.setGameMode(GameType.CREATIVE);
+        helper.assertValueEqual(messagesOfHitting(helper, player, UPPER), List.of(), "messages in creative");
+        helper.assertBlockPresent(Blocks.AIR, LOWER);
+        helper.succeed();
+    }
+
+    private static ServerPlayer besideTheWaystone(GameTestHelper helper) {
+        place(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Vec3 near = Vec3.atBottomCenterOf(helper.absolutePos(LOWER.west(2)));
+        player.teleportTo(near.x, near.y, near.z);
+        return player;
+    }
+
+    private static List<String> messagesOfHitting(GameTestHelper helper, ServerPlayer player, BlockPos half) {
+        return Fixtures.overlayMessages(player, () -> hit(helper, player, half, Action.START_DESTROY_BLOCK));
+    }
+
+    private static void hit(GameTestHelper helper, ServerPlayer player, BlockPos half, Action action) {
+        player.gameMode.handleBlockBreakAction(helper.absolutePos(half), action, Direction.WEST,
+                helper.getLevel().getMaxY(), 0);
+    }
+
+    // The game keeps a block whose mining the client finished too early, to break it later
+    @GameTest
+    public void aRefusedHitIsNotRemembered(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = besideTheWaystone(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        WaystoneRecord theirs = Fixtures.add(helper, Fixtures.OWNER, "Theirs", LOWER, DISCOVER);
+        BlockPos mine = LOWER.south(2);
+        Fixtures.add(helper, player.getUUID(), "Mine", mine, DISCOVER);
+        helper.setBlock(mine, Fixtures.WAYSTONE_BLOCK);
+
+        hit(helper, player, LOWER, Action.START_DESTROY_BLOCK);
+        hit(helper, player, LOWER, Action.STOP_DESTROY_BLOCK);
+        player.gameMode.tick();
+        theirs.getAccessSettings().setMode(PUBLIC);
+        for (int tick = 0; tick < LONG_ENOUGH; tick++)
+            player.gameMode.tick();
+        helper.assertTrue(isHalf(helper, LOWER, DoubleBlockHalf.LOWER), "Broken without being mined");
+
+        hit(helper, player, mine, Action.START_DESTROY_BLOCK);
+        for (int tick = 0; tick < LONG_ENOUGH; tick++)
+            player.gameMode.tick();
+        helper.assertBlockPresent(Blocks.AIR, mine);
+        helper.succeed();
+    }
+
+    private static List<String> messagesOfHittingThePillar(GameTestHelper helper, ServerPlayer player) {
+        return Fixtures.overlayMessages(player, () -> new PillarHitbox(helper.absolutePos(LOWER)).attack(player));
     }
 
     @GameTest

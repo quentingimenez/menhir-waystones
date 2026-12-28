@@ -8,7 +8,6 @@ import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.ChunkAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.InteractionElement;
 import eu.pb4.polymer.virtualentity.api.elements.TextDisplayElement;
-import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
 import java.util.Objects;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -16,8 +15,6 @@ import lol.sylvie.sswaystones.util.HashUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,15 +45,8 @@ public class WaystoneBlockEntity extends BlockEntity {
         nameTag.setOffset(new Vec3(0, NAME_HEIGHT, 0));
     }
 
-    // The foot is only half a block high: clicks on the pillar would go through
     private static InteractionElement createPillarHitbox(BlockPos pos) {
-        InteractionElement hitbox = new InteractionElement(new VirtualElement.InteractionHandler() {
-            @Override
-            public void interact(ServerPlayer player, InteractionHand hand, Vec3 at, boolean usingSecondaryAction) {
-                if (hand == InteractionHand.MAIN_HAND && !usingSecondaryAction)
-                    WaystoneBlock.open(player, pos);
-            }
-        });
+        InteractionElement hitbox = new InteractionElement(new PillarHitbox(pos));
         hitbox.setSize(0.6875f, 0.5f);
         return hitbox;
     }

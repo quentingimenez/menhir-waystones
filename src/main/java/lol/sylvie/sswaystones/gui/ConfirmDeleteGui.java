@@ -6,9 +6,9 @@ package lol.sylvie.sswaystones.gui;
 
 import static lol.sylvie.sswaystones.gui.Buttons.action;
 import static lol.sylvie.sswaystones.gui.Buttons.button;
+import static lol.sylvie.sswaystones.gui.Buttons.line;
 
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
-import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,9 +39,9 @@ class ConfirmDeleteGui extends WaystoneGui {
     protected void updateMenu() {
         this.setTitle(Component.translatable("gui.sswaystones.forget_waystone", target.getWaystoneName()));
         this.fillBackground(0);
-        this.setSlot(DELETE,
-                button(Items.LAVA_BUCKET, "selectWorld.deleteButton", ChatFormatting.RED).setCallback(action(() -> {
-                    WaystoneStorage.getPlayerState(player).forget(target.getHash());
+        this.setSlot(DELETE, button(Items.LAVA_BUCKET, "gui.sswaystones.forget.confirm", ChatFormatting.RED,
+                line("gui.sswaystones.forget.description")).setCallback(action(() -> {
+                    target.forget(player);
                     this.close();
                 })));
         this.setSlot(CANCEL,

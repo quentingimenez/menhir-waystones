@@ -7,7 +7,7 @@ package lol.sylvie.sswaystones.storage;
 import java.util.Arrays;
 import java.util.List;
 
-/** Who may travel to a waystone. The owner always can. */
+/** Who may travel to a waystone, apart from its owner. */
 public enum AccessMode {
     /** Players who found the waystone and touched it. */
     DISCOVER,
@@ -16,8 +16,8 @@ public enum AccessMode {
     /** Only the players picked by the owner. */
     PRIVATE;
 
-    public boolean allows(boolean owner, boolean invited, boolean discovered) {
-        return owner || switch (this) {
+    public boolean allows(boolean invited, boolean discovered) {
+        return switch (this) {
             case DISCOVER -> discovered;
             case PUBLIC -> true;
             case PRIVATE -> invited;
@@ -44,5 +44,10 @@ public enum AccessMode {
 
     public String descriptionKey() {
         return this.translationKey() + ".description";
+    }
+
+    /** The key of the text which tells who may break the waystone. */
+    public String breakingKey() {
+        return this.translationKey() + ".breaking";
     }
 }

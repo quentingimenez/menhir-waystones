@@ -4,6 +4,7 @@
 */
 package lol.sylvie.sswaystones;
 
+import lol.sylvie.sswaystones.block.BreakProtection;
 import lol.sylvie.sswaystones.block.MiningFeedback;
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.command.WaystonesCommand;
@@ -30,6 +31,7 @@ public class Waystones implements ModInitializer {
         ModBlocks.initialize();
         ModItems.initialize();
         MiningFeedback.initialize();
+        BreakProtection.initialize();
 
         CommandRegistrationCallback.EVENT
                 .register((dispatcher, registryAccess, environment) -> WaystonesCommand.register(dispatcher));

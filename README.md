@@ -8,6 +8,10 @@ Polymer-based server sided Waystone mod, with Geyser and vanilla client support.
 - Server-side Waystone blocks that allow you to teleport long distances and across dimensions.
 - Feature-full GUIs for both Bedrock and Java players, using forms and chest GUIs respectively.
 - Waystones can have up to 32 character long names. Their owner chooses who may travel to them: the players who found them, everyone, or only some players.
+- Players can only break their own waystones, the public ones, and the private ones they are invited to. Those of the
+  server are for the operators.
+- Players can forget the waystones "to discover" they found, and their own ones when someone else can use them. They
+  come back when touched again.
 - The mod works on both servers and singleplayer worlds, and all storage data is held in the world itself.
 
 ## Recipes
@@ -18,6 +22,8 @@ Polymer-based server sided Waystone mod, with Geyser and vanilla client support.
 |          | Eye of Ender |          |
 | Redstone |     Slab     | Redstone |
 |  Block   |    Block     |  Block   |
+
+The recipe book shows these recipes as soon as you get an Eye of Ender.
 
 The block chooses the look: mossy stone bricks, deepslate bricks, tuff bricks, mud bricks, resin bricks,
 sandstone, red sandstone, prismarine, nether bricks, red nether bricks, polished blackstone bricks, end stone bricks,
@@ -37,7 +43,7 @@ The file is saved in `config/sswaystones.json`, and can be edited either manuall
 - `/sswaystones config save` (saves configuration to disk)
 
 # Permissions
-- `sswaystones.manager`: Allows the player to edit and steal *all* waystones. (requires op by default)
+- `sswaystones.manager`: Allows the player to edit and steal *all* waystones, and to break those which are not "server-owned". (requires op by default)
 - `sswaystones.manager.bypass_limit`: Allows the player to own more waystones than the limit. (requires op by default)
 - `sswaystones.command`: Gives access to the /sswaystones command. (requires op by default)
 - `sswaystones.showall`: Allows the player to see every waystone with `/sswaystones showall`. (requires op by default)

@@ -71,7 +71,7 @@ class SettingsGui extends WaystoneGui {
     private void addAccessControls() {
         AccessSettings access = waystone.getAccessSettings();
         boolean publicAllowed = WaystonePermission.CREATE_GLOBAL.isGrantedTo(player);
-        this.setSlot(ACCESS, accessButton(access.getMode(), publicAllowed).setCallback(action(() -> {
+        this.setSlot(ACCESS, accessButton(access, publicAllowed).setCallback(action(() -> {
             access.setMode(access.getMode().next(publicAllowed));
             this.saveAndUpdate();
         })));
@@ -83,7 +83,8 @@ class SettingsGui extends WaystoneGui {
                             .setCallback(action(() -> new PlayersGui(player, waystone).open())));
     }
 
-    private static GuiElementBuilder accessButton(AccessMode current, boolean publicAllowed) {
+    private static GuiElementBuilder accessButton(AccessSettings access, boolean publicAllowed) {
+        AccessMode current = access.getMode();
         List<AccessMode> modes = current.choices(publicAllowed);
         List<Component> choices = modes.stream().<Component>map(mode -> Component.translatable(mode.translationKey()))
                 .toList();
@@ -91,7 +92,14 @@ class SettingsGui extends WaystoneGui {
             case DISCOVER -> Items.COMPASS;
             case PUBLIC -> Items.BEACON;
             case PRIVATE -> Items.TRIAL_KEY;
-        }, "gui.sswaystones.access", choices, modes.indexOf(current), line(current.descriptionKey()));
+        }, "gui.sswaystones.access", choices, modes.indexOf(current), explainAccess(access));
+    }
+
+    private static Component[] explainAccess(AccessSettings access) {
+        return access.isServerOwned()
+                ? new Component[]{line("gui.sswaystones.server_owned"),
+                        line("gui.sswaystones.server_owned.description")}
+                : new Component[]{line(access.getMode().descriptionKey()), line(access.getMode().breakingKey())};
     }
 
     private void addOperatorControls() {

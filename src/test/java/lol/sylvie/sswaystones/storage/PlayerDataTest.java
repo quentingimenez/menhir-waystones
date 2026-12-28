@@ -67,4 +67,20 @@ class PlayerDataTest {
         assertFalse(data.isFavorite("a"));
         assertEquals(0, data.getLastUsed("a"));
     }
+
+    @Test
+    void hidingForgetsUntilItIsFoundAgain() {
+        PlayerData data = new PlayerData();
+        data.discover("a");
+        data.setFavorite("a", true);
+        data.hide("a");
+        assertTrue(saveAndLoad(data).isHidden("a"));
+        assertFalse(data.isFavorite("a"));
+        assertTrue(data.discover("a"), "Found again");
+        assertFalse(data.isHidden("a"));
+
+        data.hide("a");
+        data.forget("a");
+        assertFalse(data.isHidden("a"), "Nothing is left of a destroyed waystone");
+    }
 }

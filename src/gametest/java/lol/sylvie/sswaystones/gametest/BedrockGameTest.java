@@ -132,8 +132,23 @@ public class BedrockGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void ownersMayForgetToo(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Fixtures.add(helper, player.getUUID(), "Alone", WAYSTONE, DISCOVER);
+        Fixtures.add(helper, player.getUUID(), "Shared", WAYSTONE.above(), PUBLIC);
+        Screen screen = Screen.open(player, null);
+        screen.press("Forget Waystones");
+        helper.assertValueEqual(screen.labels(), List.of("Shared", "Back"), "buttons");
+        helper.assertValueEqual(screen.buttons().content(), "Touch it again to get it back", "explanation");
+        screen.press("Shared");
+        helper.assertValueEqual(screen.labels(), List.of("Alone", "Forget Waystones"), "buttons");
+        helper.succeed();
+    }
+
     private static List<String> fields(Screen screen) {
-        return screen.fields().content().stream().map(Component::text).toList();
+        return screen.fields().content().stream().map(Component::text).map(text -> text.split("\n")[0]).toList();
     }
 
     private static Screen openSettings(ServerPlayer player, WaystoneRecord waystone) {
@@ -189,6 +204,22 @@ public class BedrockGameTest {
         });
         helper.assertTrue(mine.getAccessSettings().isServerOwned(), "Not given to the server");
         helper.assertTrue(mine.getAccessSettings().getInvited().isEmpty(), "Guest not removed");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theAccessTellsWhoMayBreak(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        helper.assertValueEqual(openSettings(player, mine).fields().content().get(1).text(), """
+                Access
+                To discover - Only the owner can break it
+                Public - Anyone can break it
+                Private - You and these players can break it""", "explanation");
+        mine.getAccessSettings().setServerOwned(true);
+        helper.assertValueEqual(openSettings(player, mine).fields().content().get(1).text(),
+                "Access\nOpen to everyone, players cannot break it", "explanation for the server");
         helper.succeed();
     }
 

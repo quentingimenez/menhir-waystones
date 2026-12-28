@@ -5,8 +5,11 @@
 package lol.sylvie.sswaystones.gametest;
 
 import com.mojang.authlib.GameProfile;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,23 +24,31 @@ import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionEvents;
+import net.fabricmc.fabric.api.permission.v1.PermissionNode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 final class Fixtures {
     static final UUID OWNER = UUID.fromString("00000000-0000-4000-8000-000000000001");
@@ -86,6 +97,17 @@ final class Fixtures {
         WaystoneStorage.getPlayerState(player).discover(waystone.getHash());
     }
 
+    private static final Map<UUID, Identifier> PERMISSIONS = new HashMap<>();
+
+    static {
+        PermissionEvents.ON_REQUEST.register(new PermissionEvents.OnRequest() {
+            @Override
+            public <T> T handlePermissionRequest(PermissionContext context, PermissionNode<T> node) {
+                return node.key().equals(PERMISSIONS.get(context.uuid())) ? node.cast(true) : null;
+            }
+        });
+    }
+
     static void asOperator(ServerPlayer player, Runnable action) {
         PlayerList players = player.level().getServer().getPlayerList();
         players.op(player.nameAndId(), Optional.of(LevelBasedPermissionSet.OWNER), Optional.empty());
@@ -96,7 +118,17 @@ final class Fixtures {
         }
     }
 
-    /** Runs with other options, then puts all of them back. */
+    /** With one permission of the mod, like the ones given by other mods. */
+    static void allowed(ServerPlayer player, String permission, Runnable action) {
+        PERMISSIONS.put(player.getUUID(), Waystones.id(permission));
+        try {
+            action.run();
+        } finally {
+            PERMISSIONS.remove(player.getUUID());
+        }
+    }
+
+    /** Runs with other options, then puts all of them back, also in the file: another test reads it. */
     static void configured(Consumer<Configuration.Instance> change, Runnable action) {
         Configuration.Instance config = Waystones.config();
         Map<Field, Object> before = new LinkedHashMap<>();
@@ -109,10 +141,34 @@ final class Fixtures {
             } finally {
                 for (Map.Entry<Field, Object> option : before.entrySet())
                     option.getKey().set(config, option.getValue());
+                Waystones.CONFIGURATION.save();
             }
         } catch (IllegalAccessException exception) {
             throw new IllegalStateException(exception);
         }
+    }
+
+    /** The names of the texts the player gets above the hotbar during the action. */
+    static List<String> overlayMessages(ServerPlayer player, Runnable action) {
+        List<String> messages = new ArrayList<>();
+        ServerGamePacketListenerImpl before = player.connection;
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        player.connection = new ServerGamePacketListenerImpl(player.level().getServer(), connection, player,
+                CommonListenerCookie.createInitial(player.getGameProfile(), false)) {
+            @Override
+            public void send(Packet<?> packet, @Nullable ChannelFutureListener listener) {
+                if (packet instanceof ClientboundSystemChatPacket chat && chat.overlay()
+                        && chat.content().getContents() instanceof TranslatableContents text)
+                    messages.add(text.getKey());
+            }
+        };
+        try {
+            action.run();
+        } finally {
+            player.connection = before;
+        }
+        return messages;
     }
 
     // The mock player of the game is always in creative mode: it pays nothing and
