@@ -111,7 +111,8 @@ their own version.
 
 # For server owners
 
-1. Put the jar in `mods/`, next to [Fabric API](https://modrinth.com/mod/fabric-api). Polymer comes with it.
+1. Put the jar of the [latest release](https://github.com/quentingimenez/menhir-waystones/releases/latest) in `mods/`, next to
+   [Fabric API](https://modrinth.com/mod/fabric-api). Polymer comes with it.
 2. Start the server. There is nothing else to set.
 
 It also works in a single player world. The waystones are saved with the world, in `data/menhir/waystones.dat`.
@@ -171,6 +172,9 @@ Java 25, Fabric with Mojang names, [Polymer](https://github.com/Patbox/polymer) 
 | `./gradlew spotlessApply` | Formats the code |
 | `./gradlew runDatagen` | Writes `src/main/generated` again: never edit it by hand |
 | `./gradlew runClientGameTest` | Plays in a real client and takes pictures, those of this page included. Needs a screen |
+
+GitHub runs `verify` on every pull request and every push to `main`. To publish a version, raise `mod_version` in
+`gradle.properties`, push it, then push the tag `v<mod_version>`: the jar is released once `verify` passes on it.
 
 The texts are in `src/main/resources/data/menhir/lang` (`data`, not `assets`: the server translates them for each player).
 English and French are complete, Russian and Traditional Chinese are not.
