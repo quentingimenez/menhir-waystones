@@ -7,13 +7,21 @@ Polymer-based server sided Waystone mod, with Geyser and vanilla client support.
 ## Features
 - Server-side Waystone blocks that allow you to teleport long distances and across dimensions.
 - Feature-full GUIs for both Bedrock and Java players, using forms and chest GUIs respectively.
-- Waystones can have up to 32 character long names and can be set to "global" to allow for anybody on the server to use them.
+- Waystones can have up to 32 character long names. Their owner chooses who may travel to them: the players who found them, everyone, or only some players.
 - The mod works on both servers and singleplayer worlds, and all storage data is held in the world itself.
 
 ## Recipes
 *Recipe for the Waystone*
 
-![Recipe for the Waystone](assets/waystone_recipe.png)
+|          |              |          |
+|:--------:|:------------:|:--------:|
+|          | Eye of Ender |          |
+| Redstone |     Slab     | Redstone |
+|  Block   |    Block     |  Block   |
+
+The block and its slab choose the look: mossy stone bricks, deepslate bricks, tuff bricks, mud bricks, resin bricks,
+sandstone, red sandstone, prismarine, nether bricks, red nether bricks, polished blackstone bricks, end stone bricks,
+andesite, copper or quartz. The recipe book of the game shows all of them.
 
 *Recipe for the Portable Waystone*
 
@@ -21,7 +29,7 @@ Polymer-based server sided Waystone mod, with Geyser and vanilla client support.
 
 # Configuration
 The file is saved in `config/sswaystones.json`, and can be edited either manually or by commands.
-- `/sswaystones config set [key] [value]` (sets a configuration option)
+- `/sswaystones config set [key] [value]` (sets a configuration option and saves it)
 - `/sswaystones config get [key]` (gets the value of a configuration option)
 - `/sswaystones config help` (lists all configuration options)
 - `/sswaystones config reload` (loads configuration from disk)
@@ -29,14 +37,19 @@ The file is saved in `config/sswaystones.json`, and can be edited either manuall
 
 # Permissions
 - `sswaystones.manager`: Allows the player to edit and steal *all* waystones. (requires op by default)
+- `sswaystones.manager.bypass_limit`: Allows the player to own more waystones than the limit. (requires op by default)
 - `sswaystones.command`: Gives access to the /sswaystones command. (requires op by default)
+- `sswaystones.showall`: Allows the player to see every waystone with `/sswaystones showall`. (requires op by default)
 - `sswaystones.create.place`: Allows the player to create waystones. (enabled by default)
-- `sswaystones.create.global`: Allows the player to create global waystones. (enabled by default)
-- `sswaystones.create.team`: Allows the player to create team-available waystones. (enabled by default)
+- `sswaystones.create.global`: Allows the player to open their waystones to everyone. (enabled by default)
 - `sswaystones.create.server`: Allows the player to create and break "server-owned" waystones. (requires op by default)
 
 ## Contributing
 If there is a bug you would like to fix or a feature you'd like to propose, you may make a Pull Request and it will be reviewed.
+
+`./gradlew verify` runs every check: build, format, unit tests, tests inside a real server, and generated recipes.
+`./gradlew spotlessApply` formats the code. `./gradlew runClientGameTest` takes pictures of the menus and the blocks; it
+needs a screen.
 
 ### Translating
 If you would like to translate this mod into another language, you can do so by creating its respective language file in `src/main/resources/data/sswaystones/lang` and making a PR, all of the keys are in the default `en_us.json` and you can find a tutorial on how translations work on the [Fabric Wiki](https://fabricmc.net/wiki/tutorial:lang). (just make sure you make it in the `data` folder and not `assets`!)
