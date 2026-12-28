@@ -1,7 +1,9 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
-	id 'com.diffplug.spotless' version '7.0.0.BETA1'
+	id 'com.diffplug.spotless' version '8.12.0'
 }
+
+apply from: "gradle/audit.gradle"
 
 version = project.mod_version + "+mc" + project.minecraft_version
 group = project.maven_group
@@ -104,16 +106,16 @@ runDatagen {
 }
 
 tasks.register("verify") {
-	description = "Every check of the project: build, format, unit tests, game tests and generated data."
+	description = "Every check of the project: build, format, unit tests, game tests, generated data and known vulnerabilities."
 	group = "verification"
-	dependsOn "build", "checkGeneratedData"
+	dependsOn "build", "checkGeneratedData", "audit"
 }
 
 spotless {
 	format 'misc', {
-		target '*.gradle', '.gitattributes', '.gitignore'
+		target '*.gradle', 'gradle/*.gradle', '.gitattributes', '.gitignore'
 		trimTrailingWhitespace()
-		indentWithTabs()
+		leadingSpacesToTabs()
 		endWithNewline()
 	}
 
@@ -123,7 +125,7 @@ spotless {
 		cleanthat()
 		eclipse().configFile('gradle/eclipse-formatter.prefs')
 		trimTrailingWhitespace()
-		indentWithSpaces()
+		leadingTabsToSpaces()
 		endWithNewline()
 		licenseHeader '/*\n  Menhir Waystones, under the MIT License: see the LICENSE file.\n*/'
 	}
