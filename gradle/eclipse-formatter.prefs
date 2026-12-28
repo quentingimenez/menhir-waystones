@@ -1,0 +1,6 @@
+# Read by spotless, on top of the defaults of Eclipse
+# Enum constants: one per line
+org.eclipse.jdt.core.formatter.alignment_for_enum_constants=49
+# Comments keep the lines they were written with
+org.eclipse.jdt.core.formatter.join_lines_in_comments=false
+org.eclipse.jdt.core.formatter.comment.line_length=120

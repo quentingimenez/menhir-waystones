@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "menhir:block/engraving/mossy_top",
+    "east": "menhir:block/engraving/mossy_east",
+    "north": "menhir:block/engraving/mossy_north",
+    "particle": "menhir:block/engraving/mossy_north",
+    "south": "menhir:block/engraving/mossy_north",
+    "up": "menhir:block/engraving/mossy_top",
+    "west": "menhir:block/engraving/mossy_east"
+  }
+}

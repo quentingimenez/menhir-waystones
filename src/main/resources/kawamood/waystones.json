@@ -1,0 +1,93 @@
+{
+  "pillar": {
+    "y": 0.755,
+    "scale": 0.6875
+  },
+  "collar": {
+    "y": 1.235,
+    "scale": 0.9375
+  },
+  "cap": {
+    "y": 2.177,
+    "scale": 0.9375
+  },
+  "skins": {
+    "andesite": [
+      "986a827e9b84aed49ece2ccd7b4615e1e4c043ea84190d8abf46522c473e1f4e",
+      "c36e3b4693c9820107b70574f2e713302bea5f950c4818d81dcce57de3b47f73",
+      "8a0febdf5b6f4550ae2aa57ef1b1c579dc9a1b5194a6d399d8b0579549ae415",
+      "6a3361535ac9e9d08cda3b6f499fc4b587fe35b6cb818676874de5897be93598"
+    ],
+    "copper": [
+      "fa92c329a04413f9609610edae4fbd9f78cf0340a2034222c653b1fddc3f840",
+      "bf4273771479a20039dc6e3aca9e5e918dd74cc5f3021f722a247754ee5b4b25",
+      "8bd61e7f590854c989a4aa27103a05e3b11d130b0d3eda771a2c02b828e657ab",
+      "662a83c86248f47c81d7d65d01c1b0f1a5da5f90ada82cabf81f6e79fe96c54c"
+    ],
+    "deepslate": [
+      "4bee8eb3c5c8560c84c70c059a51c6ee8b7b890c3c297ef070ff55e353baa9b2",
+      "12d3e3adc5f81c8e0533556bc8ba307e6de4d4ffcdf7bcc7713021053ad1dfc",
+      "45b45db37373db0954ae5d00981382e392bcbe325aaab0f0382158c1bec9e700",
+      "8c1def35a05f8e85ad478a937ca266b4b94aa5b9e6a3ce9c2201b24f614426f2"
+    ],
+    "mossy": [
+      "8d562902751339cfb920ab00946eb81ca9eeaa843c05f469f93f92f2999b51c6",
+      "ef03c7b7c86f90c6b9a0b6637f9100484e67c9cfaf5ba10b3ece67ae955929c9",
+      "d4717b915fdb982c099cb093e3ea8159b39dba2cc4d9b1ce590ed7866ea78e23",
+      "495a8d47d072bad0eae7aa09250cfd7866090878fee76668d2fb172fc53578e8"
+    ],
+    "nether": [
+      "1d42c987546f9f9ad509d3d781b8a8b26f448f17e3967da4ac4c1769e19b2176",
+      "c09fbc9adc84d73e840435e0f5112ed5ff04fae2f8f283df2361e8f64b9e16d3",
+      "7133bbb5afd43b0b953b372ed17d78857e1f189934fda5c348a7a3fee47d929a",
+      "5ca70b75b322a188e1ac362e33301086d722c9080ccab3ca8122fc2f1bc1b345"
+    ],
+    "prismarine": [
+      "b30dab764de8da9254d19bd612ff565dfa651c51a61f8b16bf4b9c136db88be9",
+      "1362bfda3422089a3f85ca646c85bc60ab8c305a6fe1f265e69619c81130c854",
+      "3c26cbc1d319db79eb2a6dea0f995bcc07dd958d8bd76fe7084d16182689f223",
+      "cfabd3c49b2b7f3e4edca283426d65030a3c5c2e39663a06a23c59839809cbe1"
+    ],
+    "quartz": [
+      "752b028c1052c441de3396210d4f0ca74d286ed848bcb69f5c19547246d7e159",
+      "30e85cd9f95c7b1cf171f0f589fb3017a154d83dda91bdc666b28e7d40571b59",
+      "daa04c31ff0a55ead1aca06307c5d0a1c3c90eb176b3b77432f484c1d39472db",
+      "54e0155c3a85d5a1a89fe5a9a8db1346b37e3dce3cbfdaa52af28d24c123afd7"
+    ],
+    "red_sand": [
+      "80e1817c7b6e8214442ef250b0ac9d45db6a34fe89061effe38262f4e042d2c9",
+      "b1eeea0597b2c361ceba23bd224e4baab63723bc12d4b288cb0b6b79fbbf27f6",
+      "c67ab56fe442495ef912b218c0782229782f8f004949f7e1cd1e99d79fce1eb4",
+      "99d105bda3d854f14381714e23f13a060f0f02a2b7fbe4c4f42f19bee2cf5ea3"
+    ],
+    "sand": [
+      "e003a54d25527fdbb4cc7111fbb68bd6d9b155acd22b2a677146a3f8e0e23b33",
+      "48f8f3dfcf69b99cd8071232a57c0dc3ebffc655c1e2b4f44069d43f7778b146",
+      "b26c6cfeae0ec0339f608e075f2577d2bcceb38e63e4b4857c0c88786785a900",
+      "bb4eab6ee32b900c9b2e105c560e8fa196e9482918023ed096c210fa8665c85f"
+    ],
+    "tuff": [
+      "527be116a79f232dfbca21d0ead24797fc36c820dbdfca5dc6ae1211f784bee5",
+      "2053f5a02a364aa80a27ff37eb9a87d56c61961ab32e9ace060afffb960af69a",
+      "6302df35e4e4bba06c8c8786d8280996d1ab1f7c279fb8202af26d27619ef93b",
+      "6fbecc8f3c709b3c120afd430b43cb7880a302f94cb68f3073e32c6c8dbdff98"
+    ]
+  },
+  "icons": {
+    "andesite_waystone": "f877c9509587b3b88c927f74aa669ae8725a14ff55df6de004c41e261785a2f8",
+    "copper_block_waystone": "d40c677f7878e0914132bc5448376e7eedc8d74e9ad3e672c328553dcd7447fd",
+    "deepslate_bricks_waystone": "ccd8400ec03da2ca5b0b24e0389211487c37f1adf0369d96ff2868e944c0a2",
+    "end_stone_bricks_waystone": "e2dfb4b0fed1827ada292fe917fca6ac800afcf56f8e4a290b2bd9caa3a12c36",
+    "mud_bricks_waystone": "cf86117cab6ad612d7ec9ab63e6088099038bf714d39ec8a71c269e399c6f55e",
+    "nether_bricks_waystone": "f6347f6e157f03167b48bf79c5f02004e13e8904a69ad680e2d7fe927288d89f",
+    "polished_blackstone_bricks_waystone": "6fd9ae6d9a01f038fcba9ded72c1cfd8c794a6ba58f9e65a4448cffebee653eb",
+    "prismarine_waystone": "7198b1a084ab304cf07314050ee22f1d2bb333f0d830f9434ed53650636420a",
+    "quartz_block_waystone": "65d578b0291da2966d8811a85b34450df700e14109500015f2c77d7b858a308a",
+    "red_nether_bricks_waystone": "2959ac284dfacca5a8e6c179609825875a768af3291c77e8a68bd9034da3ec64",
+    "red_sandstone_waystone": "bfe00f2540ab42fa5a38e19d45d9e3ced417462d2cd561b1e84f0c5d7cd8e181",
+    "resin_bricks_waystone": "f17f92193ab4f854f2b5114dda7da8ab73bd6e97718fa396f38db7c24d6139ee",
+    "sandstone_waystone": "f87b797de3122913fa0638cecd56eebeec69493290ac26725f98b5f2a6666bf3",
+    "tuff_bricks_waystone": "d3793c88cc65853db7e66c6b51f4526bb46c0d1ae6588140948978888f50b1ab",
+    "waystone": "b144e24020701909c4c57ac2bf221d984c79c2d1b2a7ad1df3acdd217e7bd44a"
+  }
+}

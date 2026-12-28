@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "menhir",
+  "version": "${version}",
+  "name": "Menhir Waystones",
+  "description": "Standing stones to travel between, for vanilla and Bedrock players: only the server needs the mod.",
+  "authors": [
+    "quentingimenez"
+  ],
+  "contributors": [
+    "sylvxa (Server-Side Waystones)",
+    "KawaMood (look of the waystones)"
+  ],
+  "contact": {
+    "sources": "https://github.com/quentingimenez/menhir-waystones",
+    "issues": "https://github.com/quentingimenez/menhir-waystones/issues"
+  },
+  "license": [
+    "MIT",
+    "CC-BY-NC-SA-4.0"
+  ],
+  "icon": "assets/menhir/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.quentingimenez.menhir.Menhir"
+    ],
+    "fabric-datagen": [
+      "io.github.quentingimenez.menhir.datagen.WaystoneDataGenerator"
+    ]
+  },
+  "mixins": [
+    "menhir.mixins.json"
+  ],
+  "accessWidener": "menhir.classtweaker",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": ">=${minecraft_version}",
+    "java": ">=25"
+  }
+}

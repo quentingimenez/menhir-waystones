@@ -1,0 +1,26 @@
+/*
+  Menhir Waystones, under the MIT License: see the LICENSE file.
+*/
+package io.github.quentingimenez.menhir.gui.compat;
+
+import io.github.quentingimenez.menhir.storage.WaystoneRecord;
+import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
+import org.geysermc.floodgate.api.FloodgateApi;
+import org.jetbrains.annotations.Nullable;
+
+/** The way to the Bedrock windows. This package needs Floodgate: never use it when the mod is missing. */
+public final class FloodgateCompat {
+    public static final String MOD_ID = "floodgate";
+
+    private FloodgateCompat() {
+    }
+
+    public static boolean isBedrock(UUID player) {
+        return FloodgateApi.getInstance().isFloodgatePlayer(player);
+    }
+
+    public static void openGui(ServerPlayer player, @Nullable WaystoneRecord record) {
+        BedrockViewerGui.openGui(player, record, form -> FloodgateApi.getInstance().sendForm(player.getUUID(), form));
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "menhir:resin_bricks_waystone",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "menhir:resin_bricks_waystone"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

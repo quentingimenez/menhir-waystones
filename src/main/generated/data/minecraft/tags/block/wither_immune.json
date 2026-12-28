@@ -1,0 +1,19 @@
+{
+  "values": [
+    "menhir:waystone",
+    "menhir:deepslate_bricks_waystone",
+    "menhir:tuff_bricks_waystone",
+    "menhir:mud_bricks_waystone",
+    "menhir:resin_bricks_waystone",
+    "menhir:sandstone_waystone",
+    "menhir:red_sandstone_waystone",
+    "menhir:prismarine_waystone",
+    "menhir:nether_bricks_waystone",
+    "menhir:red_nether_bricks_waystone",
+    "menhir:polished_blackstone_bricks_waystone",
+    "menhir:end_stone_bricks_waystone",
+    "menhir:andesite_waystone",
+    "menhir:copper_block_waystone",
+    "menhir:quartz_block_waystone"
+  ]
+}
