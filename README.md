@@ -19,9 +19,10 @@ Polymer-based server sided Waystone mod, with Geyser and vanilla client support.
 | Redstone |     Slab     | Redstone |
 |  Block   |    Block     |  Block   |
 
-The block and its slab choose the look: mossy stone bricks, deepslate bricks, tuff bricks, mud bricks, resin bricks,
+The block chooses the look: mossy stone bricks, deepslate bricks, tuff bricks, mud bricks, resin bricks,
 sandstone, red sandstone, prismarine, nether bricks, red nether bricks, polished blackstone bricks, end stone bricks,
-andesite, copper or quartz. The recipe book of the game shows all of them.
+andesite, copper or quartz. The slab is of the same material: the polished one for tuff and andesite, the cut one for
+sandstone, red sandstone and copper, and the brick one for prismarine.
 
 *Recipe for the Portable Waystone*
 
