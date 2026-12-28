@@ -59,10 +59,20 @@ Le bloc utilisé pour la fabriquer choisit son apparence.
 
 ## En fabriquer une
 
-| Waystone | Waystone portable |
-|:--:|:--:|
-| <img src="docs/images/fr/recipe_waystone.png" alt="Œil de l'Ender, puis redstone, dalle, redstone, puis trois blocs" width="420"> | <img src="docs/images/fr/recipe_portable.png" alt="Lingots de fer dans les coins, œil de l'Ender, redstone, étoile du Nether et quartz" width="420"> |
-| Trois blocs et une dalle du même matériau, deux poudres de redstone, un œil de l'Ender. | Ouvre ta liste de n'importe où, autant de fois que tu veux. |
+<table>
+<tr>
+<th width="50%">Waystone</th>
+<th width="50%">Waystone portable</th>
+</tr>
+<tr>
+<td><img src="docs/images/fr/recipe_waystone.png" alt="Œil de l'Ender, puis redstone, dalle, redstone, puis trois blocs"></td>
+<td><img src="docs/images/fr/recipe_portable.png" alt="Lingots de fer dans les coins, œil de l'Ender, redstone, étoile du Nether et quartz"></td>
+</tr>
+<tr>
+<td align="center">Trois blocs et une dalle du même matériau, deux poudres de redstone, un œil de l'Ender.</td>
+<td align="center">Ouvre ta liste de n'importe où, autant de fois que tu veux.</td>
+</tr>
+</table>
 
 Pas besoin de les retenir : le livre de recettes les montre toutes dès que tu as un œil de l'Ender.
 

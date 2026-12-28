@@ -56,10 +56,20 @@ The block you craft it with chooses the look.
 
 ## Make one
 
-| Waystone | Portable waystone |
-|:--:|:--:|
-| <img src="docs/images/recipe_waystone.png" alt="Eye of ender, then redstone, slab, redstone, then three blocks" width="420"> | <img src="docs/images/recipe_portable.png" alt="Iron ingots in the corners, eye of ender, redstone, nether star and quartz" width="420"> |
-| Three blocks and a slab of the same material, two redstone dust, one eye of ender. | Opens your list from anywhere, as often as you like. |
+<table>
+<tr>
+<th width="50%">Waystone</th>
+<th width="50%">Portable waystone</th>
+</tr>
+<tr>
+<td><img src="docs/images/recipe_waystone.png" alt="Eye of ender, then redstone, slab, redstone, then three blocks"></td>
+<td><img src="docs/images/recipe_portable.png" alt="Iron ingots in the corners, eye of ender, redstone, nether star and quartz"></td>
+</tr>
+<tr>
+<td align="center">Three blocks and a slab of the same material, two redstone dust, one eye of ender.</td>
+<td align="center">Opens your list from anywhere, as often as you like.</td>
+</tr>
+</table>
 
 You do not have to remember them: the recipe book shows them all as soon as you hold an eye of ender.
 
