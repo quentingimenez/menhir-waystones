@@ -55,17 +55,18 @@ public class WaystoneStorage extends SavedData {
     }
 
     public static WaystoneStorage getServerState(MinecraftServer server) {
-        WaystoneStorage storage = server.getDataStorage().computeIfAbsent(TYPE);
-        storage.setDirty();
-        return storage;
+        return server.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public static WaystoneStorage getServerState(ServerPlayer player) {
         return getServerState(player.level().getServer());
     }
 
+    /** Always saved afterwards: the caller may change it. */
     public static PlayerData getPlayerState(ServerPlayer player) {
-        return getServerState(player).players.computeIfAbsent(player.getUUID(), uuid -> new PlayerData());
+        WaystoneStorage storage = getServerState(player);
+        storage.setDirty();
+        return storage.players.computeIfAbsent(player.getUUID(), uuid -> new PlayerData());
     }
 
     /** By hash. */

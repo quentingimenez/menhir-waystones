@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import lol.sylvie.sswaystones.block.ModBlocks;
+import lol.sylvie.sswaystones.block.WaystoneBlockEntity;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.item.ModItems;
 import lol.sylvie.sswaystones.storage.PlayerData;
@@ -204,6 +205,19 @@ public class SaveGameTest {
         watcher.savedAfter("travel", () -> Teleporter.travel(player, mine));
         watcher.savedAfter("destruction", () -> helper.setBlock(pos, Blocks.AIR));
         helper.assertFalse(storage.getWaystones().containsKey(mine.getHash()), "Still recorded");
+        helper.succeed();
+    }
+
+    // A waystone in a loaded chunk used to have the file written again every time the world was saved
+    @GameTest
+    public void aWaystoneNobodyUsesIsNotSavedAgain(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        helper.setBlock(pos, ModBlocks.WAYSTONE);
+        Fixtures.add(helper, Fixtures.OWNER, "Quiet", pos, DISCOVER);
+        storage.setDirty(false);
+        helper.getBlockEntity(pos, WaystoneBlockEntity.class).tick(helper.getLevel());
+        helper.assertFalse(storage.isDirty(), "Saved without a change");
         helper.succeed();
     }
 
