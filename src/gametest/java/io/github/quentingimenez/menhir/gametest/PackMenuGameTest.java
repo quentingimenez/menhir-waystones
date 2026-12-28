@@ -13,7 +13,6 @@ import io.github.quentingimenez.menhir.gui.SearchGui;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
 import io.github.quentingimenez.menhir.storage.WaystoneStorage;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -32,20 +31,9 @@ public class PackMenuGameTest {
     private static final int LIST_TITLE = 8;
     private static final int SEARCH_TITLE = 60;
 
-    private static ServerPlayer playerWithPack(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        Fixtures.setPack(player, true);
-        return player;
-    }
-
     private static List<String> controls(SimpleGui gui) {
         return IntStream.range(45, 54).mapToObj(slot -> gui.getGuiElement(slot) == null ? "" : model(gui, slot))
                 .toList();
-    }
-
-    private static String model(SimpleGui gui, int slot) {
-        return Objects.requireNonNull(stack(gui, slot).get(DataComponents.ITEM_MODEL)).toString()
-                .replace("menhir:menu/", "");
     }
 
     private static CustomModelData overlay(SimpleGui gui) {

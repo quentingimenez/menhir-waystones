@@ -11,14 +11,24 @@ import net.minecraft.resources.Identifier;
  * anywhere in a window.
  */
 public enum Picture {
-    LIST_CONTROLS("font/menu/controls", 162, 18, 107), //
-    LIST_BUTTON("font/menu/button", 18, 18, 107), //
+    EMPTY_ROW_1("font/menu/controls", 162, 18, 17), //
+    EMPTY_ROW_2("font/menu/controls", 162, 18, 35), //
+    EMPTY_ROW_3("font/menu/controls", 162, 18, 53), //
+    EMPTY_ROW_4("font/menu/controls", 162, 18, 71), //
+    EMPTY_ROW_5("font/menu/controls", 162, 18, 89), //
+    EMPTY_ROW_6("font/menu/controls", 162, 18, 107), //
+    BUTTON_1("font/menu/button", 18, 18, 17), //
+    BUTTON_2("font/menu/button", 18, 18, 35), //
+    BUTTON_3("font/menu/button", 18, 18, 53), //
+    BUTTON_4("font/menu/button", 18, 18, 71), //
+    BUTTON_5("font/menu/button", 18, 18, 89), //
+    BUTTON_6("font/menu/button", 18, 18, 107), //
+    FRAME_1("item/menu/favorite", 18, 18, 17), //
+    FRAME_2("item/menu/favorite", 18, 18, 35), //
+    FRAME_3("item/menu/favorite", 18, 18, 53), //
+    FRAME_4("item/menu/favorite", 18, 18, 71), //
+    FRAME_5("item/menu/favorite", 18, 18, 89), //
     LIST_SEARCH_BAR("font/menu/search_bar", 72, 18, 107), //
-    FAVORITE_1("item/menu/favorite", 18, 18, 17), //
-    FAVORITE_2("item/menu/favorite", 18, 18, 35), //
-    FAVORITE_3("item/menu/favorite", 18, 18, 53), //
-    FAVORITE_4("item/menu/favorite", 18, 18, 71), //
-    FAVORITE_5("item/menu/favorite", 18, 18, 89), //
     SEARCH_WINDOW("font/menu/search_window", 162, 75, 7), //
     SEARCH_BUTTON("font/menu/button", 18, 18, 46), //
     SEARCH_MAGNIFIER("font/menu/magnifier", 15, 16, 20), //
@@ -46,9 +56,19 @@ public enum Picture {
         this.top = top;
     }
 
-    /** The frame of a favorite, for each row of the list. */
-    static Picture favorite(int row) {
-        return values()[FAVORITE_1.ordinal() + row];
+    /** Hides the slots of a row. */
+    static Picture emptyRow(int row) {
+        return values()[EMPTY_ROW_1.ordinal() + row];
+    }
+
+    /** The place of a button, on a row without slots. */
+    static Picture button(int row) {
+        return values()[BUTTON_1.ordinal() + row];
+    }
+
+    /** Around what is chosen, on a row of slots. */
+    static Picture frame(int row) {
+        return values()[FRAME_1.ordinal() + row];
     }
 
     public String getLetter() {

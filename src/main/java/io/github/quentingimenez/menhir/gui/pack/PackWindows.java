@@ -24,6 +24,8 @@ public final class PackWindows {
     private static final int SLOT = 18;
     // The edge of the first slot
     private static final int LEFT = 7;
+    // Where the game writes the titles
+    private static final int TITLE = 8;
 
     private static final int WHITE = 0xFFFFFF;
     private static final int SHADOW = 0xFF3F3F3F;
@@ -32,26 +34,42 @@ public final class PackWindows {
     }
 
     /**
-     * The list of the waystones.
+     * A window whose last rows only have buttons.
      *
-     * @param favorites
-     *            the slots with a frame
-     * @param controls
-     *            the slots with a button
+     * @param firstRow
+     *            the first slot of these rows
+     * @param framed
+     *            the slots with a frame, above them
+     * @param buttons
+     *            the slots with a button, in them
      */
-    public static Component list(ServerPlayer player, String title, Collection<Integer> favorites,
-            Collection<Integer> controls) {
-        DrawnTitle window = new DrawnTitle(8).draw(Picture.LIST_CONTROLS, LEFT);
-        for (int slot : favorites)
-            window.draw(Picture.favorite(slot / ROW), getLeft(slot));
-        for (int slot : controls)
-            if (slot < SEARCH_BAR || slot > SEARCH_BAR_END)
-                window.draw(Picture.LIST_BUTTON, getLeft(slot));
-        if (controls.contains(SEARCH_BAR))
+    public static Component slots(Component title, int size, int firstRow, Collection<Integer> framed,
+            Collection<Integer> buttons) {
+        return drawSlots(size, firstRow, framed, buttons).build(title, TITLE);
+    }
+
+    /** The list of the waystones: the same, with a search bar if its first slot has a button. */
+    public static Component list(ServerPlayer player, Component title, int size, int firstRow,
+            Collection<Integer> framed, Collection<Integer> buttons) {
+        DrawnTitle window = drawSlots(size, firstRow, framed,
+                buttons.stream().filter(slot -> slot < SEARCH_BAR || slot > SEARCH_BAR_END).toList());
+        if (buttons.contains(SEARCH_BAR))
             window.draw(Picture.LIST_SEARCH_BAR, getLeft(SEARCH_BAR)).write(
                     ViewerUtil.translate(player, "gui.menhir.search"), getLeft(SEARCH_BAR) + SLOT,
                     lower(PackFont.SEARCH_BAR).andThen(style -> style.withColor(WHITE).withShadowColor(SHADOW))::apply);
-        return window.write(title, 8, UnaryOperator.identity()).build();
+        return window.build(title, TITLE);
+    }
+
+    private static DrawnTitle drawSlots(int size, int firstRow, Collection<Integer> framed,
+            Collection<Integer> buttons) {
+        DrawnTitle window = new DrawnTitle(TITLE);
+        for (int slot = firstRow; slot < size; slot += ROW)
+            window.draw(Picture.emptyRow(slot / ROW), LEFT);
+        for (int slot : framed)
+            window.draw(Picture.frame(slot / ROW), getLeft(slot));
+        for (int slot : buttons)
+            window.draw(Picture.button(slot / ROW), getLeft(slot));
+        return window;
     }
 
     /** The search, in the window of an anvil. {@link ResultsOverlay} draws the rest. */
@@ -59,7 +77,7 @@ public final class PackWindows {
         return new DrawnTitle(60).draw(Picture.SEARCH_WINDOW, LEFT).draw(Picture.SEARCH_BUTTON, 26)
                 .draw(Picture.SEARCH_BUTTON, 133).draw(Picture.SEARCH_MAGNIFIER, 38).draw(Picture.SEARCH_BACK, 134)
                 .write(ViewerUtil.translate(player, "gui.menhir.search.clear"), 47, lower(PackFont.SEARCH_BUTTONS))
-                .write(ViewerUtil.translate(player, "gui.menhir.search"), 8, UnaryOperator.identity()).build();
+                .write(ViewerUtil.translate(player, "gui.menhir.search"), TITLE, UnaryOperator.identity()).build();
     }
 
     private static int getLeft(int slot) {

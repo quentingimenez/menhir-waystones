@@ -45,15 +45,25 @@ final class DrawnTitle {
         return title;
     }
 
+    /** Ends with words whose width is unknown: they are only translated on their way to the player. */
+    Component build(Component words, int x) {
+        this.moveTo(x);
+        return title.append(words);
+    }
+
     // White leaves the pictures as they are
     private static UnaryOperator<Style> inFont(Identifier font) {
         return style -> style.withFont(new FontDescription.Resource(font)).withColor(WHITE);
     }
 
     private void append(String letters, int x, UnaryOperator<Style> style) {
+        this.moveTo(x);
+        title.append(Component.literal(letters).withStyle(style));
+    }
+
+    private void moveTo(int x) {
         if (x != cursor)
             title.append(Component.literal(PackFont.space(x - cursor)).withStyle(inFont(PackFont.PICTURES)));
-        title.append(Component.literal(letters).withStyle(style));
         this.cursor = x;
     }
 }

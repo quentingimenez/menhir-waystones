@@ -3,6 +3,8 @@
 */
 package io.github.quentingimenez.menhir.gametest;
 
+import eu.pb4.sgui.api.ClickType;
+import eu.pb4.sgui.api.gui.SimpleGui;
 import io.github.quentingimenez.menhir.block.ModBlocks;
 import io.github.quentingimenez.menhir.block.WaystoneStyle;
 import io.github.quentingimenez.menhir.gui.IconChoices;
@@ -13,6 +15,8 @@ import io.github.quentingimenez.menhir.storage.AccessSettings;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
 import io.github.quentingimenez.menhir.storage.WaystoneStorage;
 import io.github.quentingimenez.menhir.util.HashUtil;
+import java.util.UUID;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -26,6 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -223,6 +228,7 @@ public class LookClientTest implements FabricClientGameTest {
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);
         hover(context, 6, 8, 8, "page_middle");
+        photographSettings(context, server);
         photographSearch(context, server, false);
         photographSearch(context, server, true);
         server.runOnServer(minecraft -> {
@@ -234,6 +240,47 @@ public class LookClientTest implements FabricClientGameTest {
         look(server, 5, GROUND, 4.5, 200, -5);
         context.waitTicks(20);
         picture(context, "name_above");
+    }
+
+    // With the pack, and every button there is: an operator in front of the waystone of someone else
+    private static void photographSettings(ClientGameTestContext context, TestServerContext server) {
+        WaystoneRecord other = new WaystoneRecord(Fixtures.OWNER, "Owner", "Village", new BlockPos(60, 70, 60),
+                Level.OVERWORLD, new AccessSettings(), Items.BELL);
+        other.getAccessSettings().setMode(AccessMode.PRIVATE);
+        for (String guest : new String[]{"Alex", "Bob", "Zoe"})
+            other.getAccessSettings().setInvited(new NameAndId(UUID.nameUUIDFromBytes(guest.getBytes()), guest), true);
+        openAsOperator(context, server, player -> {
+            WaystoneStorage.getServerState(player).addWaystone(other);
+            return Menus.openSettings(player, other);
+        });
+        hover(context, 3, 6, 2, "pack_settings");
+        openAsOperator(context, server, player -> {
+            Menus.click(Menus.openSettings(player, other), 12);
+            return Menus.openGui(player);
+        });
+        hover(context, 5, 3, 4, "pack_icons");
+        openAsOperator(context, server, player -> {
+            Menus.click(Menus.openSettings(player, other), 15);
+            return Menus.openGui(player);
+        });
+        hover(context, 6, 8, 5, "pack_players");
+        openAsOperator(context, server, player -> {
+            WaystoneStorage.getServerState(player).destroyWaystone(other);
+            Menus.click(new JavaViewerGui(player, null), 0, ClickType.MOUSE_RIGHT_SHIFT);
+            return Menus.openGui(player);
+        });
+        hover(context, 3, 1, 1, "pack_forget");
+    }
+
+    private static void openAsOperator(ClientGameTestContext context, TestServerContext server,
+            Function<ServerPlayer, SimpleGui> menu) {
+        server.runOnServer(minecraft -> {
+            ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+            Fixtures.setPack(player, true);
+            SimpleGui before = Menus.openGui(player);
+            Fixtures.asOperator(player, () -> check(menu.apply(player) != before, "No menu"));
+        });
+        context.waitTicks(20);
     }
 
     private static void photographSearch(ClientGameTestContext context, TestServerContext server, boolean hasPack) {

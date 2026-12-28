@@ -16,7 +16,18 @@ public enum PackIcon {
     NEXT,
     SETTINGS,
     CLEAR,
-    BACK;
+    BACK,
+    RENAME,
+    NAME_SHOWN,
+    NAME_HIDDEN,
+    DISCOVER,
+    PUBLIC,
+    PRIVATE,
+    PLAYERS,
+    TAKE,
+    SERVER_ON,
+    SERVER_OFF,
+    FORGET;
 
     /** For a button whose picture is a part of the window. */
     public static final Identifier NOTHING = Menhir.id("menu/nothing");

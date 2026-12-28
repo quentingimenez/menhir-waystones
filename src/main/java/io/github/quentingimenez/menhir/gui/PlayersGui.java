@@ -6,6 +6,7 @@ package io.github.quentingimenez.menhir.gui;
 import static io.github.quentingimenez.menhir.gui.Buttons.line;
 
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
+import io.github.quentingimenez.menhir.gui.pack.PackIcon;
 import io.github.quentingimenez.menhir.storage.AccessSettings;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
 import io.github.quentingimenez.menhir.storage.WaystoneStorage;
@@ -34,9 +35,10 @@ class PlayersGui extends PagedGui {
 
     @Override
     protected void updateMenu() {
-        this.setTitle(Component.translatable("gui.menhir.players"));
-        this.showPage(choices, this::playerButton);
-        this.setSlot(BACK, Buttons.back(this::close));
+        List<NameAndId> page = this.showPage(choices, this::playerButton);
+        this.setSlot(BACK, this.draw(PackIcon.BACK, Buttons.back(this::close)));
+        this.showPageTitle(Component.translatable("gui.menhir.players"), page,
+                target -> waystone.getAccessSettings().isInvited(target.id()));
     }
 
     private GuiElementBuilder playerButton(NameAndId target) {
@@ -47,7 +49,7 @@ class PlayersGui extends PagedGui {
         return Buttons
                 .button(Buttons.head(target.id()), name,
                         line(invited ? "gui.menhir.players.allowed" : "gui.menhir.players.denied"))
-                .glow(invited).setCallback(editing(waystone, () -> {
+                .glow(!hasPack && invited).setCallback(editing(waystone, () -> {
                     waystone.setInvited(WaystoneStorage.getServerState(player), target, !access.isInvited(target.id()));
                     this.saveAndUpdate();
                 }));

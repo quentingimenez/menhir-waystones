@@ -11,7 +11,6 @@ import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import io.github.quentingimenez.menhir.gui.pack.PackIcon;
 import io.github.quentingimenez.menhir.gui.pack.PackWindows;
-import io.github.quentingimenez.menhir.item.ItemModels;
 import io.github.quentingimenez.menhir.storage.PlayerData;
 import io.github.quentingimenez.menhir.storage.SortOrder;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
@@ -19,7 +18,6 @@ import io.github.quentingimenez.menhir.storage.WaystoneStorage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -44,7 +42,6 @@ public class JavaViewerGui extends PagedGui {
     private final @Nullable WaystoneRecord waystone;
     private final PlayerData data;
     private final WaystoneButtons buttons;
-    private final boolean hasPack;
     private @Nullable ResourceKey<Level> dimension = null;
 
     /**
@@ -56,7 +53,6 @@ public class JavaViewerGui extends PagedGui {
         this.waystone = waystone;
         this.data = WaystoneStorage.getPlayerState(player);
         this.buttons = new WaystoneButtons(player, waystone, this::updateMenu);
-        this.hasPack = ItemModels.areSeen(player.connection.getPacketContext());
         this.updateMenu();
     }
 
@@ -89,21 +85,14 @@ public class JavaViewerGui extends PagedGui {
                                     line("gui.menhir.settings.description")))
                     .setCallback(editing(waystone, () -> new SettingsGui(player, waystone).open())));
 
-        // Sends the whole window: what is drawn after it would blink
-        String title = this.withPageNumber(waystone == null ? "Waystones" : waystone.getWaystoneName());
-        this.setTitle(hasPack ? this.drawWindow(title, page) : Component.literal(title));
+        this.showPageTitle(
+                Component.literal(this.withPageNumber(waystone == null ? "Waystones" : waystone.getWaystoneName())),
+                page, buttons::isFavorite);
     }
 
-    private Component drawWindow(String title, List<WaystoneRecord> page) {
-        List<Integer> favorites = IntStream.range(0, page.size()).filter(slot -> buttons.isFavorite(page.get(slot)))
-                .boxed().toList();
-        List<Integer> controls = IntStream.range(SORT, this.getSize()).filter(slot -> this.getGuiElement(slot) != null)
-                .boxed().toList();
-        return PackWindows.list(player, title, favorites, controls);
-    }
-
-    private GuiElementBuilder draw(PackIcon icon, GuiElementBuilder button) {
-        return hasPack ? button.model(icon.getId()) : button;
+    @Override
+    protected Component drawWindow(Component title, int firstRow, List<Integer> framed, List<Integer> buttons) {
+        return PackWindows.list(player, title, this.getSize(), firstRow, framed, buttons);
     }
 
     private void showSearch() {
@@ -116,31 +105,14 @@ public class JavaViewerGui extends PagedGui {
             this.setSlot(slot, search.model(PackIcon.NOTHING));
     }
 
-    // With the pack, the window has no slot where there is no button
     @Override
-    protected void clearControls(int firstSlot) {
-        if (!hasPack) {
-            super.clearControls(firstSlot);
-            return;
-        }
-        for (int slot = firstSlot; slot < this.getSize(); slot++)
-            this.clearSlot(slot);
+    protected int getPreviousSlot() {
+        return hasPack ? PACK_PREVIOUS : super.getPreviousSlot();
     }
 
     @Override
-    protected void showPrevious(GuiElementBuilder button) {
-        if (hasPack)
-            this.setSlot(PACK_PREVIOUS, this.draw(PackIcon.PREVIOUS, button));
-        else
-            super.showPrevious(button);
-    }
-
-    @Override
-    protected void showNext(GuiElementBuilder button) {
-        if (hasPack)
-            this.setSlot(PACK_NEXT, this.draw(PackIcon.NEXT, button));
-        else
-            super.showNext(button);
+    protected int getNextSlot() {
+        return hasPack ? PACK_NEXT : super.getNextSlot();
     }
 
     private GuiElementBuilder waystoneButton(WaystoneRecord record) {

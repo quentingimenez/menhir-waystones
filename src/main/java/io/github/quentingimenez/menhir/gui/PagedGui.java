@@ -4,8 +4,11 @@
 package io.github.quentingimenez.menhir.gui;
 
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
+import io.github.quentingimenez.menhir.gui.pack.PackIcon;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
@@ -51,28 +54,36 @@ abstract class PagedGui extends WaystoneGui {
                 this.clearSlot(slot);
         }
 
-        this.clearControls(ITEMS_PER_PAGE);
+        this.clearButtons(ITEMS_PER_PAGE);
         if (page > 0)
-            this.showPrevious(pageButton("gui.menhir.page_previous", page - 1, BannerPatterns.DIAGONAL_LEFT,
-                    BannerPatterns.DIAGONAL_LEFT_MIRROR));
+            this.setSlot(this.getPreviousSlot(), this.draw(PackIcon.PREVIOUS, pageButton("gui.menhir.page_previous",
+                    page - 1, BannerPatterns.DIAGONAL_LEFT, BannerPatterns.DIAGONAL_LEFT_MIRROR)));
         if (page < pageCount - 1)
-            this.showNext(pageButton("gui.menhir.page_next", page + 1, BannerPatterns.DIAGONAL_RIGHT,
-                    BannerPatterns.DIAGONAL_RIGHT_MIRROR));
+            this.setSlot(this.getNextSlot(), this.draw(PackIcon.NEXT, pageButton("gui.menhir.page_next", page + 1,
+                    BannerPatterns.DIAGONAL_RIGHT, BannerPatterns.DIAGONAL_RIGHT_MIRROR)));
         int start = page * ITEMS_PER_PAGE;
         return items.subList(start, Math.min(start + ITEMS_PER_PAGE, items.size()));
     }
 
-    /** Removes every button below the list. */
-    protected void clearControls(int firstSlot) {
-        this.fillBackground(firstSlot);
+    /**
+     * Once every button is there.
+     *
+     * @param page
+     *            what is on the current page
+     * @param framed
+     *            which of them have a frame
+     */
+    protected <T> void showPageTitle(Component title, List<T> page, Predicate<T> framed) {
+        this.showTitle(title, ITEMS_PER_PAGE,
+                IntStream.range(0, page.size()).filter(slot -> framed.test(page.get(slot))).boxed().toList());
     }
 
-    protected void showPrevious(GuiElementBuilder button) {
-        this.setSlot(PREVIOUS, button);
+    protected int getPreviousSlot() {
+        return PREVIOUS;
     }
 
-    protected void showNext(GuiElementBuilder button) {
-        this.setSlot(NEXT, button);
+    protected int getNextSlot() {
+        return NEXT;
     }
 
     protected String withPageNumber(String title) {

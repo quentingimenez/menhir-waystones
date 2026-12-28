@@ -7,6 +7,7 @@ import static io.github.quentingimenez.menhir.gui.Buttons.button;
 import static io.github.quentingimenez.menhir.gui.Buttons.line;
 
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
+import io.github.quentingimenez.menhir.gui.pack.PackIcon;
 import io.github.quentingimenez.menhir.storage.AccessMode;
 import io.github.quentingimenez.menhir.storage.AccessSettings;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
@@ -40,28 +41,29 @@ class SettingsGui extends WaystoneGui {
 
     @Override
     protected void updateMenu() {
-        this.setTitle(Component.translatable("gui.menhir.settings.title", waystone.getWaystoneName()));
-        this.fillBackground(0);
+        this.clearButtons(0);
         this.addAppearanceControls();
         this.addAccessControls();
         this.addOperatorControls();
-        this.setSlot(BACK, Buttons.back(() -> new JavaViewerGui(player, waystone).open()));
+        this.setSlot(BACK, this.draw(PackIcon.BACK, Buttons.back(() -> new JavaViewerGui(player, waystone).open())));
+        this.showTitle(Component.translatable("gui.menhir.settings.title", waystone.getWaystoneName()), 0, List.of());
     }
 
     private void addAppearanceControls() {
-        this.setSlot(NAME, button(Items.NAME_TAG, "gui.menhir.change_name", ChatFormatting.YELLOW)
-                .setCallback(editing(waystone, () -> {
-                    this.close();
-                    RenameDialog.open(player, waystone);
-                })));
-        this.setSlot(
-                SHOW_NAME, Buttons
-                        .toggle(Items.OAK_SIGN, waystone.isNameShown(), "gui.menhir.show_name.on",
-                                "gui.menhir.show_name.off", line("gui.menhir.change"))
+        this.setSlot(NAME,
+                this.draw(PackIcon.RENAME, button(Items.NAME_TAG, "gui.menhir.change_name", ChatFormatting.YELLOW))
                         .setCallback(editing(waystone, () -> {
-                            waystone.setNameShown(!waystone.isNameShown());
-                            this.saveAndUpdate();
+                            this.close();
+                            RenameDialog.open(player, waystone);
                         })));
+        this.setSlot(SHOW_NAME, this
+                .draw(waystone.isNameShown() ? PackIcon.NAME_SHOWN : PackIcon.NAME_HIDDEN,
+                        Buttons.toggle(Items.OAK_SIGN, waystone.isNameShown(), "gui.menhir.show_name.on",
+                                "gui.menhir.show_name.off", line("gui.menhir.change")))
+                .setCallback(editing(waystone, () -> {
+                    waystone.setNameShown(!waystone.isNameShown());
+                    this.saveAndUpdate();
+                })));
         this.setSlot(ICON, button(Buttons.icon(waystone), "gui.menhir.change_icon", ChatFormatting.YELLOW)
                 .setCallback(editing(waystone, () -> new IconGui(player, waystone).open())));
     }
@@ -69,16 +71,22 @@ class SettingsGui extends WaystoneGui {
     private void addAccessControls() {
         AccessSettings access = waystone.getAccessSettings();
         boolean publicAllowed = WaystonePermission.CREATE_GLOBAL.isGrantedTo(player);
-        this.setSlot(ACCESS, accessButton(access, publicAllowed).setCallback(editing(waystone, () -> {
+        PackIcon icon = switch (access.getMode()) {
+            case DISCOVER -> PackIcon.DISCOVER;
+            case PUBLIC -> PackIcon.PUBLIC;
+            case PRIVATE -> PackIcon.PRIVATE;
+        };
+        this.setSlot(ACCESS, this.draw(icon, accessButton(access, publicAllowed)).setCallback(editing(waystone, () -> {
             access.setMode(access.getMode().next(publicAllowed));
             this.saveAndUpdate();
         })));
 
         if (access.getMode() == AccessMode.PRIVATE)
-            this.setSlot(PLAYERS,
-                    button(Items.PLAYER_HEAD, "gui.menhir.players", ChatFormatting.YELLOW,
-                            line("gui.menhir.players.count", access.getInvited().size()))
-                            .setCallback(editing(waystone, () -> new PlayersGui(player, waystone).open())));
+            this.setSlot(PLAYERS, this
+                    .draw(PackIcon.PLAYERS,
+                            button(Items.PLAYER_HEAD, "gui.menhir.players", ChatFormatting.YELLOW,
+                                    line("gui.menhir.players.count", access.getInvited().size())))
+                    .setCallback(editing(waystone, () -> new PlayersGui(player, waystone).open())));
     }
 
     private static GuiElementBuilder accessButton(AccessSettings access, boolean publicAllowed) {
@@ -101,22 +109,26 @@ class SettingsGui extends WaystoneGui {
 
     private void addOperatorControls() {
         if (WaystonePermission.MANAGER.isGrantedTo(player) && !waystone.isOwner(player))
-            this.setSlot(TAKE, button(Items.GOLDEN_HELMET, "gui.menhir.steal_waystone", ChatFormatting.RED,
-                    line("gui.menhir.steal_waystone.description")).setCallback(editing(waystone, () -> {
+            this.setSlot(TAKE, this
+                    .draw(PackIcon.TAKE,
+                            button(Items.GOLDEN_HELMET, "gui.menhir.steal_waystone", ChatFormatting.RED,
+                                    line("gui.menhir.steal_waystone.description")))
+                    .setCallback(editing(waystone, () -> {
                         waystone.setOwner(player);
                         this.saveAndUpdate();
                     })));
 
         if (WaystonePermission.CREATE_SERVER.isGrantedTo(player)) {
             AccessSettings access = waystone.getAccessSettings();
-            this.setSlot(SERVER,
-                    Buttons.toggle(Items.COMMAND_BLOCK, access.isServerOwned(), "gui.menhir.server_owned.on",
-                            "gui.menhir.server_owned.off", line("gui.menhir.server_owned.description"))
-                            .setCallback(editing(waystone, () -> {
-                                if (WaystonePermission.CREATE_SERVER.isGrantedTo(player))
-                                    access.setServerOwned(!access.isServerOwned());
-                                this.saveAndUpdate();
-                            })));
+            this.setSlot(SERVER, this
+                    .draw(access.isServerOwned() ? PackIcon.SERVER_ON : PackIcon.SERVER_OFF,
+                            Buttons.toggle(Items.COMMAND_BLOCK, access.isServerOwned(), "gui.menhir.server_owned.on",
+                                    "gui.menhir.server_owned.off", line("gui.menhir.server_owned.description")))
+                    .setCallback(editing(waystone, () -> {
+                        if (WaystonePermission.CREATE_SERVER.isGrantedTo(player))
+                            access.setServerOwned(!access.isServerOwned());
+                        this.saveAndUpdate();
+                    })));
         }
     }
 }

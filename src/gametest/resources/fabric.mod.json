@@ -22,6 +22,7 @@
       "io.github.quentingimenez.menhir.gametest.MiningGameTest",
       "io.github.quentingimenez.menhir.gametest.MultiplayerGameTest",
       "io.github.quentingimenez.menhir.gametest.PackMenuGameTest",
+      "io.github.quentingimenez.menhir.gametest.PackSettingsGameTest",
       "io.github.quentingimenez.menhir.gametest.RegistryGameTest",
       "io.github.quentingimenez.menhir.gametest.SaveGameTest",
       "io.github.quentingimenez.menhir.gametest.SearchGameTest",

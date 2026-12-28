@@ -10,7 +10,9 @@ import io.github.quentingimenez.menhir.gui.JavaViewerGui;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.IntStream;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.chat.Component;
@@ -38,6 +40,18 @@ final class Menus {
 
     static ItemStack stack(SimpleGui gui, int slot) {
         return gui.getGuiElement(slot).getItemStack();
+    }
+
+    static ServerPlayer playerWithPack(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Fixtures.setPack(player, true);
+        return player;
+    }
+
+    /** The picture of a button: ours without its folder. */
+    static String model(SimpleGui gui, int slot) {
+        return Objects.requireNonNull(stack(gui, slot).get(DataComponents.ITEM_MODEL)).toString()
+                .replace("menhir:menu/", "");
     }
 
     static List<String> tooltip(GameTestHelper helper, ServerPlayer player, ItemStack stack) {

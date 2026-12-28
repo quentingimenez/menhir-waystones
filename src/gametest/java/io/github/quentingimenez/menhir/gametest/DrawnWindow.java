@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 /** Reads a title like the game does, from the files of the pack: what is drawn, and where in the window. */
 final class DrawnWindow {
@@ -33,6 +34,8 @@ final class DrawnWindow {
     private final List<Piece> pieces = new ArrayList<>();
     private final GameLetters letters = new GameLetters();
     private int x;
+    // Null after a picture
+    private @Nullable Identifier lastWords;
 
     /** A picture or some words, with their upper left corner. */
     record Piece(String content, int x, int y) {
@@ -59,12 +62,16 @@ final class DrawnWindow {
         if (font.equals(PackFont.PICTURES)) {
             JsonArray providers = readFont(font);
             text.chars().forEach(letter -> this.draw(providers, Character.toString(letter)));
+            this.lastWords = null;
             return;
         }
         int ascent = font.getNamespace().equals("minecraft")
                 ? 7
                 : readFont(font).get(1).getAsJsonObject().get("ascent").getAsInt();
-        pieces.add(new Piece(text, x, LINE - ascent));
+        // A name inside a translation comes apart
+        Piece start = font.equals(lastWords) ? pieces.removeLast() : new Piece("", x, LINE - ascent);
+        pieces.add(new Piece(start.content() + text, start.x(), start.y()));
+        this.lastWords = font;
         this.x += text.codePoints().map(letter -> letter == ' ' ? SPACE : letters.find(letter).width()).sum();
     }
 

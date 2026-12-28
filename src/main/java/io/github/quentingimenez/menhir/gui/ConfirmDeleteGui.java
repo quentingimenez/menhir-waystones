@@ -7,7 +7,9 @@ import static io.github.quentingimenez.menhir.gui.Buttons.action;
 import static io.github.quentingimenez.menhir.gui.Buttons.button;
 import static io.github.quentingimenez.menhir.gui.Buttons.line;
 
+import io.github.quentingimenez.menhir.gui.pack.PackIcon;
 import io.github.quentingimenez.menhir.storage.WaystoneRecord;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,15 +38,15 @@ class ConfirmDeleteGui extends WaystoneGui {
 
     @Override
     protected void updateMenu() {
-        this.setTitle(Component.translatable("gui.menhir.forget_waystone", target.getWaystoneName()));
-        this.fillBackground(0);
-        this.setSlot(DELETE, button(Items.LAVA_BUCKET, "gui.menhir.forget.confirm", ChatFormatting.RED,
-                line("gui.menhir.forget.description")).setCallback(action(() -> {
+        this.clearButtons(0);
+        this.setSlot(DELETE, this.draw(PackIcon.FORGET, button(Items.LAVA_BUCKET, "gui.menhir.forget.confirm",
+                ChatFormatting.RED, line("gui.menhir.forget.description"))).setCallback(action(() -> {
                     target.forget(player);
                     this.close();
                 })));
-        this.setSlot(CANCEL,
-                button(Items.OAK_DOOR, "gui.cancel", ChatFormatting.GREEN).setCallback(action(this::close)));
+        this.setSlot(CANCEL, this.draw(PackIcon.BACK, button(Items.OAK_DOOR, "gui.cancel", ChatFormatting.GREEN))
+                .setCallback(action(this::close)));
+        this.showTitle(Component.translatable("gui.menhir.forget_waystone", target.getWaystoneName()), 0, List.of());
     }
 
     @Override
