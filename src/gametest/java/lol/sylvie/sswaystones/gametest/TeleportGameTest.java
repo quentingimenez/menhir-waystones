@@ -25,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 
 public class TeleportGameTest {
@@ -204,6 +205,30 @@ public class TeleportGameTest {
                 () -> Teleporter.travel(traveller(helper), record));
         helper.assertBlockPresent(Blocks.STONE, WAYSTONE.above(2));
         helper.assertBlockPresent(Blocks.AIR, WAYSTONE.above(3));
+        helper.succeed();
+    }
+
+    @GameTest
+    public void waystonesAboveStay(GameTestHelper helper) {
+        for (boolean safe : new boolean[]{true, false}) {
+            for (int gap = 0; gap <= 1; gap++) {
+                WaystoneStorage storage = Fixtures.emptyStorage(helper);
+                WaystoneRecord record = walledIn(helper);
+                BlockPos above = WAYSTONE.above(2 + gap);
+                helper.setBlock(above, Fixtures.WAYSTONE_BLOCK);
+                helper.setBlock(above.above(), Fixtures.WAYSTONE_BLOCK.defaultBlockState().setValue(WaystoneBlock.HALF,
+                        DoubleBlockHalf.UPPER));
+                WaystoneRecord other = Fixtures.add(helper, Fixtures.OWNER, "Above", above, DISCOVER);
+                ServerPlayer player = traveller(helper);
+
+                Fixtures.configured(config -> config.safeTeleport = safe, () -> Teleporter.travel(player, record));
+                helper.assertBlockPresent(Fixtures.WAYSTONE_BLOCK, above);
+                helper.assertBlockPresent(Fixtures.WAYSTONE_BLOCK, above.above());
+                helper.assertTrue(storage.getWaystone(other.getHash()) == other, "Record lost");
+                helper.assertTrue(isAt(helper, player.position(), above.above(2)), "Not above both");
+                helper.setBlock(above, Blocks.AIR);
+            }
+        }
         helper.succeed();
     }
 

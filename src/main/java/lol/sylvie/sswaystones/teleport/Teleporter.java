@@ -157,13 +157,19 @@ public final class Teleporter {
         if (arrival != null)
             return arrival;
 
-        // On top when there is no room around
+        // On top when there is no room around, also of the waystones above: they may belong to others
         BlockPos top = pos.above(2);
+        while (isWaystone(level, top) || isWaystone(level, top.above()))
+            top = top.above();
         if (config.safeTeleport) {
             clear(level, top);
             clear(level, top.above());
         }
         return new Arrival(Vec3.atBottomCenterOf(top), ArrivalSearch.yaw(front.getUnitVec3i()));
+    }
+
+    private static boolean isWaystone(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof WaystoneBlock;
     }
 
     private static void buildPlatform(ServerLevel level, BlockPos centre) {
