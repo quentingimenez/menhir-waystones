@@ -1,4 +1,4 @@
-# Java 25: targetJavaVersion of build.gradle. Gradle comes from the wrapper.
+# Java 25: options.release of build.gradle. Gradle comes from the wrapper.
 # Xvfb, Mesa and xdotool run a real game client without a screen, to check how the blocks look.
 FROM eclipse-temurin:25-jdk-noble
 RUN ln -s /opt/java/openjdk/bin/* /usr/local/bin/ \
