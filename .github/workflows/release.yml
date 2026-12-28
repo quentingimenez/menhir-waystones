@@ -1,6 +1,6 @@
 name: Release
 
-# To release: raise mod_version in gradle.properties, push it to main, then push the tag v<mod_version>.
+# To release: raise mod_version in gradle.properties, merge it to main, then push the tag v<mod_version>.
 on:
   push:
     tags: ["v*"]

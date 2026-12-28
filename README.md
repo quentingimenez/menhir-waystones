@@ -17,6 +17,23 @@ Waystones for Minecraft servers. Nothing to install for the players: Java, Bedro
 
 </div>
 
+**Contents**
+
+- For players
+  - [Three steps](#three-steps)
+  - [All your places in one list](#all-your-places-in-one-list)
+  - [Fifteen looks](#fifteen-looks)
+  - [Make one](#make-one)
+  - [Yours, the way you like it](#yours-the-way-you-like-it)
+  - [On PlayStation, Xbox, Switch or a phone](#on-playstation-xbox-switch-or-a-phone)
+- [For server owners](#for-server-owners)
+  - [Resource pack](#resource-pack)
+  - [Options](#options)
+  - [Commands](#commands)
+  - [Permissions](#permissions)
+- [For developers](#for-developers)
+- [Credits and license](#credits-and-license)
+
 ## Three steps
 
 | 1. Find one, or build one | 2. Touch it | 3. Travel |
@@ -25,8 +42,6 @@ Waystones for Minecraft servers. Nothing to install for the players: Java, Bedro
 
 No waiting, no loading text: you arrive in front of the stone. Your mount and the animals you lead on a leash come along.
 
-<img src="docs/images/travel.jpg" alt="A rider and a sheep on a leash, just arrived in front of a waystone" width="100%">
-
 ## All your places in one list
 
 <img src="docs/images/menu.jpg" alt="The list of waystones, with the distance and direction of the one under the mouse" width="100%">
@@ -34,7 +49,8 @@ No waiting, no loading text: you arrive in front of the stone. Your mount and th
 - **Know where you go**: every waystone tells its dimension, how far it is, which way, and what the travel costs.
 - **Find it fast**: write a part of its name and the list follows each letter, whatever the capitals and accents. Right
   click to keep your favorites first, sort by name, distance or last use, show one dimension only.
-- **Want more?** Press the key to swap hands (F) for the exact coordinates, the biome and the owner.
+- **Want more?** Press the key to swap hands (F) for the exact coordinates, the biome and the owner. Shift + right
+  click forgets a waystone: touch it again to get it back.
 
 <img src="docs/images/search.jpg" alt="The search: five waystones have the letter m in their names, the favorite one comes first" width="100%">
 
@@ -192,7 +208,7 @@ Java 25, Fabric with Mojang names, [Polymer](https://github.com/Patbox/polymer) 
 | `./gradlew runClientGameTest` | Plays in a real client and takes pictures, those of this page included. Needs a screen |
 
 GitHub runs `verify` on every pull request and every push to `main`. To publish a version, raise `mod_version` in
-`gradle.properties`, push it, then push the tag `v<mod_version>`: the jar is released once `verify` passes on it.
+`gradle.properties`, merge it, then push the tag `v<mod_version>`: the jar is released once `verify` passes on it.
 
 The texts are in `src/main/resources/data/menhir/lang` (`data`, not `assets`: the server translates them for each player).
 English and French are complete, Russian and Traditional Chinese are not.
