@@ -6,30 +6,47 @@ package lol.sylvie.sswaystones.storage;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.*;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.util.NameGenerator;
-import lol.sylvie.sswaystones.util.WaystonePermissions;
+import lol.sylvie.sswaystones.util.WaystonePermission;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.world.level.storage.SavedDataStorage;
+import org.jetbrains.annotations.Nullable;
 
+/** The waystones of the world and what each player knows about them, saved with the world. */
 public class WaystoneStorage extends SavedData {
-    public HashMap<String, WaystoneRecord> waystones;
-    public HashMap<UUID, PlayerData> players;
+    public static final Codec<WaystoneStorage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.unboundedMap(Codec.STRING, WaystoneRecord.CODEC).fieldOf("waystones")
+                    .forGetter(WaystoneStorage::getWaystones),
+            Codec.unboundedMap(UUIDUtil.AUTHLIB_CODEC, PlayerData.CODEC).fieldOf("players")
+                    .forGetter(WaystoneStorage::getPlayers))
+            .apply(instance, WaystoneStorage::new));
+    public static final SavedDataType<WaystoneStorage> TYPE = new SavedDataType<>(Waystones.id("waystones"),
+            WaystoneStorage::new, CODEC, null);
+
+    private final Map<String, WaystoneRecord> waystones;
+    private final Map<UUID, PlayerData> players;
+    // Not saved: operators have to ask again after a restart
+    private final Set<UUID> shownAll = new HashSet<>();
 
     public WaystoneStorage() {
-        this(new HashMap<>(), new HashMap<>());
+        this(Map.of(), Map.of());
     }
 
     public WaystoneStorage(Map<String, WaystoneRecord> waystones, Map<UUID, PlayerData> players) {
@@ -37,51 +54,39 @@ public class WaystoneStorage extends SavedData {
         this.players = new HashMap<>(players);
     }
 
-    public static final Codec<WaystoneStorage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(Codec.STRING, WaystoneRecord.CODEC).fieldOf("waystones")
-                    .forGetter(WaystoneStorage::getWaystones),
-            Codec.unboundedMap(UUIDUtil.AUTHLIB_CODEC, PlayerData.CODEC).fieldOf("players")
-                    .forGetter(WaystoneStorage::getPlayers))
-            .apply(instance, WaystoneStorage::new));
-
-    private static final SavedDataType<WaystoneStorage> TYPE = new SavedDataType<>(Waystones.id("waystones"),
-            WaystoneStorage::new, CODEC, null);
-
-    public Map<String, WaystoneRecord> getWaystones() {
-        return waystones;
-    }
-
-    public Map<UUID, PlayerData> getPlayers() {
-        return players;
-    }
-
     public static WaystoneStorage getServerState(MinecraftServer server) {
-        SavedDataStorage persistentStateManager = server.getDataStorage();
-        WaystoneStorage state = persistentStateManager.computeIfAbsent(TYPE);
+        WaystoneStorage storage = server.getDataStorage().computeIfAbsent(TYPE);
+        storage.setDirty();
+        return storage;
+    }
 
-        state.setDirty();
-
-        return state;
+    public static WaystoneStorage getServerState(ServerPlayer player) {
+        return getServerState(player.level().getServer());
     }
 
     public static PlayerData getPlayerState(ServerPlayer player) {
-        WaystoneStorage serverState = getServerState(Objects.requireNonNull(player.level().getServer()));
-
-        return serverState.players.computeIfAbsent(player.getUUID(), uuid -> new PlayerData());
+        return getServerState(player).players.computeIfAbsent(player.getUUID(), uuid -> new PlayerData());
     }
 
-    // Utility functions
-    public WaystoneRecord getWaystone(String hash) {
-        return this.waystones.get(hash);
+    /** By hash. */
+    public Map<String, WaystoneRecord> getWaystones() {
+        return Collections.unmodifiableMap(waystones);
     }
 
-    public List<WaystoneRecord> getAccessibleWaystones(ServerPlayer player, WaystoneRecord record) {
-        PlayerData data = this.players.computeIfAbsent(player.getUUID(), uuid -> new PlayerData());
+    public Map<UUID, PlayerData> getPlayers() {
+        return Collections.unmodifiableMap(players);
+    }
+
+    public @Nullable WaystoneRecord getWaystone(String hash) {
+        return waystones.get(hash);
+    }
+
+    /** What the player may travel to, in the order they chose. */
+    public List<WaystoneRecord> getAccessibleWaystones(ServerPlayer player, @Nullable WaystoneRecord except) {
+        PlayerData data = getPlayerState(player);
         Comparator<SortOrder.Entry> order = data.getSortOrder().comparator();
-        return this.waystones.values().stream()
-                .filter(waystone -> waystone.canPlayerAccess(player) && waystone != record).sorted((first,
-                        second) -> order.compare(sortEntry(player, data, first), sortEntry(player, data, second)))
-                .toList();
+        return waystones.values().stream().filter(record -> record != except && record.canPlayerAccess(player))
+                .sorted(Comparator.comparing(record -> sortEntry(player, data, record), order)).toList();
     }
 
     private static SortOrder.Entry sortEntry(ServerPlayer player, PlayerData data, WaystoneRecord record) {
@@ -89,11 +94,10 @@ public class WaystoneStorage extends SavedData {
                 data.isFavorite(record.getHash()), record.getDistance(player), data.getLastUsed(record.getHash()));
     }
 
-    // Players the owner can pick: the ones already invited, the ones online and the
-    // ones who used a waystone before
+    /** Players the owner can pick: already invited, online, or who used a waystone before. */
     public List<NameAndId> getInvitablePlayers(MinecraftServer server, WaystoneRecord record) {
         Map<UUID, NameAndId> choices = new HashMap<>();
-        for (UUID known : this.players.keySet())
+        for (UUID known : players.keySet())
             server.services().nameToIdCache().get(known).ifPresent(player -> choices.put(known, player));
         for (ServerPlayer online : server.getPlayerList().getPlayers())
             choices.put(online.getUUID(), online.nameAndId());
@@ -105,49 +109,56 @@ public class WaystoneStorage extends SavedData {
                 .toList();
     }
 
-    // Create a waystone
-    public WaystoneRecord createWaystone(BlockPos pos, Level world, ServerPlayer player) {
-        if (!WaystonePermissions.checkOrLevel(player, WaystonePermissions.CREATE_PLACE, PermissionLevel.ALL)) {
+    /** A new waystone for the player, or nothing after telling them why. */
+    public @Nullable WaystoneRecord createWaystone(BlockPos pos, Level world, ServerPlayer player) {
+        if (!WaystonePermission.CREATE_PLACE.isGrantedTo(player)) {
             player.sendSystemMessage(
                     Component.translatable("error.sswaystones.no_create_permission").withStyle(ChatFormatting.RED));
             return null;
         }
-
-        int waystoneLimit = Waystones.configuration.getInstance().waystoneLimit;
-        int waystoneCount = (int) waystones.values().stream()
-                .filter(w -> w.getOwnerUUID().equals(player.getUUID()) && !w.getAccessSettings().isServerOwned())
-                .count();
-        if (waystoneLimit != 0 && waystoneCount >= waystoneLimit && !WaystonePermissions.checkOrLevel(player,
-                WaystonePermissions.MANAGER_NO_LIMIT, PermissionLevel.ADMINS)) {
+        if (this.hasReachedLimit(player)) {
             player.sendSystemMessage(
                     Component.translatable("error.sswaystones.reached_limit").withStyle(ChatFormatting.RED));
             return null;
         }
 
         WaystoneRecord record = new WaystoneRecord(player.getUUID(), player.getName().getString(),
-                NameGenerator.generateName(), pos, world.dimension(), new WaystoneRecord.AccessSettings(),
-                Items.PLAYER_HEAD);
-        String hash = record.getHash();
-        this.waystones.put(hash, record);
-
-        getPlayerState(player).discover(hash);
-
+                NameGenerator.generateName(), pos, world.dimension(), new AccessSettings(), null);
+        this.addWaystone(record);
+        getPlayerState(player).discover(record.getHash());
         return record;
     }
 
-    // Make all players forget about waystone
-    public void amnesiaWaystone(WaystoneRecord record) {
-        String hash = record.getHash();
-
-        for (PlayerData playerData : this.players.values()) {
-            playerData.forget(hash);
-        }
+    private boolean hasReachedLimit(ServerPlayer player) {
+        int limit = Waystones.config().waystoneLimit;
+        if (limit == 0 || WaystonePermission.MANAGER_NO_LIMIT.isGrantedTo(player))
+            return false;
+        return waystones.values().stream()
+                .filter(record -> record.isOwner(player) && !record.getAccessSettings().isServerOwned())
+                .count() >= limit;
     }
 
-    // Remove all traces of waystone
-    public void destroyWaystone(WaystoneRecord record) {
-        amnesiaWaystone(record);
+    public void addWaystone(WaystoneRecord record) {
+        waystones.put(record.getHash(), record);
+        this.setDirty();
+    }
 
-        this.waystones.remove(record.getHash());
+    /** Removes the waystone, also from what the players know. */
+    public void destroyWaystone(WaystoneRecord record) {
+        players.values().forEach(player -> player.forget(record.getHash()));
+        waystones.remove(record.getHash());
+        this.setDirty();
+    }
+
+    /** Whether the player sees every waystone, even private ones. */
+    public boolean isShownAll(ServerPlayer player) {
+        return shownAll.contains(player.getUUID()) && WaystonePermission.SHOW_ALL.isGrantedTo(player);
+    }
+
+    /** Whether it is now active. */
+    public boolean toggleShowAll(ServerPlayer player) {
+        if (shownAll.remove(player.getUUID()))
+            return false;
+        return shownAll.add(player.getUUID());
     }
 }

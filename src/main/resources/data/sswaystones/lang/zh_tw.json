@@ -25,7 +25,6 @@
   "command.sswaystones.config_set_success": "已將 %s 設為 %s！",
   "command.sswaystones.config_not_found": "找不到選項。",
   "command.sswaystones.config_set_invalid_type": "設定值型別無效。",
-  "config.sswaystones.no_description": "未提供描述",
   "config.sswaystones.xp_cost": "使用傳送石碑消耗的經驗等級。(0 為停用)",
   "config.sswaystones.cross_dimension_xp_cost": "跨維度使用傳送石碑消耗的經驗等級。(0 為停用)",
   "config.sswaystones.paranoid_teleport": "啟用數個檢查，以確保傳送石碑在啟用時沒有被陷阱困住。",

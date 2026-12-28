@@ -26,12 +26,9 @@ import net.minecraft.server.dialog.action.CustomAll;
 import net.minecraft.server.dialog.input.TextInput;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * Asks for the name of a waystone in a window of the game, with a real text
- * field.
- */
+/** Asks for the name of a waystone in a window of the game, with a real text field. */
 public final class RenameDialog {
-    public static final Identifier ACTION = Identifier.fromNamespaceAndPath(Waystones.MOD_ID, "rename");
+    public static final Identifier ACTION = Waystones.id("rename");
     public static final String WAYSTONE = "waystone";
     public static final String NAME = "name";
     public static final String CANCELLED = "cancelled";
@@ -64,8 +61,8 @@ public final class RenameDialog {
     public static void answer(ServerPlayer player, Optional<Tag> payload) {
         if (!(payload.orElse(null) instanceof CompoundTag answer))
             return;
-        WaystoneStorage storage = WaystoneStorage.getServerState(player.level().getServer());
-        WaystoneRecord waystone = storage.waystones.get(answer.getStringOr(WAYSTONE, ""));
+        WaystoneStorage storage = WaystoneStorage.getServerState(player);
+        WaystoneRecord waystone = storage.getWaystone(answer.getStringOr(WAYSTONE, ""));
         if (waystone == null || !waystone.canPlayerEdit(player))
             return;
 
@@ -75,6 +72,6 @@ public final class RenameDialog {
                 storage.setDirty();
             });
         }
-        new JavaViewerGui.SettingsGui(waystone, player).open();
+        new SettingsGui(player, waystone).open();
     }
 }

@@ -6,7 +6,6 @@ package lol.sylvie.sswaystones.item;
 
 import eu.pb4.polymer.core.api.item.PolymerItem;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
-import java.util.List;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.block.WaystoneModel;
 import lol.sylvie.sswaystones.block.WaystoneStyle;
@@ -17,7 +16,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomModelData;
 
 public class WaystoneBlockItem extends BlockItem implements PolymerItem {
     private final WaystoneStyle style;
@@ -32,21 +30,20 @@ public class WaystoneBlockItem extends BlockItem implements PolymerItem {
     }
 
     @Override
-    public Item getPolymerItem(ItemStack itemStack, PacketContext packetContext) {
+    public Item getPolymerItem(ItemStack stack, PacketContext context) {
         return WaystoneModel.getItem(style).getItem();
     }
 
     @Override
-    public ItemStack getPolymerItemStack(ItemStack itemStack, TooltipFlag tooltipType, PacketContext context,
+    public ItemStack getPolymerItemStack(ItemStack stack, TooltipFlag tooltipType, PacketContext context,
             HolderLookup.Provider lookup) {
-        ItemStack out = PolymerItemUtils.createItemStack(itemStack, tooltipType, context, lookup);
+        ItemStack shown = PolymerItemUtils.createItemStack(stack, tooltipType, context, lookup);
         ItemStack model = WaystoneModel.getItem(style);
-        out.set(DataComponents.ITEM_MODEL, model.get(DataComponents.ITEM_MODEL));
-        out.set(DataComponents.PROFILE, model.get(DataComponents.PROFILE));
+        shown.set(DataComponents.ITEM_MODEL, model.get(DataComponents.ITEM_MODEL));
+        shown.set(DataComponents.PROFILE, model.get(DataComponents.PROFILE));
         // Heads can be worn
-        out.remove(DataComponents.EQUIPPABLE);
-        out.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(), List.of(style.getId().toString()), List.of()));
-        return out;
+        shown.remove(DataComponents.EQUIPPABLE);
+        ModItems.addModelName(shown, style.getId());
+        return shown;
     }
 }

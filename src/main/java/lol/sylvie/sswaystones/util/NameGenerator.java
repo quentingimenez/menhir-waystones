@@ -7,48 +7,50 @@ package lol.sylvie.sswaystones.util;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Random;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import lol.sylvie.sswaystones.Waystones;
-import lol.sylvie.sswaystones.config.Configuration;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
-public class NameGenerator {
-    private static String[] loadLangFile(String lang, String file) {
-        return readResourceAsString("assets/sswaystones/lang/" + lang + "/" + file).replace("\r", "").split("\n");
+/** Makes up a name for the new waystones, in the language of the configuration. */
+public final class NameGenerator {
+    private static final String MISSING_FILE = "MISSINGNO";
+    private static final String UPSIDE_DOWN = "en_ud";
+
+    // Read again when the language changes
+    private static @Nullable Words words = null;
+
+    private NameGenerator() {
     }
 
-    private static final String MISSING_FILE = "MISSINGNO";
-    private static String[] nameFirst = {MISSING_FILE};
-    private static String[] nameLast = {MISSING_FILE};
-
-    private static String readResourceAsString(String path) {
-        try (InputStream stream = NameGenerator.class.getClassLoader().getResourceAsStream(path)) {
-            if (stream == null)
-                return MISSING_FILE;
-            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            return MISSING_FILE;
+    private record Words(String language, List<String> first, List<String> last) {
+        static Words read(String language) {
+            return new Words(language, readLines(language, "name_first.txt"), readLines(language, "name_last.txt"));
         }
     }
 
     public static String generateName() {
-        Random random = new Random();
-        int firstIndex = random.nextInt(0, nameFirst.length);
-        int lastIndex = random.nextInt(0, nameLast.length);
+        String language = Waystones.config().randomGeneratedNameLanguage;
+        if (words == null || !words.language.equals(language))
+            words = Words.read(language);
 
-        String combined = nameFirst[firstIndex] + nameLast[lastIndex];
-
-        boolean upsideDown = Waystones.configuration.getInstance().randomGeneratedNameLanguage.equals("en_ud");
-        if (upsideDown)
-            return combined;
-
-        return StringUtils.capitalize(combined);
+        String name = pick(words.first) + pick(words.last);
+        return language.equals(UPSIDE_DOWN) ? name : StringUtils.capitalize(name);
     }
 
-    public static void reloadFiles() {
-        Configuration.Instance config = Waystones.configuration.getInstance();
+    private static String pick(List<String> choices) {
+        return choices.get(ThreadLocalRandom.current().nextInt(choices.size()));
+    }
 
-        nameFirst = loadLangFile(config.randomGeneratedNameLanguage, "name_first.txt");
-        nameLast = loadLangFile(config.randomGeneratedNameLanguage, "name_last.txt");
+    private static List<String> readLines(String language, String file) {
+        String path = "/assets/sswaystones/lang/" + language + "/" + file;
+        try (InputStream stream = NameGenerator.class.getResourceAsStream(path)) {
+            if (stream != null)
+                return new String(stream.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+        } catch (IOException exception) {
+            Waystones.LOGGER.warn("Could not read {}", path, exception);
+        }
+        return List.of(MISSING_FILE);
     }
 }

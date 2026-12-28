@@ -40,7 +40,6 @@
   "command.sswaystones.config_set_success": "Для %s установлено значение %s!",
   "command.sswaystones.config_not_found": "Параметр не найден.",
   "command.sswaystones.config_set_invalid_type": "Неверный тип значения конфигурации.",
-  "config.sswaystones.no_description": "Описание не предоставлено",
   "config.sswaystones.xp_cost": "Сколько уровней XP стоит использование путеводного камня. (0 - отключить)",
   "config.sswaystones.cross_dimension_xp_cost": "Сколько уровней XP стоит использование путеводного камня для перехода между измерениями. (0 - отключить)",
   "config.sswaystones.paranoid_teleport": "Включает несколько проверок, чтобы убедиться, что путеводные камни не заблокированы, когда это true.",

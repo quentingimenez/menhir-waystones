@@ -6,6 +6,7 @@ package lol.sylvie.sswaystones.worldgen;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.mixin.StructureTemplatePoolAccessor;
@@ -16,62 +17,50 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 
-// reference https://github.com/finallion/VillagersPlus/blob/1.20_multiloader/common/src/main/java/com/lion/villagersplus/util/StructurePoolAddition.java
-public class VillageInjector {
-    private static final ResourceKey<StructureProcessorList> EMPTY_PROCESSOR_LIST_KEY = ResourceKey
+/**
+ * Gives a waystone to some of the villages. Inspired by
+ * https://github.com/finallion/VillagersPlus/blob/1.20_multiloader/common/src/main/java/com/lion/villagersplus/util/StructurePoolAddition.java
+ */
+public final class VillageInjector {
+    private static final ResourceKey<StructureProcessorList> NO_PROCESSOR = ResourceKey
             .create(Registries.PROCESSOR_LIST, Identifier.withDefaultNamespace("empty"));
+    private static final List<String> BIOMES = List.of("desert", "plains", "savanna", "snowy", "taiga");
+    // How often a street ends with a waystone, compared to the other ends
+    private static final int WEIGHT = 4;
 
-    private static final Identifier plainsPool = Identifier.withDefaultNamespace("village/plains/terminators");
-    private static final Identifier desertPool = Identifier.withDefaultNamespace("village/desert/terminators");
-    private static final Identifier savannaPool = Identifier.withDefaultNamespace("village/savanna/terminators");
-    private static final Identifier snowyPool = Identifier.withDefaultNamespace("village/snowy/terminators");
-    private static final Identifier taigaPool = Identifier.withDefaultNamespace("village/taiga/terminators");
-
-    public static void addBuildingToPool(Registry<StructureTemplatePool> templatePoolRegistry,
-            Registry<StructureProcessorList> processorListRegistry, Identifier poolId, String structureId, int weight) {
-        Holder<StructureProcessorList> processorList = processorListRegistry.getOrThrow(EMPTY_PROCESSOR_LIST_KEY);
-        StructureTemplatePool pool = templatePoolRegistry.getValue(poolId);
-        if (pool == null)
-            return;
-
-        SinglePoolElement piece = SinglePoolElement.single(structureId, processorList)
-                .apply(StructureTemplatePool.Projection.RIGID);
-
-        for (int i = 0; i < weight; i++) {
-            ((StructureTemplatePoolAccessor) pool).getTemplates().add(piece);
-        }
-
-        List<Pair<StructurePoolElement, Integer>> listOfPieceEntries = new ArrayList<>(
-                ((StructureTemplatePoolAccessor) pool).getRawTemplates());
-        listOfPieceEntries.add(new Pair<>(piece, weight));
-        ((StructureTemplatePoolAccessor) pool).setRawTemplates(listOfPieceEntries);
-    }
-
-    private static void addTownCenter(Registry<StructureTemplatePool> templatePoolRegistry,
-            Registry<StructureProcessorList> processorListRegistry, Identifier pool, String biome) {
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, pool,
-                Waystones.id("village/" + biome + "/waystone").toString(), 4);
+    private VillageInjector() {
     }
 
     public static void inject(MinecraftServer server) {
-        if (!Waystones.configuration.getInstance().injectVillageStructures)
+        if (!Waystones.config().injectVillageStructures)
             return;
 
-        RegistryAccess.Frozen registryAccess = server.registryAccess();
-        Registry<StructureTemplatePool> templatePoolRegistry = registryAccess.lookupOrThrow(Registries.TEMPLATE_POOL);
-        Registry<StructureProcessorList> processorListRegistry = registryAccess
-                .lookupOrThrow(Registries.PROCESSOR_LIST);
-
         Waystones.LOGGER.info("Injecting waystone village structures");
-        addTownCenter(templatePoolRegistry, processorListRegistry, desertPool, "desert");
-        addTownCenter(templatePoolRegistry, processorListRegistry, plainsPool, "plains");
-        addTownCenter(templatePoolRegistry, processorListRegistry, savannaPool, "savanna");
-        addTownCenter(templatePoolRegistry, processorListRegistry, snowyPool, "snowy");
-        addTownCenter(templatePoolRegistry, processorListRegistry, taigaPool, "taiga");
+        RegistryAccess registries = server.registryAccess();
+        Registry<StructureTemplatePool> pools = registries.lookupOrThrow(Registries.TEMPLATE_POOL);
+        Holder<StructureProcessorList> processors = registries.lookupOrThrow(Registries.PROCESSOR_LIST)
+                .getOrThrow(NO_PROCESSOR);
+        for (String biome : BIOMES) {
+            StructureTemplatePool pool = pools
+                    .getValue(Identifier.withDefaultNamespace("village/" + biome + "/terminators"));
+            if (pool != null)
+                add(pool,
+                        StructurePoolElement
+                                .single(Waystones.id("village/" + biome + "/waystone").toString(), processors)
+                                .apply(StructureTemplatePool.Projection.RIGID));
+        }
+    }
+
+    // The game keeps every pool twice: to pick from, and to save
+    private static void add(StructureTemplatePool pool, StructurePoolElement waystone) {
+        StructureTemplatePoolAccessor access = (StructureTemplatePoolAccessor) pool;
+        access.getTemplates().addAll(Collections.nCopies(WEIGHT, waystone));
+        List<Pair<StructurePoolElement, Integer>> weights = new ArrayList<>(access.getRawTemplates());
+        weights.add(Pair.of(waystone, WEIGHT));
+        access.setRawTemplates(weights);
     }
 }

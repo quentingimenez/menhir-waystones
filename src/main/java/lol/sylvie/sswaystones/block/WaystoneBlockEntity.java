@@ -19,12 +19,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+/** Draws the waystone over its two blocks, and forgets it when they are removed. */
 public class WaystoneBlockEntity extends BlockEntity {
     private static final int CRACKS_TICKS = 10;
     // From the middle of the lower block
@@ -32,11 +32,11 @@ public class WaystoneBlockEntity extends BlockEntity {
 
     private final ElementHolder holder = new ElementHolder();
     private final WaystoneModel model;
-    private ChunkAttachment attachment;
-    private long lastMined = 0;
     private final TextDisplayElement nameTag = new TextDisplayElement();
+    private @Nullable ChunkAttachment attachment = null;
     private @Nullable String shownName = null;
     private @Nullable String hash = null;
+    private long lastMined = 0;
 
     public WaystoneBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.WAYSTONE_BLOCK_ENTITY, pos, state);
@@ -70,11 +70,26 @@ public class WaystoneBlockEntity extends BlockEntity {
         return shownName;
     }
 
+    public void onMined(int progress) {
+        if (level != null)
+            this.lastMined = level.getGameTime();
+        model.setCracks(progress);
+    }
+
+    public void tick(ServerLevel world) {
+        BlockPos pos = this.getBlockPos();
+        if (attachment == null)
+            this.attachment = (ChunkAttachment) ChunkAttachment.ofTicking(holder, world, pos);
+        if (!world.getBlockState(pos.above()).is(this.getBlockState().getBlock()))
+            WaystoneBlock.growUpperHalf(world, pos, this.getBlockState());
+        this.updateNameTag(world);
+        if (world.getGameTime() - lastMined > CRACKS_TICKS)
+            model.setCracks(WaystoneModel.NO_CRACKS);
+    }
+
     // Follows the settings and the name of the waystone
     private void updateNameTag(ServerLevel world) {
-        if (hash == null)
-            this.hash = HashUtil.getHash(this.getBlockPos(), world.dimension());
-        WaystoneRecord record = WaystoneStorage.getServerState(world.getServer()).waystones.get(hash);
+        WaystoneRecord record = this.getRecord(world);
         String name = record != null && record.isNameShown() ? record.getWaystoneName() : null;
         if (Objects.equals(name, shownName))
             return;
@@ -89,36 +104,21 @@ public class WaystoneBlockEntity extends BlockEntity {
         this.shownName = name;
     }
 
-    public void onMined(int progress) {
-        if (level != null)
-            this.lastMined = level.getGameTime();
-        this.model.setCracks(progress);
-    }
-
-    public static void tick(Level world, WaystoneBlockEntity waystoneEntity) {
-        if (!(world instanceof ServerLevel serverWorld))
-            return;
-
-        BlockPos pos = waystoneEntity.getBlockPos();
-        if (waystoneEntity.attachment == null)
-            waystoneEntity.attachment = (ChunkAttachment) ChunkAttachment.ofTicking(waystoneEntity.holder, serverWorld,
-                    pos);
-        if (!world.getBlockState(pos.above()).is(waystoneEntity.getBlockState().getBlock()))
-            WaystoneBlock.growUpperHalf(world, pos, waystoneEntity.getBlockState());
-        waystoneEntity.updateNameTag(serverWorld);
-        if (world.getGameTime() - waystoneEntity.lastMined > CRACKS_TICKS)
-            waystoneEntity.model.setCracks(WaystoneModel.NO_CRACKS);
+    private @Nullable WaystoneRecord getRecord(ServerLevel world) {
+        if (hash == null)
+            this.hash = HashUtil.getHash(this.getBlockPos(), world.dimension());
+        return WaystoneStorage.getServerState(world.getServer()).getWaystone(hash);
     }
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level != null)
-            WaystoneBlock.onRemoved(level, pos);
-    }
-
-    public void removeDisplay() {
         if (attachment != null)
             attachment.destroy();
+        if (level instanceof ServerLevel world) {
+            WaystoneRecord record = this.getRecord(world);
+            if (record != null)
+                WaystoneStorage.getServerState(world.getServer()).destroyWaystone(record);
+        }
     }
 }

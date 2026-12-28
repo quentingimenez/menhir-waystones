@@ -51,7 +51,7 @@ public class ShapeGameTest {
 
     private static void useItem(GameTestHelper helper, ServerPlayer player) {
         player.setGameMode(GameType.SURVIVAL);
-        ItemStack stack = new ItemStack(ModItems.WAYSTONE);
+        ItemStack stack = new ItemStack(ModItems.WAYSTONES.getFirst());
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos ground = helper.absolutePos(LOWER.below());
         stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
@@ -106,7 +106,8 @@ public class ShapeGameTest {
         helper.assertBlockPresent(Blocks.AIR, LOWER);
         helper.assertBlockPresent(Blocks.AIR, UPPER);
         helper.assertTrue(storage.getWaystones().isEmpty(), "Waystone still recorded");
-        int count = helper.getEntities(EntityTypes.ITEM).stream().filter(item -> item.getItem().is(ModItems.WAYSTONE))
+        int count = helper.getEntities(EntityTypes.ITEM).stream()
+                .filter(item -> item.getItem().is(ModItems.WAYSTONES.getFirst()))
                 .mapToInt(item -> item.getItem().getCount()).sum();
         helper.assertValueEqual(count, drops, "dropped waystones");
         helper.succeed();
@@ -244,16 +245,16 @@ public class ShapeGameTest {
         WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Home", LOWER, PUBLIC);
         WaystoneBlockEntity entity = helper.getBlockEntity(LOWER, WaystoneBlockEntity.class);
 
-        WaystoneBlockEntity.tick(helper.getLevel(), entity);
+        entity.tick(helper.getLevel());
         helper.assertTrue(entity.getShownName() == null, "Shown by default");
         record.setNameShown(true);
-        WaystoneBlockEntity.tick(helper.getLevel(), entity);
+        entity.tick(helper.getLevel());
         helper.assertValueEqual(entity.getShownName(), "Home", "name above");
         record.setWaystoneName("Farm");
-        WaystoneBlockEntity.tick(helper.getLevel(), entity);
+        entity.tick(helper.getLevel());
         helper.assertValueEqual(entity.getShownName(), "Farm", "name above");
         record.setNameShown(false);
-        WaystoneBlockEntity.tick(helper.getLevel(), entity);
+        entity.tick(helper.getLevel());
         helper.assertTrue(entity.getShownName() == null, "Still shown");
         helper.succeed();
     }

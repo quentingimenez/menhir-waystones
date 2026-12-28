@@ -15,7 +15,5 @@ public class WaystoneDataGenerator implements DataGeneratorEntrypoint {
         FabricDataGenerator.Pack pack = dataGenerator.createPack();
         pack.addProvider(WaystoneRecipeGenerator::new);
         pack.addProvider(WaystoneLootTableGenerator::new);
-        // Disabled since it's hard to merge static and dynamic json files :(
-        // pack.addProvider(WaystoneEnglishProvider::new);
     }
 }

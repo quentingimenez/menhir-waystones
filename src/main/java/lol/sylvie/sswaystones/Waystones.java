@@ -4,8 +4,6 @@
 */
 package lol.sylvie.sswaystones;
 
-import java.util.HashMap;
-import java.util.UUID;
 import lol.sylvie.sswaystones.block.MiningFeedback;
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.command.WaystonesCommand;
@@ -16,30 +14,25 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Waystones implements ModInitializer {
-    public static String MOD_ID = "sswaystones";
-    public static Logger LOGGER = LoggerFactory.getLogger("Server-Side Waystones");
-    public static Configuration configuration;
-
-    public static HashMap<UUID, Long> combatTimestamps = new HashMap<>();
+    public static final String MOD_ID = "sswaystones";
+    public static final Logger LOGGER = LoggerFactory.getLogger("Server-Side Waystones");
+    public static final Configuration CONFIGURATION = new Configuration(MOD_ID + ".json");
 
     @Override
     public void onInitialize() {
-        configuration = new Configuration(MOD_ID + ".json");
-        configuration.load();
-
         LOGGER.info("{} is made with <3 by sylvie", MOD_ID);
+        CONFIGURATION.load();
+
         ModBlocks.initialize();
         ModItems.initialize();
         MiningFeedback.initialize();
 
         CommandRegistrationCallback.EVENT
                 .register((dispatcher, registryAccess, environment) -> WaystonesCommand.register(dispatcher));
-
         ServerLifecycleEvents.SERVER_STARTING.register(VillageInjector::inject);
     }
 
@@ -47,11 +40,8 @@ public class Waystones implements ModInitializer {
         return Identifier.fromNamespaceAndPath(MOD_ID, name);
     }
 
-    public static boolean isInCombat(ServerPlayer player) {
-        UUID uuid = player.getUUID();
-        if (!combatTimestamps.containsKey(uuid))
-            return false;
-        return combatTimestamps.get(uuid) + (configuration.getInstance().combatCooldown * 1000L) > System
-                .currentTimeMillis();
+    /** The current value of the options. */
+    public static Configuration.Instance config() {
+        return CONFIGURATION.getInstance();
     }
 }

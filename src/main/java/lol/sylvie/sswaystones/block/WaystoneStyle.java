@@ -4,16 +4,14 @@
 */
 package lol.sylvie.sswaystones.block;
 
-import java.util.Optional;
 import lol.sylvie.sswaystones.Waystones;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
+/** What a waystone is made of. The order is the one of the creative menu. */
 public enum WaystoneStyle {
     STONE(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_STONE_BRICK_SLAB,
             Blocks.CHISELED_STONE_BRICKS, "mossy"),
@@ -44,7 +42,7 @@ public enum WaystoneStyle {
     private final Block pillar;
     private final Block slab;
     private final Block centre;
-    private final String skin;
+    private final @Nullable String skin;
 
     /**
      * @param base
@@ -66,6 +64,16 @@ public enum WaystoneStyle {
         this.skin = skin;
     }
 
+    public Identifier getId() {
+        // The first style was once the only one: worlds know it without its material
+        String name = this == STONE ? "waystone" : BuiltInRegistries.BLOCK.getKey(base).getPath() + "_waystone";
+        return Waystones.id(name);
+    }
+
+    public Block getBase() {
+        return base;
+    }
+
     public Block getPillar() {
         return pillar;
     }
@@ -84,30 +92,5 @@ public enum WaystoneStyle {
 
     public boolean isEngraved() {
         return skin != null;
-    }
-
-    public Block getBase() {
-        return base;
-    }
-
-    public Identifier getBaseId() {
-        Optional<ResourceKey<Block>> entry = BuiltInRegistries.BLOCK.wrapAsHolder(this.getBase()).unwrapKey();
-        return entry.map(ResourceKey::identifier).orElseGet(() -> Identifier.withDefaultNamespace("stone_brick"));
-    }
-
-    public Identifier getId() {
-        if (this == STONE) {
-            return Waystones.id("waystone");
-        }
-
-        return Waystones.id(getBaseId().getPath() + "_waystone");
-    }
-
-    public ResourceKey<Block> getBlockRegistryKey() {
-        return ResourceKey.create(BuiltInRegistries.BLOCK.key(), getId());
-    }
-
-    public ResourceKey<Item> getItemRegistryKey() {
-        return ResourceKey.create(BuiltInRegistries.ITEM.key(), getId());
     }
 }

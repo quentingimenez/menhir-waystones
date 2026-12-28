@@ -8,6 +8,7 @@ import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneStyle;
 import lol.sylvie.sswaystones.gui.IconChoices;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
+import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.HashUtil;
@@ -152,8 +153,11 @@ public class LookClientTest implements FabricClientGameTest {
         context.getInput().pressMouse(LEFT_BUTTON);
         context.waitTicks(20);
         hover(context, 6, 8, 8, "page_middle");
-        server.runOnServer(minecraft -> WaystoneStorage.getServerState(minecraft).getWaystones().values()
-                .removeIf(record -> record.getWaystoneName().startsWith("Zone")));
+        server.runOnServer(minecraft -> {
+            WaystoneStorage storage = WaystoneStorage.getServerState(minecraft);
+            storage.getWaystones().values().stream().filter(record -> record.getWaystoneName().startsWith("Zone"))
+                    .toList().forEach(storage::destroyWaystone);
+        });
         context.setScreen(() -> null);
         look(server, 5, GROUND, 4.5, 200, -5);
         context.waitTicks(20);
@@ -176,19 +180,19 @@ public class LookClientTest implements FabricClientGameTest {
     private static WaystoneRecord add(WaystoneStorage storage, ServerPlayer owner, String name, BlockPos pos,
             ResourceKey<Level> level, Item icon) {
         WaystoneRecord record = new WaystoneRecord(owner.getUUID(), owner.getName().getString(), name, pos, level,
-                new WaystoneRecord.AccessSettings(), icon);
-        storage.waystones.put(record.getHash(), record);
+                new AccessSettings(), icon);
+        storage.addWaystone(record);
         return record;
     }
 
-    // The game test server has no other dimension
     private static void rideToTheNether(ClientGameTestContext context, TestServerContext server) {
         BlockPos pos = new BlockPos(20, 60, 20);
         server.runOnServer(minecraft -> {
             ServerLevel nether = minecraft.getLevel(Level.NETHER);
             for (BlockPos block : BlockPos.betweenClosed(pos.offset(-5, -1, -5), pos.offset(5, 5, 5)))
                 nether.setBlockAndUpdate(block, (block.getY() < 60 ? Blocks.OBSIDIAN : Blocks.AIR).defaultBlockState());
-            nether.setBlockAndUpdate(pos, ModBlocks.NETHER_BRICK_WAYSTONE.defaultBlockState());
+            nether.setBlockAndUpdate(pos,
+                    ModBlocks.WAYSTONES.get(WaystoneStyle.NETHER_BRICK.ordinal()).defaultBlockState());
 
             ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
             player.giveExperienceLevels(3);

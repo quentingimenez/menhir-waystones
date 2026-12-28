@@ -14,7 +14,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/** What a player knows about the waystones, and how they like to see them. */
 public class PlayerData {
+    // Everything but the first field is missing from the saves of the original mod
+    public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(instance -> instance
+            .group(Codec.STRING.listOf().fieldOf("discovered_waystones")
+                    .forGetter(data -> List.copyOf(data.discoveredWaystones)),
+                    Codec.STRING.listOf().optionalFieldOf("favorites", List.of())
+                            .forGetter(data -> List.copyOf(data.favorites)),
+                    Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("last_used", Map.of())
+                            .forGetter(data -> data.lastUsed),
+                    SortOrder.CODEC.optionalFieldOf("sort", SortOrder.NAME).forGetter(PlayerData::getSortOrder))
+            .apply(instance, PlayerData::new));
+
     private final Set<String> discoveredWaystones;
     private final Set<String> favorites;
     private final Map<String, Long> lastUsed;
@@ -79,15 +91,4 @@ public class PlayerData {
         favorites.remove(hash);
         lastUsed.remove(hash);
     }
-
-    // Everything but the first field is missing from the saves of the original mod
-    public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(instance -> instance
-            .group(Codec.STRING.listOf().fieldOf("discovered_waystones")
-                    .forGetter(data -> List.copyOf(data.discoveredWaystones)),
-                    Codec.STRING.listOf().optionalFieldOf("favorites", List.of())
-                            .forGetter(data -> List.copyOf(data.favorites)),
-                    Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("last_used", Map.of())
-                            .forGetter(data -> data.lastUsed),
-                    SortOrder.CODEC.optionalFieldOf("sort", SortOrder.NAME).forGetter(PlayerData::getSortOrder))
-            .apply(instance, PlayerData::new));
 }

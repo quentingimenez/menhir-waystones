@@ -127,7 +127,7 @@ public class ConfigGameTest {
         } catch (IOException exception) {
             throw new IllegalStateException(exception);
         } finally {
-            Waystones.configuration.save();
+            Waystones.CONFIGURATION.save();
         }
         helper.succeed();
     }

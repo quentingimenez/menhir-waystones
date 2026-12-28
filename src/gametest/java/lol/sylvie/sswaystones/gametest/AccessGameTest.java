@@ -11,8 +11,8 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import lol.sylvie.sswaystones.block.ModBlocks;
+import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
-import lol.sylvie.sswaystones.storage.WaystoneRecord.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.teleport.Teleporter;
 import lol.sylvie.sswaystones.util.NameGenerator;
@@ -180,15 +180,15 @@ public class AccessGameTest {
     }
 
     @GameTest
-    public void namesAreReadyOnTheFirstStart(GameTestHelper helper) {
+    public void namesFollowTheChosenLanguage(GameTestHelper helper) {
         for (String language : List.of("en_us", "fr_fr", "ru_ru", "en_ud"))
             Fixtures.configured(config -> config.randomGeneratedNameLanguage = language, () -> {
-                NameGenerator.reloadFiles();
                 String name = NameGenerator.generateName();
                 helper.assertFalse(name.contains("MISSINGNO"), "No names in " + language);
                 helper.assertTrue(language.equals("en_ud") || Character.isUpperCase(name.codePointAt(0)), name);
+                boolean russian = Character.UnicodeScript.of(name.codePointAt(0)) == Character.UnicodeScript.CYRILLIC;
+                helper.assertValueEqual(russian, language.equals("ru_ru"), "Russian name: " + name);
             });
-        NameGenerator.reloadFiles();
         helper.succeed();
     }
 }

@@ -131,7 +131,7 @@ public class CommandGameTest {
     public void everyKindOfOptionCanBeSet(GameTestHelper helper) {
         Fixtures.configured(config -> {
         }, () -> {
-            var config = Waystones.configuration.getInstance();
+            var config = Waystones.config();
             helper.assertValueEqual(run(helper, "config set xp_cost 3"), List.of("Set xp_cost to 3!"), "answer");
             helper.assertValueEqual(config.xpCost, 3, "number");
             run(helper, "config set pve_combat true");
@@ -150,10 +150,10 @@ public class CommandGameTest {
 
     @GameTest
     public void wrongOptionsAreRefused(GameTestHelper helper) {
-        int before = Waystones.configuration.getInstance().xpCost;
+        int before = Waystones.config().xpCost;
         helper.assertValueEqual(refused(helper, "config set xp_cost many"), "Invalid type for config value.",
                 "message");
-        helper.assertValueEqual(Waystones.configuration.getInstance().xpCost, before, "value");
+        helper.assertValueEqual(Waystones.config().xpCost, before, "value");
         helper.assertValueEqual(refused(helper, "config set nothing 1"), refused(helper, "config get nothing"),
                 "message");
         helper.succeed();

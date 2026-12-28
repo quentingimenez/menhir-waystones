@@ -64,7 +64,6 @@
   "command.sswaystones.config_set_success": "%s vaut maintenant %s !",
   "command.sswaystones.config_not_found": "Option introuvable.",
   "command.sswaystones.config_set_invalid_type": "Type de valeur incorrect.",
-  "config.sswaystones.no_description": "Pas de description",
   "config.sswaystones.xp_cost": "Niveaux d'expérience dépensés par téléportation. (0 pour désactiver)",
   "config.sswaystones.cross_dimension_xp_cost": "Niveaux d'expérience dépensés pour changer de dimension. (0 pour désactiver)",
   "config.sswaystones.paranoid_teleport": "Vérifie avant la téléportation que l'arrivée n'est pas piégée.",

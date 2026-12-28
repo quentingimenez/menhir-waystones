@@ -49,6 +49,10 @@ public class MenuGameTest {
         helper.assertValueEqual(tooltip(helper, player, stack(openSettings(player, mine), 12)).size(), 1,
                 "icon button lines");
 
+        mine.setIcon(Items.PLAYER_HEAD);
+        helper.assertValueEqual(tooltip(helper, player, stack(openSettings(player, mine), 12)).size(), 1,
+                "head button lines");
+
         helper.assertTrue(isDecoration(gui, 47), "Slot 47 is decoration");
         helper.assertTrue(stack(gui, 47).get(DataComponents.TOOLTIP_DISPLAY).hideTooltip(), "Empty box is shown");
         helper.succeed();

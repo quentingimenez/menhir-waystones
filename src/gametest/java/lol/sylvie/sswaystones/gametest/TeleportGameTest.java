@@ -136,16 +136,16 @@ public class TeleportGameTest {
         var server = helper.getLevel().getServer();
         WaystoneRecord near = Fixtures.add(helper, Fixtures.OWNER, "Near", WAYSTONE, PUBLIC);
         WaystoneRecord far = Fixtures.add(server, Fixtures.OWNER, "Far", WAYSTONE, Level.NETHER, PUBLIC, null);
-        helper.assertValueEqual(near.getXpCost(player), 0, "price by default");
-        helper.assertValueEqual(far.getXpCost(player), 1, "price of another dimension by default");
+        helper.assertValueEqual(Teleporter.getXpCost(player, near), 0, "price by default");
+        helper.assertValueEqual(Teleporter.getXpCost(player, far), 1, "price of another dimension by default");
         Fixtures.configured(config -> {
             config.xpCost = 3;
             config.crossDimensionXpCost = 4;
         }, () -> {
-            helper.assertValueEqual(near.getXpCost(player), 3, "price");
-            helper.assertValueEqual(far.getXpCost(player), 4, "price of another dimension");
+            helper.assertValueEqual(Teleporter.getXpCost(player, near), 3, "price");
+            helper.assertValueEqual(Teleporter.getXpCost(player, far), 4, "price of another dimension");
             player.setGameMode(GameType.CREATIVE);
-            helper.assertValueEqual(far.getXpCost(player), 0, "price in creative mode");
+            helper.assertValueEqual(Teleporter.getXpCost(player, far), 0, "price in creative mode");
         });
         helper.succeed();
     }

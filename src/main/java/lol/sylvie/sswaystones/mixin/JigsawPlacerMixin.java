@@ -18,32 +18,36 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-// reference: https://github.com/FabricExtras/StructurePoolAPI/blob/1.21.1/common/src/main/java/net/fabric_extras/structure_pool/mixin/StructurePoolBasedGenerator_StructurePoolGeneratorMixin.java
+/**
+ * One waystone at most in a village. Inspired by
+ * https://github.com/FabricExtras/StructurePoolAPI/blob/1.21.1/common/src/main/java/net/fabric_extras/structure_pool/mixin/StructurePoolBasedGenerator_StructurePoolGeneratorMixin.java
+ */
 @Mixin(JigsawPlacement.Placer.class)
 public class JigsawPlacerMixin {
     @Unique
-    boolean hasPlacedWaystone = false;
+    private boolean sswaystones$hasWaystone = false;
 
     @Unique
-    private boolean isWaystoneElement(StructurePoolElement element) {
-        return element instanceof SinglePoolElement singlePoolElement
-                && singlePoolElement.getTemplateLocation().getNamespace().equals(Waystones.MOD_ID)
-                && singlePoolElement.getTemplateLocation().getPath().endsWith("waystone");
+    private static boolean sswaystones$isWaystone(StructurePoolElement element) {
+        return element instanceof SinglePoolElement single
+                && single.getTemplateLocation().getNamespace().equals(Waystones.MOD_ID)
+                && single.getTemplateLocation().getPath().endsWith("waystone");
     }
 
     @WrapOperation(method = "tryPlacingChildren", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/pools/StructureTemplatePool;getShuffledTemplates(Lnet/minecraft/util/RandomSource;)Ljava/util/List;"))
-    private List<StructurePoolElement> sswaystones$limitWaystonesInVillage(StructureTemplatePool instance,
-            RandomSource randomSource, Operation<List<StructurePoolElement>> original) {
-        var result = original.call(instance, randomSource);
-        result.removeIf(element -> hasPlacedWaystone && isWaystoneElement(element));
-        return result;
+    private List<StructurePoolElement> sswaystones$limitWaystonesInVillage(StructureTemplatePool pool,
+            RandomSource random, Operation<List<StructurePoolElement>> original) {
+        List<StructurePoolElement> elements = original.call(pool, random);
+        if (sswaystones$hasWaystone)
+            elements.removeIf(JigsawPlacerMixin::sswaystones$isWaystone);
+        return elements;
     }
 
     @WrapOperation(method = "tryPlacingChildren", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z"))
-    private boolean sswaystones$markWaystoneInVillagePlaced(List list, Object object, Operation<Boolean> original) {
-        if (object instanceof PoolElementStructurePiece piece && isWaystoneElement(piece.getElement())) {
-            hasPlacedWaystone = true;
-        }
-        return original.call(list, object);
+    private boolean sswaystones$markWaystoneInVillagePlaced(List<Object> pieces, Object piece,
+            Operation<Boolean> original) {
+        if (piece instanceof PoolElementStructurePiece placed && sswaystones$isWaystone(placed.getElement()))
+            sswaystones$hasWaystone = true;
+        return original.call(pieces, piece);
     }
 }

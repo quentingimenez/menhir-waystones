@@ -14,66 +14,56 @@ import lol.sylvie.sswaystones.block.WaystoneStyle;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.*;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SwingAnimationType;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.SwingAnimation;
 
-public class ModItems {
-    // This is considered the "default" waystone for backwards compatibility;
-    public static final WaystoneBlockItem WAYSTONE = registerWaystoneStyle(ModBlocks.WAYSTONE);
+public final class ModItems {
+    /** In the order of the styles. */
+    public static final List<WaystoneBlockItem> WAYSTONES = ModBlocks.WAYSTONES.stream().map(ModItems::register)
+            .toList();
+    public static final Item PORTABLE_WAYSTONE = registerPortableWaystone();
 
-    // Other styles
-    public static final WaystoneBlockItem DEEPSLATE_WAYSTONE = registerWaystoneStyle(ModBlocks.DEEPSLATE_WAYSTONE);
-    public static final WaystoneBlockItem TUFF_WAYSTONE = registerWaystoneStyle(ModBlocks.TUFF_WAYSTONE);
-    public static final WaystoneBlockItem MUD_WAYSTONE = registerWaystoneStyle(ModBlocks.MUD_WAYSTONE);
-    public static final WaystoneBlockItem RESIN_WAYSTONE = registerWaystoneStyle(ModBlocks.RESIN_WAYSTONE);
-    public static final WaystoneBlockItem SANDSTONE_WAYSTONE = registerWaystoneStyle(ModBlocks.SANDSTONE_WAYSTONE);
-    public static final WaystoneBlockItem RED_SANDSTONE_WAYSTONE = registerWaystoneStyle(
-            ModBlocks.RED_SANDSTONE_WAYSTONE);
-    public static final WaystoneBlockItem PRISMARINE_WAYSTONE = registerWaystoneStyle(ModBlocks.PRISMARINE_WAYSTONE);
-    public static final WaystoneBlockItem NETHER_BRICK_WAYSTONE = registerWaystoneStyle(
-            ModBlocks.NETHER_BRICK_WAYSTONE);
-    public static final WaystoneBlockItem RED_NETHER_BRICK_WAYSTONE = registerWaystoneStyle(
-            ModBlocks.RED_NETHER_BRICK_WAYSTONE);
-    public static final WaystoneBlockItem BLACKSTONE_WAYSTONE = registerWaystoneStyle(ModBlocks.BLACKSTONE_WAYSTONE);
-    public static final WaystoneBlockItem END_STONE_WAYSTONE = registerWaystoneStyle(ModBlocks.END_STONE_WAYSTONE);
-    public static final WaystoneBlockItem ANDESITE_WAYSTONE = registerWaystoneStyle(ModBlocks.ANDESITE_WAYSTONE);
-    public static final WaystoneBlockItem COPPER_WAYSTONE = registerWaystoneStyle(ModBlocks.COPPER_WAYSTONE);
-    public static final WaystoneBlockItem QUARTZ_WAYSTONE = registerWaystoneStyle(ModBlocks.QUARTZ_WAYSTONE);
-
-    public static final List<WaystoneBlockItem> WAYSTONES = List.of(WAYSTONE, DEEPSLATE_WAYSTONE, TUFF_WAYSTONE,
-            MUD_WAYSTONE, RESIN_WAYSTONE, SANDSTONE_WAYSTONE, RED_SANDSTONE_WAYSTONE, PRISMARINE_WAYSTONE,
-            NETHER_BRICK_WAYSTONE, RED_NETHER_BRICK_WAYSTONE, BLACKSTONE_WAYSTONE, END_STONE_WAYSTONE,
-            ANDESITE_WAYSTONE, COPPER_WAYSTONE, QUARTZ_WAYSTONE);
-
-    public static final Item PORTABLE_WAYSTONE = register(
-            new PortableWaystoneItem(
-                    new Item.Properties().setId(PortableWaystoneItem.KEY).rarity(Rarity.EPIC).stacksTo(1).component(
-                            DataComponents.INTERACT_ANIMATION, new SwingAnimation(SwingAnimationType.NONE, 6))),
-            PortableWaystoneItem.ID);
-
-    public static final CreativeModeTab ITEM_GROUP = PolymerCreativeModeTabUtils.builder()
-            .title(Component.translatable("itemGroup.sswaystones.item_group"))
-            .icon(() -> WaystoneModel.getItem(WaystoneStyle.STONE)).displayItems((context, entries) -> {
-                for (Item item : WAYSTONES) {
-                    entries.accept(item);
-                }
-                entries.accept(PORTABLE_WAYSTONE);
-            }).build();
-
-    public static Item register(Item item, Identifier identifier) {
-        return Registry.register(BuiltInRegistries.ITEM, identifier, item);
+    private ModItems() {
     }
 
-    public static WaystoneBlockItem registerWaystoneStyle(WaystoneBlock block) {
-        WaystoneStyle style = block.getStyle();
-        Item.Properties settings = new Item.Properties().useBlockDescriptionPrefix().setId(style.getItemRegistryKey())
-                .rarity(Rarity.RARE);
-        return (WaystoneBlockItem) register(new WaystoneBlockItem(block, settings), style.getId());
+    private static Item.Properties properties(Identifier id) {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
+    }
+
+    private static WaystoneBlockItem register(WaystoneBlock block) {
+        Identifier id = block.getStyle().getId();
+        return Registry.register(BuiltInRegistries.ITEM, id,
+                new WaystoneBlockItem(block, properties(id).useBlockDescriptionPrefix().rarity(Rarity.RARE)));
+    }
+
+    private static Item registerPortableWaystone() {
+        Item.Properties settings = properties(PortableWaystoneItem.ID).rarity(Rarity.EPIC).stacksTo(1)
+                .component(DataComponents.INTERACT_ANIMATION, new SwingAnimation(SwingAnimationType.NONE, 6));
+        return Registry.register(BuiltInRegistries.ITEM, PortableWaystoneItem.ID, new PortableWaystoneItem(settings));
+    }
+
+    // Players see an item of the game: this is how a resource pack recognizes ours
+    static void addModelName(ItemStack shown, Identifier id) {
+        shown.set(DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(), List.of(id.toString()), List.of()));
     }
 
     public static void initialize() {
-        PolymerCreativeModeTabUtils.registerPolymerCreativeModeTab(Waystones.id("item_group"), ITEM_GROUP);
+        CreativeModeTab tab = PolymerCreativeModeTabUtils.builder()
+                .title(Component.translatable("itemGroup.sswaystones.item_group"))
+                .icon(() -> WaystoneModel.getItem(WaystoneStyle.STONE)).displayItems((context, entries) -> {
+                    WAYSTONES.forEach(entries::accept);
+                    entries.accept(PORTABLE_WAYSTONE);
+                }).build();
+        PolymerCreativeModeTabUtils.registerPolymerCreativeModeTab(Waystones.id("item_group"), tab);
     }
 }

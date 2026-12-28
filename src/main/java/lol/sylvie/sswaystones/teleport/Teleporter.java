@@ -18,7 +18,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -45,19 +44,18 @@ public final class Teleporter {
         if (!waystone.canPlayerAccess(player))
             return refuse(player, Component.translatable("error.sswaystones.private_waystone"));
 
-        // This may happen if someone has a waystone in a dimension from a mod that is
-        // no longer present
+        // The mod which adds the dimension may be gone
         ServerLevel level = waystone.getWorld(player.level().getServer());
         if (level == null)
             return refuse(player, Component.translatable("error.sswaystones.no_dimension"));
 
         if (!(level.getBlockState(waystone.getPos()).getBlock() instanceof WaystoneBlock)
-                && Waystones.configuration.getInstance().removeInvalidWaystones) {
+                && Waystones.config().removeInvalidWaystones) {
             WaystoneStorage.getServerState(level.getServer()).destroyWaystone(waystone);
             return refuse(player, Component.translatable("error.sswaystones.invalid_waystone"));
         }
 
-        int missingXp = waystone.getXpCost(player) - player.experienceLevel;
+        int missingXp = getXpCost(player, waystone) - player.experienceLevel;
         if (missingXp > 0)
             return refuse(player, Component.translatable("error.sswaystones.not_enough_xp", missingXp));
         return true;
@@ -68,15 +66,15 @@ public final class Teleporter {
         return false;
     }
 
-    public static void request(ServerPlayer player, WaystoneRecord waystone) {
-        // Run on main thread to avoid a race condition for Geyser players
-        MinecraftServer server = player.level().getServer();
-        if (server.isSameThread())
-            travel(player, waystone);
-        else
-            server.execute(() -> travel(player, waystone));
+    /** In levels. */
+    public static int getXpCost(ServerPlayer player, WaystoneRecord waystone) {
+        if (player.isCreative())
+            return 0;
+        Configuration.Instance config = Waystones.config();
+        return player.level().dimension().equals(waystone.getWorldKey()) ? config.xpCost : config.crossDimensionXpCost;
     }
 
+    /** Whether the player left. Has to run on the thread of the server. */
     public static boolean travel(ServerPlayer player, WaystoneRecord waystone) {
         if (!check(player, waystone))
             return false;
@@ -86,25 +84,18 @@ public final class Teleporter {
         Direction front = level.getBlockState(pos).getValueOrElse(WaystoneBlock.FACING, Direction.NORTH);
 
         Entity mount = getMount(player);
-        Arrival arrival;
-        if (mount == null) {
-            arrival = findPlayerArrival(player, level, pos, front);
-        } else {
-            arrival = ArrivalSearch.find(mount.getType(), level, pos, front, COMPANION_REACH);
-            if (arrival == null)
-                return refuse(player, Component.translatable("error.sswaystones.no_room_for_mount"));
-        }
+        Arrival arrival = mount == null
+                ? findPlayerArrival(player, level, pos, front)
+                : ArrivalSearch.find(mount.getType(), level, pos, front, COMPANION_REACH);
+        if (arrival == null)
+            return refuse(player, Component.translatable("error.sswaystones.no_room_for_mount"));
 
-        int cost = waystone.getXpCost(player);
+        int cost = getXpCost(player, waystone);
         if (cost > 0)
             player.giveExperienceLevels(-cost);
 
         playSound(player);
-        List<Entity> animals = Leashable.leashableLeashedTo(player).stream().filter(Entity.class::isInstance)
-                .map(Entity.class::cast).filter(entity -> entity != mount && !carriesPlayer(entity)).toList();
-        // The leads would break on the way
-        animals.forEach(animal -> ((Leashable) animal).removeLeash());
-
+        List<Entity> animals = untieAnimals(player, mount);
         if (mount == null)
             player.stopRiding();
         move(mount == null ? player : mount, level, arrival);
@@ -118,6 +109,14 @@ public final class Teleporter {
 
         WaystoneStorage.getPlayerState(player).setLastUsed(waystone.getHash(), System.currentTimeMillis());
         return true;
+    }
+
+    // The leads would break on the way
+    private static List<Entity> untieAnimals(ServerPlayer player, @Nullable Entity mount) {
+        List<Entity> animals = Leashable.leashableLeashedTo(player).stream().filter(Entity.class::isInstance)
+                .map(Entity.class::cast).filter(entity -> entity != mount && !carriesPlayer(entity)).toList();
+        animals.forEach(animal -> ((Leashable) animal).removeLeash());
+        return animals;
     }
 
     private static @Nullable Entity move(Entity entity, ServerLevel level, Arrival arrival) {
@@ -149,7 +148,7 @@ public final class Teleporter {
     }
 
     private static Arrival findPlayerArrival(ServerPlayer player, ServerLevel level, BlockPos pos, Direction front) {
-        Configuration.Instance config = Waystones.configuration.getInstance();
+        Configuration.Instance config = Waystones.config();
         Arrival arrival = ArrivalSearch.find(player.getType(), level, pos, front, PLAYER_REACH);
         if (arrival == null && config.safeTeleport) {
             buildPlatform(level, pos.below());
@@ -174,16 +173,14 @@ public final class Teleporter {
         }
     }
 
-    // Remove a block that would suffocate the player, except those marked as
-    // unremoveable
+    // Removes a block that would suffocate the player, unless the server wants to keep it
     private static void clear(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.getCollisionShape(level, pos).isEmpty() || state.getDestroySpeed(level, pos) == -1)
             return;
 
-        boolean unremoveable = Waystones.configuration.getInstance().safeTeleportUnremovableBlocks.stream()
-                .map(Identifier::tryParse).filter(Objects::nonNull)
-                .anyMatch(id -> BuiltInRegistries.BLOCK.getValue(id) == state.getBlock());
+        boolean unremoveable = Waystones.config().safeTeleportUnremovableBlocks.stream().map(Identifier::tryParse)
+                .filter(Objects::nonNull).anyMatch(id -> BuiltInRegistries.BLOCK.getValue(id) == state.getBlock());
         if (!unremoveable)
             level.destroyBlock(pos, true);
     }

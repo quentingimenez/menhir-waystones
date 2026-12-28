@@ -14,6 +14,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.Stream;
+import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.SortOrder;
 import org.junit.jupiter.api.Test;
@@ -58,7 +59,7 @@ class TranslationsTest {
 
     // Built from names, so not found by the test above
     @Test
-    void everyChoiceBlockAndItemHasAText() throws IOException {
+    void everyChoiceOptionBlockAndItemHasAText() throws IOException {
         Set<String> english = read("en_us").keySet();
         List<String> keys = new ArrayList<>(List.of("itemGroup.sswaystones.item_group",
                 "item.sswaystones.portable_waystone", "block.sswaystones.waystone"));
@@ -66,6 +67,8 @@ class TranslationsTest {
             keys.addAll(List.of(mode.translationKey(), mode.descriptionKey()));
         for (SortOrder order : SortOrder.values())
             keys.add(order.translationKey());
+        for (String option : Configuration.getOptions())
+            keys.add(Configuration.getDescriptionKey(option));
         for (String style : List.of("deepslate_bricks", "tuff_bricks", "mud_bricks", "resin_bricks", "sandstone",
                 "red_sandstone", "prismarine", "nether_bricks", "red_nether_bricks", "polished_blackstone_bricks",
                 "end_stone_bricks", "andesite", "copper_block", "quartz_block"))

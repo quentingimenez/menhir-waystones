@@ -29,7 +29,7 @@ import org.joml.Vector3f;
  * and the centre a real block, so that they can be mined like any other: the
  * rest is made of displays.
  */
-public class WaystoneModel {
+public final class WaystoneModel {
     public static final int NO_CRACKS = -1;
 
     // How far the engraving stands out of the block it covers
@@ -48,7 +48,6 @@ public class WaystoneModel {
     private static final Design DESIGN = loadDesign();
 
     private final List<ItemDisplayElement> parts = new ArrayList<>();
-    private final List<ItemDisplayElement> heads = new ArrayList<>();
     private final List<TextDisplayElement> cracks = new ArrayList<>();
     private int stage = NO_CRACKS;
 
@@ -58,14 +57,7 @@ public class WaystoneModel {
         this.addStone(new ItemStack(style.getSlab()), DESIGN.cap);
 
         if (style.isEngraved()) {
-            List<String> textures = DESIGN.skins.get(style.getSkin()).heads;
-            // Opposite corners share the same texture
-            for (int corner = 0; corner < 8; corner++) {
-                ItemDisplayElement head = new ItemDisplayElement(head(textures.get(Math.min(corner, 7 - corner))));
-                heads.add(head);
-                parts.add(head);
-            }
-            this.placeHeads();
+            this.addHeads(DESIGN.skins.get(style.getSkin()).heads);
             this.addCracks();
         }
     }
@@ -92,19 +84,21 @@ public class WaystoneModel {
         parts.add(element);
     }
 
-    private void placeHeads() {
+    // Eight heads cover the centre, one in each corner
+    private void addHeads(List<String> textures) {
         float side = 0.25f + GAP / 2;
         for (int corner = 0; corner < 8; corner++) {
             boolean top = corner < 4;
-            // 0: east north, 1: west north, 2: east south, 3: west south, and the opposite
-            // ones below
-            int column = top ? corner : 7 - corner;
-            boolean east = (column % 2 == 0) == top;
-            boolean south = (column >= 2) == top;
-            ItemDisplayElement head = heads.get(corner);
+            // Opposite corners share a texture. From above: east north, west north, east south and west south
+            int texture = top ? corner : 7 - corner;
+            boolean east = (texture % 2 == 0) == top;
+            boolean south = (texture >= 2) == top;
+
+            ItemDisplayElement head = new ItemDisplayElement(head(textures.get(texture)));
             head.setScale(new Vector3f(1 + 2 * GAP));
             head.setTranslation(
                     new Vector3f(east ? side : -side, (top ? 2 + GAP : 1.5f) - ORIGIN, south ? side : -side));
+            parts.add(head);
         }
     }
 

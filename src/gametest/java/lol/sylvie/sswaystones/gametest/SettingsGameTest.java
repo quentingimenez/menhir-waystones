@@ -134,6 +134,7 @@ public class SettingsGameTest {
         }
 
         click(openGui(player), ICON);
+        helper.assertValueEqual(tooltip(helper, player, stack(openGui(player), ICONS_OWNER)).size(), 1, "head lines");
         click(openGui(player), ICONS_OWNER);
         helper.assertValueEqual(mine.getIcon(), Items.PLAYER_HEAD, "icon");
         helper.succeed();

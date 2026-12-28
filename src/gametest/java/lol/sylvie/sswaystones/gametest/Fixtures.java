@@ -16,6 +16,7 @@ import java.util.function.Consumer;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.storage.AccessMode;
+import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import net.minecraft.core.BlockPos;
@@ -51,17 +52,15 @@ final class Fixtures {
         MinecraftServer server = helper.getLevel().getServer();
         PlayerList players = server.getPlayerList();
         List.copyOf(players.getPlayers()).forEach(players::remove);
-        WaystoneStorage storage = WaystoneStorage.getServerState(server);
-        storage.waystones.clear();
-        storage.players.clear();
-        return storage;
+        server.getDataStorage().set(WaystoneStorage.TYPE, new WaystoneStorage());
+        return WaystoneStorage.getServerState(server);
     }
 
     static WaystoneRecord add(MinecraftServer server, UUID owner, String name, BlockPos pos, ResourceKey<Level> level,
             AccessMode mode, @Nullable Item icon) {
         WaystoneRecord record = new WaystoneRecord(owner, "Owner", name, pos, level,
-                new WaystoneRecord.AccessSettings(mode, false, List.of()), icon);
-        WaystoneStorage.getServerState(server).waystones.put(record.getHash(), record);
+                new AccessSettings(mode, false, List.of()), icon);
+        WaystoneStorage.getServerState(server).addWaystone(record);
         return record;
     }
 
@@ -97,7 +96,7 @@ final class Fixtures {
 
     /** Runs with other options, then puts all of them back. */
     static void configured(Consumer<Configuration.Instance> change, Runnable action) {
-        Configuration.Instance config = Waystones.configuration.getInstance();
+        Configuration.Instance config = Waystones.config();
         Map<Field, Object> before = new LinkedHashMap<>();
         try {
             for (Field option : Configuration.Instance.class.getFields())
