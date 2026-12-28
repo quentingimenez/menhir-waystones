@@ -27,6 +27,7 @@ dependencies {
 
 	implementation include("eu.pb4:polymer-core:${project.polymer_version}")
 	implementation include("eu.pb4:polymer-virtual-entity:${project.polymer_version}")
+	implementation include("eu.pb4:polymer-resource-pack:${project.polymer_version}")
 	implementation include("eu.pb4:sgui:${project.sgui_version}")
 	implementation include("xyz.nucleoid:server-translations-api:${project.server_translations_version}")
 
@@ -88,7 +89,7 @@ def generatedData = {
 }
 
 tasks.register("checkGeneratedData") {
-	description = "Fails when the recipes and loot tables were not generated again after a change."
+	description = "Fails when the recipes, loot tables and item models were not generated again after a change."
 	group = "verification"
 	dependsOn "runDatagen"
 	doLast {

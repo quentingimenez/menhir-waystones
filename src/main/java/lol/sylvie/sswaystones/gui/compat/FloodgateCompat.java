@@ -17,13 +17,11 @@ public final class FloodgateCompat {
     private FloodgateCompat() {
     }
 
-    /** Whether the player is on Bedrock, and now sees the waystones. */
-    public static boolean openGuiOrFalse(ServerPlayer player, @Nullable WaystoneRecord record) {
-        FloodgateApi api = FloodgateApi.getInstance();
-        UUID uuid = player.getUUID();
-        if (!api.isFloodgatePlayer(uuid))
-            return false;
-        BedrockViewerGui.openGui(player, record, form -> api.sendForm(uuid, form));
-        return true;
+    public static boolean isBedrock(UUID player) {
+        return FloodgateApi.getInstance().isFloodgatePlayer(player);
+    }
+
+    public static void openGui(ServerPlayer player, @Nullable WaystoneRecord record) {
+        BedrockViewerGui.openGui(player, record, form -> FloodgateApi.getInstance().sendForm(player.getUUID(), form));
     }
 }

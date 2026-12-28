@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "sswaystones:block/engraving/sand_top",
+    "east": "sswaystones:block/engraving/sand_east",
+    "north": "sswaystones:block/engraving/sand_north",
+    "particle": "sswaystones:block/engraving/sand_north",
+    "south": "sswaystones:block/engraving/sand_north",
+    "up": "sswaystones:block/engraving/sand_top",
+    "west": "sswaystones:block/engraving/sand_east"
+  }
+}

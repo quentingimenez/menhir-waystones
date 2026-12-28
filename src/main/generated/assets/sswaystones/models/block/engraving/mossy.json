@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "sswaystones:block/engraving/mossy_top",
+    "east": "sswaystones:block/engraving/mossy_east",
+    "north": "sswaystones:block/engraving/mossy_north",
+    "particle": "sswaystones:block/engraving/mossy_north",
+    "south": "sswaystones:block/engraving/mossy_north",
+    "up": "sswaystones:block/engraving/mossy_top",
+    "west": "sswaystones:block/engraving/mossy_east"
+  }
+}

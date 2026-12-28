@@ -54,7 +54,8 @@ public enum WaystoneStyle {
      * @param centre
      *            block behind the engraving, or seen as is without one
      * @param skin
-     *            engraving in kawamood/waystones.json
+     *            engraving in kawamood/waystones.json, and its three pictures in
+     *            textures/block/engraving
      */
     WaystoneStyle(Block base, Block pillar, Block slab, Block centre, @Nullable String skin) {
         this.base = base;

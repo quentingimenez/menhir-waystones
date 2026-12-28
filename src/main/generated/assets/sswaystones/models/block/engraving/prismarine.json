@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "sswaystones:block/engraving/prismarine_top",
+    "east": "sswaystones:block/engraving/prismarine_east",
+    "north": "sswaystones:block/engraving/prismarine_north",
+    "particle": "sswaystones:block/engraving/prismarine_north",
+    "south": "sswaystones:block/engraving/prismarine_north",
+    "up": "sswaystones:block/engraving/prismarine_top",
+    "west": "sswaystones:block/engraving/prismarine_east"
+  }
+}

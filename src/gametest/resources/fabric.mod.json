@@ -4,13 +4,20 @@
   "version": "1.0.0",
   "name": "sswaystones game tests",
   "environment": "*",
+  "provides": [
+    "floodgate"
+  ],
   "entrypoints": {
+    "main": [
+      "lol.sylvie.sswaystones.gametest.BedrockPlayers"
+    ],
     "fabric-gametest": [
       "lol.sylvie.sswaystones.gametest.AccessGameTest",
       "lol.sylvie.sswaystones.gametest.BedrockGameTest",
       "lol.sylvie.sswaystones.gametest.CombatGameTest",
       "lol.sylvie.sswaystones.gametest.CommandGameTest",
       "lol.sylvie.sswaystones.gametest.ConfigGameTest",
+      "lol.sylvie.sswaystones.gametest.ItemLookGameTest",
       "lol.sylvie.sswaystones.gametest.MenuGameTest",
       "lol.sylvie.sswaystones.gametest.RegistryGameTest",
       "lol.sylvie.sswaystones.gametest.SaveGameTest",

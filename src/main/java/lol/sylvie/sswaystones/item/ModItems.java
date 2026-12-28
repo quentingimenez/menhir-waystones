@@ -9,8 +9,6 @@ import java.util.List;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
-import lol.sylvie.sswaystones.block.WaystoneModel;
-import lol.sylvie.sswaystones.block.WaystoneStyle;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,16 +49,17 @@ public final class ModItems {
         return Registry.register(BuiltInRegistries.ITEM, PortableWaystoneItem.ID, new PortableWaystoneItem(settings));
     }
 
-    // Players see an item of the game: this is how a resource pack recognizes ours
+    // For the resource packs of other people: ours has its own models, see ItemModels
     static void addModelName(ItemStack shown, Identifier id) {
         shown.set(DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(), List.of(id.toString()), List.of()));
     }
 
     public static void initialize() {
+        ItemModels.initialize();
         CreativeModeTab tab = PolymerCreativeModeTabUtils.builder()
                 .title(Component.translatable("itemGroup.sswaystones.item_group"))
-                .icon(() -> WaystoneModel.getItem(WaystoneStyle.STONE)).displayItems((context, entries) -> {
+                .icon(() -> new ItemStack(WAYSTONES.getFirst())).displayItems((context, entries) -> {
                     WAYSTONES.forEach(entries::accept);
                     entries.accept(PORTABLE_WAYSTONE);
                 }).build();

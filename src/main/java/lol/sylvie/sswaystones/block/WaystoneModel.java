@@ -5,9 +5,10 @@
 package lol.sylvie.sswaystones.block;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.TextDisplayElement;
-import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -16,11 +17,14 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.block.Block;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -52,14 +56,18 @@ public final class WaystoneModel {
     private int stage = NO_CRACKS;
 
     public WaystoneModel(WaystoneStyle style) {
-        this.addStone(new ItemStack(style.getPillar()), DESIGN.pillar);
-        this.addStone(new ItemStack(style.getSlab()), DESIGN.collar);
-        this.addStone(new ItemStack(style.getSlab()), DESIGN.cap);
+        getStones(style).forEach(this::addStone);
 
         if (style.isEngraved()) {
-            this.addHeads(DESIGN.skins.get(style.getSkin()).heads);
+            this.addHeads(DESIGN.skins.get(style.getSkin()));
             this.addCracks();
         }
+    }
+
+    /** The blocks around the centre of the monument, without its foot. */
+    public static List<Stone> getStones(WaystoneStyle style) {
+        return List.of(new Stone(style.getPillar(), DESIGN.pillar), new Stone(style.getSlab(), DESIGN.collar),
+                new Stone(style.getSlab(), DESIGN.cap));
     }
 
     // The game draws cracks on the real block, behind the engraving
@@ -77,10 +85,10 @@ public final class WaystoneModel {
         }
     }
 
-    private void addStone(ItemStack stack, Part part) {
-        ItemDisplayElement element = new ItemDisplayElement(stack);
-        element.setScale(new Vector3f(part.scale));
-        element.setTranslation(new Vector3f(0, part.y - ORIGIN, 0));
+    private void addStone(Stone stone) {
+        ItemDisplayElement element = new ItemDisplayElement(new ItemStack(stone.block));
+        element.setScale(new Vector3f(stone.part.scale));
+        element.setTranslation(new Vector3f(0, stone.part.y - ORIGIN, 0));
         parts.add(element);
     }
 
@@ -127,16 +135,23 @@ public final class WaystoneModel {
         cracks.forEach(element -> element.setText(text));
     }
 
-    /** What the item looks like in an inventory. */
-    public static ItemStack getItem(WaystoneStyle style) {
-        return style.isEngraved() ? head(DESIGN.skins.get(style.getSkin()).item) : new ItemStack(style.getCentre());
+    /** The head which looks like the centre of the monument, for the item. */
+    public static ResolvableProfile getIcon(WaystoneStyle style) {
+        return profile(DESIGN.icons.get(style.getId().getPath()));
     }
 
     private static ItemStack head(String texture) {
+        ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+        head.set(DataComponents.PROFILE, profile(texture));
+        return head;
+    }
+
+    private static ResolvableProfile profile(String texture) {
         String json = "{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/" + texture + "\"}}}";
-        return new GuiElementBuilder(Items.PLAYER_HEAD)
-                .setProfileSkinTexture(Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8)))
-                .asStack();
+        String property = Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
+        // The game calls the item "Head of ..." when the profile has a name, even an empty one
+        String profile = "{\"properties\":{\"textures\":[\"" + property + "\"]}}";
+        return ResolvableProfile.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(profile)).getOrThrow();
     }
 
     private static Design loadDesign() {
@@ -149,12 +164,25 @@ public final class WaystoneModel {
         }
     }
 
-    private record Design(Part pillar, Part collar, Part cap, Map<String, Skin> skins) {
+    private record Design(Part pillar, Part collar, Part cap, Map<String, List<String>> skins,
+            Map<String, String> icons) {
     }
 
-    private record Part(float y, float scale) {
+    /**
+     * @param block
+     *            what it is made of
+     * @param part
+     *            where it is
+     */
+    public record Stone(Block block, Part part) {
     }
 
-    private record Skin(String item, List<String> heads) {
+    /**
+     * @param y
+     *            height of its middle, from the ground
+     * @param scale
+     *            its size, 1 for a block of the world
+     */
+    public record Part(float y, float scale) {
     }
 }

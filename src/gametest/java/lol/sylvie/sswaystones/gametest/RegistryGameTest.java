@@ -134,14 +134,7 @@ public class RegistryGameTest {
                     List.of("sswaystones:" + name), "model of " + name);
             helper.assertFalse(shown.has(DataComponents.EQUIPPABLE), "A waystone is not a hat: " + name);
         }
-        helper.assertTrue(shownAs(PORTABLE) == Items.ENDER_EYE, "Look of the portable waystone");
-        helper.assertTrue(shownAs("waystone") == Items.PLAYER_HEAD, "Look of an engraved waystone");
-        helper.assertTrue(shownAs("mud_bricks_waystone") == Items.MUD_BRICKS, "Look of a plain waystone");
         helper.succeed();
-    }
-
-    private static Item shownAs(String name) {
-        return ((PolymerItem) item(name)).getPolymerItem(new ItemStack(item(name)), PacketContext.get());
     }
 
     @GameTest

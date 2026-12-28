@@ -42,6 +42,13 @@ The file is saved in `config/sswaystones.json`, and can be edited either manuall
 - `/sswaystones config reload` (loads configuration from disk)
 - `/sswaystones config save` (saves configuration to disk)
 
+# Resource pack
+The mod works without a resource pack: the waystones in the inventory then look like their middle block, and the portable
+one like a shimmering ender eye. With the pack, their icons are small waystones in 3D. Bedrock players never use it.
+
+The mod adds its files to the pack made by [Polymer](https://modrinth.com/mod/polymer), but does not send it. To send
+it, install Polymer on the server and set `enabled` to `true` in `config/polymer/auto-host.json`. Players may refuse it.
+
 # Permissions
 - `sswaystones.manager`: Allows the player to edit and steal *all* waystones, and to break those which are not "server-owned". (requires op by default)
 - `sswaystones.manager.bypass_limit`: Allows the player to own more waystones than the limit. (requires op by default)
@@ -54,7 +61,7 @@ The file is saved in `config/sswaystones.json`, and can be edited either manuall
 ## Contributing
 If there is a bug you would like to fix or a feature you'd like to propose, you may make a Pull Request and it will be reviewed.
 
-`./gradlew verify` runs every check: build, format, unit tests, tests inside a real server, and generated recipes.
+`./gradlew verify` runs every check: build, format, unit tests, tests inside a real server, and generated files.
 `./gradlew spotlessApply` formats the code. `./gradlew runClientGameTest` takes pictures of the menus and the blocks; it
 needs a screen.
 
@@ -66,5 +73,8 @@ If you would like to translate this mod into another language, you can do so by 
 
 ## Credits
 The waystones look like those of [KawaMood's Waystones](https://modrinth.com/datapack/waystones-data-pack). The files in
-`src/main/resources/kawamood` are adapted from it and keep its license, CC BY-NC-SA 4.0 (non-commercial use only). The
-rest of the mod is under the MIT license.
+`src/main/resources/kawamood` and `src/main/resources/assets/sswaystones/textures/block/engraving` are adapted from it and
+keep its license, CC BY-NC-SA 4.0 (non-commercial use only). The rest of the mod is under the MIT license.
+
+Only the five `icons` of the waystones without KawaMood's engraving come from elsewhere,
+[Minecraft-Heads](https://minecraft-heads.com/).

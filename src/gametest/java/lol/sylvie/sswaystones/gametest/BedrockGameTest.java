@@ -9,6 +9,7 @@ import static lol.sylvie.sswaystones.storage.AccessMode.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lol.sylvie.sswaystones.gui.ViewerUtil;
 import lol.sylvie.sswaystones.gui.compat.BedrockViewerGui;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -71,6 +72,20 @@ public class BedrockGameTest {
                 throw new IllegalStateException(exception);
             }
         }
+    }
+
+    @GameTest
+    public void everyPlayerGetsTheWindowsOfTheirGame(GameTestHelper helper) {
+        ServerPlayer java = Fixtures.survivor(helper);
+        ServerPlayer bedrock = Fixtures.survivor(helper);
+        List<Form> windows = BedrockPlayers.add(bedrock.getUUID());
+
+        ViewerUtil.openGui(java, null);
+        ViewerUtil.openGui(bedrock, null);
+        helper.assertTrue(java.containerMenu != java.inventoryMenu, "No menu on Java");
+        helper.assertTrue(bedrock.containerMenu == bedrock.inventoryMenu, "Java menu on Bedrock");
+        helper.assertValueEqual(windows.size(), 1, "windows on Bedrock");
+        helper.succeed();
     }
 
     @GameTest

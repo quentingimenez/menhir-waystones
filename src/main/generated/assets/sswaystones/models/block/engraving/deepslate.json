@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "sswaystones:block/engraving/deepslate_top",
+    "east": "sswaystones:block/engraving/deepslate_east",
+    "north": "sswaystones:block/engraving/deepslate_north",
+    "particle": "sswaystones:block/engraving/deepslate_north",
+    "south": "sswaystones:block/engraving/deepslate_north",
+    "up": "sswaystones:block/engraving/deepslate_top",
+    "west": "sswaystones:block/engraving/deepslate_east"
+  }
+}

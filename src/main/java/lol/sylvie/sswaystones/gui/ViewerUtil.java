@@ -4,6 +4,7 @@
 */
 package lol.sylvie.sswaystones.gui;
 
+import java.util.UUID;
 import lol.sylvie.sswaystones.gui.compat.FloodgateCompat;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.util.CombatTimer;
@@ -30,9 +31,14 @@ public final class ViewerUtil {
             return;
         }
 
-        boolean isBedrock = FabricLoader.getInstance().isModLoaded(FloodgateCompat.MOD_ID)
-                && FloodgateCompat.openGuiOrFalse(player, record);
-        if (!isBedrock)
+        if (isBedrock(player.getUUID()))
+            FloodgateCompat.openGui(player, record);
+        else
             new JavaViewerGui(player, record).open();
+    }
+
+    /** Whether this player joined from the Bedrock version of the game. */
+    public static boolean isBedrock(UUID player) {
+        return FabricLoader.getInstance().isModLoaded(FloodgateCompat.MOD_ID) && FloodgateCompat.isBedrock(player);
     }
 }

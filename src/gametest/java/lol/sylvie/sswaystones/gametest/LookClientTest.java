@@ -4,10 +4,13 @@
 */
 package lol.sylvie.sswaystones.gametest;
 
+import eu.pb4.polymer.common.api.PolymerCommonUtils;
+import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneStyle;
 import lol.sylvie.sswaystones.gui.IconChoices;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
+import lol.sylvie.sswaystones.item.ModItems;
 import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -91,33 +94,61 @@ public class LookClientTest implements FabricClientGameTest {
                 picture(context, "after" + column);
             }
 
-            photographRecipes(context, server);
+            photographItems(context, server, false);
+            photographItems(context, server, true);
             photographMenus(context, server);
             rideToTheNether(context, server);
         }
     }
 
-    private static void photographRecipes(ClientGameTestContext context, TestServerContext server) {
+    private static void photographItems(ClientGameTestContext context, TestServerContext server, boolean hasPack) {
+        String name = hasPack ? "items_pack" : "items";
         BlockPos table = new BlockPos(6, GROUND, 4);
         server.runOnServer(minecraft -> {
             ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+            PolymerCommonUtils.setHasResourcePack(player.connection, PolymerResourcePackUtils.getMainUuid(), hasPack);
             player.level().setBlockAndUpdate(table, Blocks.CRAFTING_TABLE.defaultBlockState());
-            player.getInventory().add(new ItemStack(Items.ENDER_EYE));
-            player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, true);
-            player.getRecipeBook().sendInitialRecipeBook(player);
+            giveItems(player);
         });
         look(server, 6.5, GROUND, 2.6, 0, 40);
-        context.waitTicks(20);
-        context.getInput().pressKey(options -> options.keyUse);
-        context.waitTicks(40);
-        context.takeScreenshot("recipes");
-        context.setScreen(() -> null);
+        photographHand(context, server, name + "_hand");
+        photographRecipeBook(context, name);
         server.runOnServer(minecraft -> {
             ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
             player.level().setBlockAndUpdate(table, Blocks.AIR.defaultBlockState());
             player.getInventory().clearContent();
         });
         context.waitTicks(10);
+    }
+
+    private static void giveItems(ServerPlayer player) {
+        player.getInventory().clearContent();
+        ModItems.WAYSTONES.forEach(item -> player.getInventory().add(new ItemStack(item)));
+        player.getInventory().add(new ItemStack(ModItems.PORTABLE_WAYSTONE));
+        player.getInventory().add(new ItemStack(Items.ENDER_EYE));
+        player.getRecipeBook().setOpen(RecipeBookType.CRAFTING, true);
+        player.getRecipeBook().sendInitialRecipeBook(player);
+    }
+
+    // With two others on the table
+    private static void photographHand(ClientGameTestContext context, TestServerContext server, String name) {
+        String dropped = "summon item %s %d 4.5 {PickupDelay:32767,Item:{id:\"sswaystones:%s\"}}";
+        server.runCommand(dropped.formatted("6.2", GROUND + 1, "sandstone_waystone"));
+        server.runCommand(dropped.formatted("6.8", GROUND + 1, "mud_bricks_waystone"));
+        context.runOnClient(client -> client.gui.hud.toggle());
+        context.waitTicks(20);
+        picture(context, name);
+        context.runOnClient(client -> client.gui.hud.toggle());
+        server.runCommand("kill @e[type=item]");
+    }
+
+    private static void photographRecipeBook(ClientGameTestContext context, String name) {
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitTicks(40);
+        // In the book, on the left of the table
+        point(context, -111, -40);
+        context.takeScreenshot(name);
+        context.setScreen(() -> null);
     }
 
     private static void photographMenus(ClientGameTestContext context, TestServerContext server) {
@@ -191,16 +222,19 @@ public class LookClientTest implements FabricClientGameTest {
     }
 
     private static void hover(ClientGameTestContext context, int rows, int column, int row, String name) {
+        point(context, column * 18 - 72, row * 18 - 31 - rows * 9);
+        context.takeScreenshot(name);
+    }
+
+    // From the middle of the window, in pixels of the menus
+    private static void point(ClientGameTestContext context, int x, int y) {
         context.runOnClient(client -> {
             double scale = client.getWindow().getGuiScale();
-            double left = (client.getWindow().getGuiScaledWidth() - 176) / 2.0;
-            double top = (client.getWindow().getGuiScaledHeight() - 114 - rows * 18) / 2.0;
-            CURSOR[0] = (left + 16 + column * 18) * scale;
-            CURSOR[1] = (top + 26 + row * 18) * scale;
+            CURSOR[0] = (client.getWindow().getGuiScaledWidth() / 2.0 + x) * scale;
+            CURSOR[1] = (client.getWindow().getGuiScaledHeight() / 2.0 + y) * scale;
         });
         context.getInput().setCursorPos(CURSOR[0], CURSOR[1]);
         context.waitTicks(5);
-        context.takeScreenshot(name);
     }
 
     private static WaystoneRecord add(WaystoneStorage storage, ServerPlayer owner, String name, BlockPos pos,

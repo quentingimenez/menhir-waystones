@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /** Opens the list of waystones from anywhere. */
 public class PortableWaystoneItem extends SimplePolymerItem {
@@ -37,10 +38,18 @@ public class PortableWaystoneItem extends SimplePolymerItem {
     }
 
     @Override
+    public @Nullable Identifier getPolymerItemModel(ItemStack stack, PacketContext context,
+            HolderLookup.Provider lookup) {
+        return ItemModels.areSeen(context) ? ID : null;
+    }
+
+    @Override
     public ItemStack getPolymerItemStack(ItemStack stack, TooltipFlag tooltipType, PacketContext context,
             HolderLookup.Provider lookup) {
         ItemStack shown = PolymerItemUtils.createItemStack(stack, tooltipType, context, lookup);
-        shown.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        // Tells it from an ordinary ender eye
+        if (!ItemModels.areSeen(context))
+            shown.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         ModItems.addModelName(shown, ID);
         return shown;
     }
