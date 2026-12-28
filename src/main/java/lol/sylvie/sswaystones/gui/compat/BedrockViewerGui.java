@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lol.sylvie.sswaystones.gui.Places;
+import lol.sylvie.sswaystones.gui.ViewerUtil;
 import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
@@ -120,6 +121,8 @@ public final class BedrockViewerGui {
 
     // The answers come in the order of the fields: change it here and in the next method
     private void openSettings(WaystoneRecord record) {
+        if (!ViewerUtil.checkEdit(player, record))
+            return;
         AccessSettings access = record.getAccessSettings();
         List<AccessMode> modes = access.getMode().choices(WaystonePermission.CREATE_GLOBAL.isGrantedTo(player));
         boolean serverAllowed = WaystonePermission.CREATE_SERVER.isGrantedTo(player);
@@ -137,8 +140,9 @@ public final class BedrockViewerGui {
         for (NameAndId guest : guests)
             form.toggle(text("gui.sswaystones.players.allow").formatted(guest.name()), access.isInvited(guest.id()));
 
-        form.validResultHandler(
-                response -> server.execute(() -> this.applySettings(record, response, modes, serverAllowed, guests)));
+        Shown shown = new Shown(record.getWaystoneName(), modes, record.isNameShown(), serverAllowed, guests,
+                new AccessSettings(access.getMode(), access.isServerOwned(), access.getInvited()));
+        form.validResultHandler(response -> server.execute(() -> this.applySettings(record, response, shown)));
         sendForm.accept(form.build());
     }
 
@@ -150,21 +154,39 @@ public final class BedrockViewerGui {
         return text("gui.sswaystones.access") + "\n" + lines.collect(Collectors.joining("\n"));
     }
 
-    private void applySettings(WaystoneRecord record, CustomFormResponse response, List<AccessMode> modes,
-            boolean serverAllowed, List<NameAndId> guests) {
+    /** What the window showed when it was sent. */
+    private record Shown(String name, List<AccessMode> modes, boolean nameShown, boolean serverAllowed,
+            List<NameAndId> guests, AccessSettings access) {
+    }
+
+    // The answer holds every field: what the player left alone may have been changed by somebody else meanwhile
+    private static <T> void applyChange(T shown, T answer, Consumer<T> setter) {
+        if (!answer.equals(shown))
+            setter.accept(answer);
+    }
+
+    private void applySettings(WaystoneRecord record, CustomFormResponse response, Shown shown) {
         String name = response.asInput();
-        if (name == null)
+        if (name == null || !ViewerUtil.checkEdit(player, record))
             return;
 
         AccessSettings access = record.getAccessSettings();
-        access.setMode(modes.get(response.asDropdown()));
-        record.setNameShown(response.asToggle());
-        if (serverAllowed)
-            access.setServerOwned(response.asToggle());
-        for (NameAndId guest : guests)
-            access.setInvited(guest, response.asToggle());
-        WaystoneNames.clean(name).ifPresent(record::setWaystoneName);
+        applyChange(shown.access.getMode(), shown.modes.get(response.asDropdown()), access::setMode);
+        applyChange(shown.nameShown, response.asToggle(), record::setNameShown);
+        if (shown.serverAllowed)
+            applyChange(shown.access.isServerOwned(), response.asToggle(), this.giveToServer(access));
+        for (NameAndId guest : shown.guests)
+            applyChange(shown.access.isInvited(guest.id()), response.asToggle(),
+                    invited -> record.setInvited(WaystoneStorage.getServerState(server), guest, invited));
+        applyChange(shown.name, name, answer -> WaystoneNames.clean(answer).ifPresent(record::setWaystoneName));
         WaystoneStorage.getServerState(server).setDirty();
+    }
+
+    private Consumer<Boolean> giveToServer(AccessSettings access) {
+        return given -> {
+            if (WaystonePermission.CREATE_SERVER.isGrantedTo(player))
+                access.setServerOwned(given);
+        };
     }
 
     // Forms are plain text, they have to be translated here

@@ -94,29 +94,49 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
         return style;
     }
 
-    // What the players see, whose client does not know the waystones
-    private BlockState getVisibleState(BlockState state) {
-        return isUpper(state) ? centre : foot;
+    /** What the players see: their client does not know the waystones. Other blocks stay the same. */
+    public static BlockState getVisibleState(BlockState state) {
+        if (!(state.getBlock() instanceof WaystoneBlock waystone))
+            return state;
+        return isUpper(state) ? waystone.centre : waystone.foot;
     }
 
     @Override
     public BlockState getPolymerBlockState(BlockState state, PacketContext packetContext) {
-        return this.getVisibleState(state);
+        return getVisibleState(state);
     }
 
     // The same as what players see, or they would be pushed around
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.getVisibleState(state).getShape(level, pos, context);
+        return getVisibleState(state).getShape(level, pos, context);
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockPos above = context.getClickedPos().above();
+        BlockPos pos = context.getClickedPos();
+        BlockPos above = pos.above();
         Level level = context.getLevel();
+        // Placed anyway, it would belong to the first other player who touches it
+        if (context.getPlayer() instanceof ServerPlayer player
+                && !WaystoneStorage.getServerState(player).checkCreation(player))
+            return null;
+        if (isEndPlatform(level, pos)) {
+            if (context.getPlayer() instanceof ServerPlayer player)
+                player.sendOverlayMessage(
+                        Component.translatable("error.sswaystones.end_platform").withStyle(ChatFormatting.RED));
+            return null;
+        }
         return level.isInsideBuildHeight(above) && level.getBlockState(above).canBeReplaced(context)
                 ? this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())
                 : null;
+    }
+
+    // The game makes it again for each arrival, over anything which is there: five blocks wide, two under the arrival
+    private static boolean isEndPlatform(Level level, BlockPos lower) {
+        BlockPos distance = lower.subtract(ServerLevel.END_SPAWN_POINT);
+        return level.dimension() == Level.END && Math.abs(distance.getX()) <= 2 && Math.abs(distance.getZ()) <= 2
+                && distance.getY() >= -3 && distance.getY() <= 1;
     }
 
     // Villages and worlds from before the second half only have the lower one
@@ -174,6 +194,8 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
 
     /** Shows the menu to a player who touched the waystone, and makes them remember it. */
     public static void open(ServerPlayer player, BlockPos lower) {
+        if (player.isSpectator())
+            return;
         WaystoneStorage storage = WaystoneStorage.getServerState(player);
         // Known from now on, even when refused below: owners can invite them
         PlayerData data = WaystoneStorage.getPlayerState(player);
@@ -194,7 +216,9 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
             return;
         }
 
-        if (data.discover(hash) || isNew) {
+        if (record.isOwner(player))
+            record.refreshOwnerName(player);
+        if ((data.discover(hash) || isNew) && record.canPlayerAccess(player)) {
             Component name = Component.literal(record.getWaystoneName()).withStyle(ChatFormatting.BOLD,
                     ChatFormatting.GOLD);
             player.sendSystemMessage(Component.translatable("message.sswaystones.discovered", name)

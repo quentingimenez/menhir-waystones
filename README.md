@@ -14,7 +14,8 @@ Polymer-based server sided Waystone mod, with Geyser and vanilla client support.
 - Waystones can have up to 32 character long names. Their owner chooses who may travel to them: the players who found them, everyone, or only some players.
 - Players can only break their own waystones, the public ones, and the private ones they are invited to. Those of the
   server are for the operators.
-- Players can forget the waystones "to discover" they found, and their own ones when someone else can use them. They
+- Players can forget the waystones "to discover" they found, and their own ones or the private ones they were invited to
+  as long as someone else still has them in their list. They
   come back when touched again.
 - The mod works on both servers and singleplayer worlds, and all storage data is held in the world itself.
 

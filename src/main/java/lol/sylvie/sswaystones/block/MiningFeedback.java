@@ -38,6 +38,6 @@ public final class MiningFeedback {
         }
 
         if (level.getBlockEntity(lower) instanceof WaystoneBlockEntity waystone)
-            waystone.onMined(progress);
+            waystone.onMined(miner, progress);
     }
 }

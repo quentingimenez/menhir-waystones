@@ -14,7 +14,9 @@ import net.minecraft.world.phys.Vec3;
 public record PillarHitbox(BlockPos waystone) implements VirtualElement.InteractionHandler {
     @Override
     public void interact(ServerPlayer player, InteractionHand hand, Vec3 at, boolean usingSecondaryAction) {
-        if (hand == InteractionHand.MAIN_HAND && !usingSecondaryAction)
+        // The game only checks the distance of what it knows
+        if (hand == InteractionHand.MAIN_HAND && !usingSecondaryAction
+                && player.isWithinBlockInteractionRange(waystone, 1))
             WaystoneBlock.open(player, waystone);
     }
 

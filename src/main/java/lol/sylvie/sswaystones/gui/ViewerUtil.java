@@ -7,6 +7,7 @@ package lol.sylvie.sswaystones.gui;
 import java.util.UUID;
 import lol.sylvie.sswaystones.gui.compat.FloodgateCompat;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
+import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.CombatTimer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
@@ -35,6 +36,17 @@ public final class ViewerUtil {
             FloodgateCompat.openGui(player, record);
         else
             new JavaViewerGui(player, record).open();
+    }
+
+    /** Whether the player may still change the waystone: their window may be old. Tells them why when they may not. */
+    public static boolean checkEdit(ServerPlayer player, WaystoneRecord waystone) {
+        boolean exists = WaystoneStorage.getServerState(player).contains(waystone);
+        if (exists && waystone.canPlayerEdit(player))
+            return true;
+        player.sendOverlayMessage(
+                Component.translatable(exists ? "error.sswaystones.not_owner" : "error.sswaystones.invalid_waystone")
+                        .withStyle(ChatFormatting.RED));
+        return false;
     }
 
     /** Whether this player joined from the Bedrock version of the game. */

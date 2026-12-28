@@ -11,6 +11,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.List;
 import java.util.Locale;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
@@ -28,6 +29,8 @@ import net.minecraft.server.level.ServerLevel;
 public final class WaystonesCommand {
     private static final SimpleCommandExceptionType WAYSTONE_NOT_FOUND = new SimpleCommandExceptionType(
             Component.translatable("command.sswaystones.waystone_not_found"));
+    private static final SimpleCommandExceptionType SEVERAL_WAYSTONES = new SimpleCommandExceptionType(
+            Component.translatable("command.sswaystones.several_waystones"));
     private static final int SHORT_HASH = 7;
 
     private WaystonesCommand() {
@@ -67,9 +70,13 @@ public final class WaystonesCommand {
         CommandSourceStack source = context.getSource();
         WaystoneStorage storage = WaystoneStorage.getServerState(source.getServer());
         String start = StringArgument.getString(context, "hash").toUpperCase(Locale.ROOT);
-        WaystoneRecord waystone = storage.getWaystones().values().stream()
-                .filter(record -> record.getHash().startsWith(start)).findFirst()
-                .orElseThrow(WAYSTONE_NOT_FOUND::create);
+        List<WaystoneRecord> matches = storage.getWaystones().values().stream()
+                .filter(record -> record.getHash().startsWith(start)).toList();
+        if (matches.isEmpty())
+            throw WAYSTONE_NOT_FOUND.create();
+        if (matches.size() > 1)
+            throw SEVERAL_WAYSTONES.create();
+        WaystoneRecord waystone = matches.getFirst();
         storage.destroyWaystone(waystone);
 
         // Remove it in the world, unless the mod of the dimension is gone

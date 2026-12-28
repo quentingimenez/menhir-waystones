@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -154,6 +156,49 @@ public class SaveGameTest {
             throw new IllegalStateException(exception);
         }
         helper.assertTrue(Files.exists(file), "Not saved in " + file);
+        helper.succeed();
+    }
+
+    // After a crash, the first visitor would get a waystone which is not in the file
+    @GameTest(maxTicks = 200)
+    public void aChangeIsSavedWithoutWaiting(GameTestHelper helper) {
+        // The other tests save too, but in the first tick
+        MinecraftServer server = helper.getLevel().getServer();
+        helper.runAtTickTime(20, () -> WaystoneStorage.getServerState(server).setDirty());
+        helper.runAtTickTime(21,
+                () -> helper.assertTrue(
+                        WaystoneStorage.getServerState(server).isDirty() || server.getTickCount() % 100 <= 1,
+                        "Saved by another test"));
+        helper.runAtTickTime(130, () -> {
+            helper.assertFalse(WaystoneStorage.getServerState(server).isDirty(), "Still not saved");
+            helper.succeed();
+        });
+    }
+
+    // A crash while writing would lose every waystone
+    @GameTest
+    public void aFileIsNeverHalfWritten(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Path file = server.getWorldPath(LevelResource.ROOT).resolve("data/sswaystones/waystones.dat");
+        try {
+            WaystoneStorage.getServerState(server).setDirty();
+            server.getDataStorage().saveAndJoin();
+            Object before = Files.readAttributes(file, BasicFileAttributes.class).fileKey();
+            Path link = file.resolveSibling("before.dat");
+            Files.deleteIfExists(link);
+            Files.createLink(link, file);
+            byte[] old = Files.readAllBytes(link);
+            WaystoneStorage storage = WaystoneStorage.getServerState(server);
+            storage.addWaystone(Fixtures.add(helper, Fixtures.OWNER, "One more", new BlockPos(1, 90, 1), PUBLIC));
+            server.getDataStorage().saveAndJoin();
+            helper.assertTrue(Arrays.equals(Files.readAllBytes(link), old), "The old file was changed in place");
+            helper.assertFalse(Arrays.equals(Files.readAllBytes(file), old), "Nothing new");
+            helper.assertFalse(Objects.equals(before, Files.readAttributes(file, BasicFileAttributes.class).fileKey()),
+                    "Same file");
+            Files.delete(link);
+        } catch (IOException exception) {
+            throw new IllegalStateException(exception);
+        }
         helper.succeed();
     }
 

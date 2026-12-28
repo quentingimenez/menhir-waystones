@@ -110,10 +110,16 @@ public class PlayerData {
         hidden.remove(hash);
     }
 
-    /** For their own waystones, which stay in the list even without having been found. */
+    /**
+     * For the waystones which are in the list even without having been found: their own and the ones of their hosts.
+     */
     public void hide(String hash) {
         this.forget(hash);
         hidden.add(hash);
+    }
+
+    public void show(String hash) {
+        hidden.remove(hash);
     }
 
     public boolean isHidden(String hash) {

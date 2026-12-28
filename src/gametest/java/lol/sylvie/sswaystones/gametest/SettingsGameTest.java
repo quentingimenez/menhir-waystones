@@ -90,10 +90,13 @@ public class SettingsGameTest {
         });
 
         mine.getAccessSettings().setServerOwned(true);
-        List<String> lines = tooltip(helper, player, stack(openSettings(player, mine), ACCESS));
-        helper.assertTrue(lines.containsAll(List.of("Server waystone", "Open to everyone, players cannot break it")),
-                "Server waystone: " + lines);
-        helper.assertTrue(lines.stream().noneMatch(breaking::containsValue), "Two answers: " + lines);
+        Fixtures.asOperator(player, () -> {
+            List<String> lines = tooltip(helper, player, stack(openSettings(player, mine), ACCESS));
+            helper.assertTrue(
+                    lines.containsAll(List.of("Server waystone", "Open to everyone, players cannot break it")),
+                    "Server waystone: " + lines);
+            helper.assertTrue(lines.stream().noneMatch(breaking::containsValue), "Two answers: " + lines);
+        });
         helper.succeed();
     }
 
@@ -266,6 +269,8 @@ public class SettingsGameTest {
         WaystoneRecord theirs = Fixtures.add(helper, Fixtures.OWNER, "Theirs", WAYSTONE, DISCOVER);
         Fixtures.asOperator(player, () -> {
             SimpleGui gui = openSettings(player, theirs);
+            helper.assertValueEqual(tooltip(helper, player, stack(gui, TAKE)),
+                    List.of("Take Ownership", "The current owner stays invited"), "tooltip");
             click(gui, TAKE);
             helper.assertValueEqual(theirs.getOwnerUUID(), player.getUUID(), "owner");
             helper.assertValueEqual(theirs.getOwnerName(), player.getGameProfile().name(), "name of the owner");

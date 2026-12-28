@@ -42,7 +42,7 @@ class IconGui extends WaystoneGui {
         for (int slot = 0; slot < IconChoices.ALL.size(); slot++) {
             Item icon = IconChoices.ALL.get(slot);
             this.setSlot(slot, new GuiElementBuilder(icon).hideDefaultTooltip().glow(icon == waystone.getIcon())
-                    .setCallback(action(() -> this.choose(icon))));
+                    .setCallback(editing(waystone, () -> this.choose(icon))));
         }
         this.fillBackground(IconChoices.ALL.size());
 
@@ -51,7 +51,7 @@ class IconGui extends WaystoneGui {
                 line("gui.sswaystones.change_icon_instruction")));
         this.setSlot(OWNER,
                 button(Buttons.head(waystone.getOwnerUUID()), "gui.sswaystones.icon.owner", ChatFormatting.YELLOW)
-                        .setCallback(action(() -> this.choose(Items.PLAYER_HEAD))));
+                        .setCallback(editing(waystone, () -> this.choose(Items.PLAYER_HEAD))));
     }
 
     private void choose(Item icon) {
@@ -68,7 +68,7 @@ class IconGui extends WaystoneGui {
             ItemStack stack = player.getInventory()
                     .getItem(carried < HOTBAR_START ? carried + Inventory.getSelectionSize() : carried - HOTBAR_START);
             if (!stack.isEmpty())
-                this.choose(stack.getItem());
+                editing(waystone, () -> this.choose(stack.getItem())).click(index, type, action, this);
         }
         return super.onAnyClick(index, type, action);
     }

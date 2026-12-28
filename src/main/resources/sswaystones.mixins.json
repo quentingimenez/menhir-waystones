@@ -7,10 +7,13 @@
     "JigsawPlacerMixin",
     "LevelChunkMixin",
     "PlayerMixin",
+    "SavedDataStorageMixin",
     "ServerCommonPacketListenerImplMixin",
+    "ServerGamePacketListenerImplMixin",
     "ServerPlayerGameModeMixin",
     "StructureTemplatePoolAccessor",
-    "compat.DataFixersMixin"
+    "compat.DataFixersMixin",
+    "compat.GeyserWorldMixin"
   ],
   "injectors": {
     "defaultRequire": 1

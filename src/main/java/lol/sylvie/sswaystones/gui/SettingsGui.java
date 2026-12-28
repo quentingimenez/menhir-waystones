@@ -4,7 +4,6 @@
 */
 package lol.sylvie.sswaystones.gui;
 
-import static lol.sylvie.sswaystones.gui.Buttons.action;
 import static lol.sylvie.sswaystones.gui.Buttons.button;
 import static lol.sylvie.sswaystones.gui.Buttons.line;
 
@@ -51,27 +50,26 @@ class SettingsGui extends WaystoneGui {
     }
 
     private void addAppearanceControls() {
-        this.setSlot(NAME,
-                button(Items.NAME_TAG, "gui.sswaystones.change_name", ChatFormatting.YELLOW).setCallback(action(() -> {
+        this.setSlot(NAME, button(Items.NAME_TAG, "gui.sswaystones.change_name", ChatFormatting.YELLOW)
+                .setCallback(editing(waystone, () -> {
                     this.close();
                     RenameDialog.open(player, waystone);
                 })));
-        this.setSlot(
-                SHOW_NAME, Buttons
-                        .toggle(Items.OAK_SIGN, waystone.isNameShown(), "gui.sswaystones.show_name.on",
-                                "gui.sswaystones.show_name.off", line("gui.sswaystones.change"))
-                        .setCallback(action(() -> {
+        this.setSlot(SHOW_NAME,
+                Buttons.toggle(Items.OAK_SIGN, waystone.isNameShown(), "gui.sswaystones.show_name.on",
+                        "gui.sswaystones.show_name.off", line("gui.sswaystones.change"))
+                        .setCallback(editing(waystone, () -> {
                             waystone.setNameShown(!waystone.isNameShown());
                             this.saveAndUpdate();
                         })));
         this.setSlot(ICON, button(Buttons.icon(waystone), "gui.sswaystones.change_icon", ChatFormatting.YELLOW)
-                .setCallback(action(() -> new IconGui(player, waystone).open())));
+                .setCallback(editing(waystone, () -> new IconGui(player, waystone).open())));
     }
 
     private void addAccessControls() {
         AccessSettings access = waystone.getAccessSettings();
         boolean publicAllowed = WaystonePermission.CREATE_GLOBAL.isGrantedTo(player);
-        this.setSlot(ACCESS, accessButton(access, publicAllowed).setCallback(action(() -> {
+        this.setSlot(ACCESS, accessButton(access, publicAllowed).setCallback(editing(waystone, () -> {
             access.setMode(access.getMode().next(publicAllowed));
             this.saveAndUpdate();
         })));
@@ -80,7 +78,7 @@ class SettingsGui extends WaystoneGui {
             this.setSlot(PLAYERS,
                     button(Items.PLAYER_HEAD, "gui.sswaystones.players", ChatFormatting.YELLOW,
                             line("gui.sswaystones.players.count", access.getInvited().size()))
-                            .setCallback(action(() -> new PlayersGui(player, waystone).open())));
+                            .setCallback(editing(waystone, () -> new PlayersGui(player, waystone).open())));
     }
 
     private static GuiElementBuilder accessButton(AccessSettings access, boolean publicAllowed) {
@@ -104,8 +102,8 @@ class SettingsGui extends WaystoneGui {
 
     private void addOperatorControls() {
         if (WaystonePermission.MANAGER.isGrantedTo(player) && !waystone.isOwner(player))
-            this.setSlot(TAKE, button(Items.GOLDEN_HELMET, "gui.sswaystones.steal_waystone", ChatFormatting.RED)
-                    .setCallback(action(() -> {
+            this.setSlot(TAKE, button(Items.GOLDEN_HELMET, "gui.sswaystones.steal_waystone", ChatFormatting.RED,
+                    line("gui.sswaystones.steal_waystone.description")).setCallback(editing(waystone, () -> {
                         waystone.setOwner(player);
                         this.saveAndUpdate();
                     })));
@@ -115,8 +113,9 @@ class SettingsGui extends WaystoneGui {
             this.setSlot(SERVER,
                     Buttons.toggle(Items.COMMAND_BLOCK, access.isServerOwned(), "gui.sswaystones.server_owned.on",
                             "gui.sswaystones.server_owned.off", line("gui.sswaystones.server_owned.description"))
-                            .setCallback(action(() -> {
-                                access.setServerOwned(!access.isServerOwned());
+                            .setCallback(editing(waystone, () -> {
+                                if (WaystonePermission.CREATE_SERVER.isGrantedTo(player))
+                                    access.setServerOwned(!access.isServerOwned());
                                 this.saveAndUpdate();
                             })));
         }

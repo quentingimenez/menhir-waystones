@@ -74,7 +74,7 @@ public class JavaViewerGui extends PagedGui {
             this.setSlot(SETTINGS,
                     button(Items.COMPARATOR, "gui.sswaystones.settings", ChatFormatting.YELLOW,
                             line("gui.sswaystones.settings.description"))
-                            .setCallback(action(() -> new SettingsGui(player, waystone).open())));
+                            .setCallback(editing(waystone, () -> new SettingsGui(player, waystone).open())));
 
         // Sends the whole window: what is drawn after it would blink
         this.setTitle(
@@ -150,6 +150,8 @@ public class JavaViewerGui extends PagedGui {
         if (type.isLeft) {
             this.close();
             Teleporter.travel(player, record);
+        } else if (!WaystoneStorage.getServerState(player).contains(record)) {
+            this.updateMenu();
         } else if (type.isRight && !type.shift) {
             data.setFavorite(record.getHash(), !data.isFavorite(record.getHash()));
             this.saveAndUpdate();

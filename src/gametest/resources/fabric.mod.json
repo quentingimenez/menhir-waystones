@@ -19,6 +19,8 @@
       "lol.sylvie.sswaystones.gametest.ConfigGameTest",
       "lol.sylvie.sswaystones.gametest.ItemLookGameTest",
       "lol.sylvie.sswaystones.gametest.MenuGameTest",
+      "lol.sylvie.sswaystones.gametest.MiningGameTest",
+      "lol.sylvie.sswaystones.gametest.MultiplayerGameTest",
       "lol.sylvie.sswaystones.gametest.RegistryGameTest",
       "lol.sylvie.sswaystones.gametest.SaveGameTest",
       "lol.sylvie.sswaystones.gametest.SettingsGameTest",
@@ -26,6 +28,7 @@
       "lol.sylvie.sswaystones.gametest.TeleportGameTest"
     ],
     "fabric-client-gametest": [
+      "lol.sylvie.sswaystones.gametest.MiningClientTest",
       "lol.sylvie.sswaystones.gametest.LookClientTest"
     ]
   },

@@ -4,6 +4,7 @@
 */
 package lol.sylvie.sswaystones.datagen;
 
+import lol.sylvie.sswaystones.datagen.impl.WaystoneBlockTagGenerator;
 import lol.sylvie.sswaystones.datagen.impl.WaystoneItemModelGenerator;
 import lol.sylvie.sswaystones.datagen.impl.WaystoneLootTableGenerator;
 import lol.sylvie.sswaystones.datagen.impl.WaystoneRecipeGenerator;
@@ -17,5 +18,6 @@ public class WaystoneDataGenerator implements DataGeneratorEntrypoint {
         pack.addProvider(WaystoneRecipeGenerator::new);
         pack.addProvider(WaystoneLootTableGenerator::new);
         pack.addProvider(WaystoneItemModelGenerator::new);
+        pack.addProvider(WaystoneBlockTagGenerator::new);
     }
 }

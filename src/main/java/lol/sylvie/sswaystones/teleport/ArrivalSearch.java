@@ -73,13 +73,22 @@ final class ArrivalSearch {
         return null;
     }
 
-    // Nobody should end up behind a wall
+    // Nobody should end up behind a wall, nor go through a corner
     private static boolean isPathOpen(ServerLevel level, BlockPos waystone, Vec3i direction, int distance) {
-        for (int step = 1; step < distance; step++) {
-            BlockPos head = waystone.offset(direction.multiply(step)).above();
-            if (!level.getBlockState(head).getCollisionShape(level, head).isEmpty())
+        BlockPos head = waystone.above();
+        for (int step = 1; step <= distance; step++) {
+            BlockPos next = head.offset(direction);
+            boolean diagonal = direction.getX() != 0 && direction.getZ() != 0;
+            if (diagonal && isWall(level, head.east(direction.getX())) && isWall(level, head.south(direction.getZ())))
                 return false;
+            if (step < distance && isWall(level, next))
+                return false;
+            head = next;
         }
         return true;
+    }
+
+    private static boolean isWall(ServerLevel level, BlockPos pos) {
+        return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
 }

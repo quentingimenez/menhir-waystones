@@ -219,6 +219,79 @@ public class BedrockGameTest {
         helper.succeed();
     }
 
+    // Somebody else may have changed them since the window was opened
+    @GameTest
+    public void anAnswerOnlyChangesWhatWasTouched(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        NameAndId bob = new NameAndId(Fixtures.OWNER, "Bob");
+        NameAndId zoe = new NameAndId(new UUID(0, 1), "Zoe");
+        mine.getAccessSettings().setInvited(zoe, true);
+        mine.getAccessSettings().setInvited(bob, true);
+
+        Screen screen = openSettings(player, mine);
+        mine.setWaystoneName("Renamed");
+        mine.getAccessSettings().setMode(PRIVATE);
+        mine.getAccessSettings().setInvited(bob, false);
+        screen.answer("[\"Mine\", 0, true, true, false]");
+        helper.assertValueEqual(mine.getWaystoneName(), "Renamed", "name");
+        helper.assertValueEqual(mine.getAccessSettings().getMode(), PRIVATE, "access");
+        helper.assertTrue(mine.isNameShown(), "Name above not shown");
+        helper.assertTrue(mine.getAccessSettings().getInvited().isEmpty(), "Guests: only Zoe was removed here");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void guestsForgetAndAreInvitedAgain(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer guest = Fixtures.survivor(helper);
+        WaystoneRecord mine = Fixtures.add(helper, owner.getUUID(), "Mine", WAYSTONE, PRIVATE);
+        mine.getAccessSettings().setInvited(guest.nameAndId(), true);
+        Screen screen = Screen.open(guest, null);
+        screen.press("Forget Waystones");
+        screen.press("Mine");
+        helper.assertValueEqual(screen.labels(), List.of("Forget Waystones"), "buttons");
+
+        mine.getAccessSettings().setInvited(guest.nameAndId(), false);
+        mine.getAccessSettings().setMode(DISCOVER);
+        openSettings(owner, mine).answer("[\"Mine\", 0, false, true]");
+        mine.getAccessSettings().setMode(PRIVATE);
+        helper.assertValueEqual(storage.getAccessibleWaystones(guest, null), List.of(mine), "invited again");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aFormerOwnerChangesNothing(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, PRIVATE);
+        Screen list = Screen.open(player, mine);
+        Screen settings = openSettings(player, mine);
+        mine.setOwner(helper.makeMockServerPlayerInLevel());
+        List<String> messages = Fixtures.overlayMessages(player, () -> settings.answer("[\"Stolen\", 1, true]"));
+        helper.assertValueEqual(messages, List.of("error.sswaystones.not_owner"), "messages");
+        helper.assertValueEqual(mine.getWaystoneName(), "Mine", "name");
+        helper.assertValueEqual(mine.getAccessSettings().getMode(), PRIVATE, "access");
+        list.press("Settings");
+        helper.assertValueEqual(list.sent.size(), 1, "windows from an old list");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aFormerOperatorGivesNothingToTheServer(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        Screen[] screen = new Screen[1];
+        Fixtures.asOperator(player, () -> screen[0] = openSettings(player, mine));
+        screen[0].answer("[\"Still mine\", 0, false, true]");
+        helper.assertFalse(mine.getAccessSettings().isServerOwned(), "Given to the server");
+        helper.assertValueEqual(mine.getWaystoneName(), "Still mine", "name");
+        helper.succeed();
+    }
+
     @GameTest
     public void operatorsHaveOneMoreSetting(GameTestHelper helper) {
         Fixtures.emptyStorage(helper);
@@ -248,8 +321,9 @@ public class BedrockGameTest {
                 Public - Anyone can break it
                 Private - You and these players can break it""", "explanation");
         mine.getAccessSettings().setServerOwned(true);
-        helper.assertValueEqual(openSettings(player, mine).fields().content().get(1).text(),
-                "Access\nOpen to everyone, players cannot break it", "explanation for the server");
+        Fixtures.asOperator(player,
+                () -> helper.assertValueEqual(openSettings(player, mine).fields().content().get(1).text(),
+                        "Access\nOpen to everyone, players cannot break it", "explanation for the server"));
         helper.succeed();
     }
 

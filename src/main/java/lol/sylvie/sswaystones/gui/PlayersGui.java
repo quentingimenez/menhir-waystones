@@ -48,8 +48,8 @@ class PlayersGui extends PagedGui {
         return Buttons
                 .button(Buttons.head(target.id()), name,
                         line(invited ? "gui.sswaystones.players.allowed" : "gui.sswaystones.players.denied"))
-                .glow(invited).setCallback(Buttons.action(() -> {
-                    access.setInvited(target, !access.isInvited(target.id()));
+                .glow(invited).setCallback(editing(waystone, () -> {
+                    waystone.setInvited(WaystoneStorage.getServerState(player), target, !access.isInvited(target.id()));
                     this.saveAndUpdate();
                 }));
     }

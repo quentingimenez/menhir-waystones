@@ -4,7 +4,9 @@
 */
 package lol.sylvie.sswaystones.gui;
 
+import eu.pb4.sgui.api.elements.GuiElement.ClickCallback;
 import eu.pb4.sgui.api.gui.SimpleGui;
+import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.MenuType;
@@ -24,6 +26,17 @@ abstract class WaystoneGui extends SimpleGui {
     protected void saveAndUpdate() {
         this.save();
         this.updateMenu();
+    }
+
+    /** For the buttons which change a waystone. */
+    protected ClickCallback editing(WaystoneRecord waystone, Runnable change) {
+        return Buttons.action(() -> {
+            if (ViewerUtil.checkEdit(player, waystone))
+                change.run();
+            else
+                // Without going back to the menu before, unlike close()
+                player.closeContainer();
+        });
     }
 
     protected void fillBackground(int firstSlot) {

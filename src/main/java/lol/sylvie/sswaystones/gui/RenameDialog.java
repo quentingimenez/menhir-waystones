@@ -63,7 +63,7 @@ public final class RenameDialog {
             return;
         WaystoneStorage storage = WaystoneStorage.getServerState(player);
         WaystoneRecord waystone = storage.getWaystone(answer.getStringOr(WAYSTONE, ""));
-        if (waystone == null || !waystone.canPlayerEdit(player))
+        if (waystone == null || !ViewerUtil.checkEdit(player, waystone))
             return;
 
         if (!answer.getBooleanOr(CANCELLED, false)) {

@@ -10,6 +10,7 @@ import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.command.WaystonesCommand;
 import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.item.ModItems;
+import lol.sylvie.sswaystones.storage.WaystoneFile;
 import lol.sylvie.sswaystones.worldgen.VillageInjector;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -32,6 +33,7 @@ public class Waystones implements ModInitializer {
         ModItems.initialize();
         MiningFeedback.initialize();
         BreakProtection.initialize();
+        WaystoneFile.initialize();
 
         CommandRegistrationCallback.EVENT
                 .register((dispatcher, registryAccess, environment) -> WaystonesCommand.register(dispatcher));

@@ -87,6 +87,11 @@ public class WaystoneStorage extends SavedData {
         return waystones.get(hash);
     }
 
+    /** Not any more once it is broken, even when there is another one in its place. */
+    public boolean contains(WaystoneRecord record) {
+        return this.getWaystone(record.getHash()) == record;
+    }
+
     /** What the player may travel to, in the order they chose. */
     public List<WaystoneRecord> getAccessibleWaystones(ServerPlayer player, @Nullable WaystoneRecord except) {
         PlayerData data = getPlayerState(player);
@@ -115,21 +120,30 @@ public class WaystoneStorage extends SavedData {
                 .toList();
     }
 
-    /** A new waystone for the player, or nothing after telling them why. */
-    public @Nullable WaystoneRecord createWaystone(BlockPos pos, Level world, ServerPlayer player) {
+    /** Whether the player may have one more waystone. Tells them why when they may not. */
+    public boolean checkCreation(ServerPlayer player) {
         if (!WaystonePermission.CREATE_PLACE.isGrantedTo(player)) {
             player.sendSystemMessage(
                     Component.translatable("error.sswaystones.no_create_permission").withStyle(ChatFormatting.RED));
-            return null;
+            return false;
         }
         if (this.hasReachedLimit(player)) {
             player.sendSystemMessage(
                     Component.translatable("error.sswaystones.reached_limit").withStyle(ChatFormatting.RED));
-            return null;
+            return false;
         }
+        return true;
+    }
+
+    /** A new waystone for the player, or nothing after telling them why. */
+    public @Nullable WaystoneRecord createWaystone(BlockPos pos, Level world, ServerPlayer player) {
+        if (!this.checkCreation(player))
+            return null;
 
         WaystoneRecord record = new WaystoneRecord(player.getUUID(), player.getName().getString(), this.nextName(), pos,
                 world.dimension(), new AccessSettings(), Items.PLAYER_HEAD);
+        // The block of an old one may have been lost without us
+        this.destroyWaystone(record);
         this.addWaystone(record);
         getPlayerState(player).discover(record.getHash());
         return record;

@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.UUID;
+import java.util.stream.Stream;
 import lol.sylvie.sswaystones.util.HashUtil;
 import lol.sylvie.sswaystones.util.WaystoneNames;
 import lol.sylvie.sswaystones.util.WaystonePermission;
@@ -19,6 +20,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -73,62 +75,100 @@ public final class WaystoneRecord {
         return record;
     }
 
+    /** Whether the waystone is in the list of the player. */
     public boolean canPlayerAccess(ServerPlayer player) {
-        if (WaystoneStorage.getServerState(player).isShownAll(player) || accessSettings.isServerOwned())
+        WaystoneStorage storage = WaystoneStorage.getServerState(player);
+        if (storage.isShownAll(player) || accessSettings.isServerOwned())
             return true;
         PlayerData data = WaystoneStorage.getPlayerState(player);
-        return this.isOwner(player)
-                ? !data.isHidden(hash)
-                : accessSettings.getMode().allows(accessSettings.isInvited(player.getUUID()), data.hasDiscovered(hash));
+        // Without anybody else, the owner is the last one who can find it
+        if (this.isOwner(player))
+            return !data.isHidden(hash) || !this.isShared(storage);
+        return accessSettings.getMode().allows(this.isGuest(player) && !data.isHidden(hash), data.hasDiscovered(hash));
     }
 
     /** Unlike travelling to it, using a waystone in front of you is only refused when it is private. */
     public boolean canPlayerOpen(ServerPlayer player) {
-        return accessSettings.getMode() != AccessMode.PRIVATE || this.canPlayerAccess(player)
+        return accessSettings.getMode() != AccessMode.PRIVATE || this.canPlayerAccess(player) || this.isGuest(player)
                 || this.canPlayerEdit(player);
     }
 
     /**
-     * Forgetting only makes sense when having found the waystone is what gives access. Owners can forget theirs when
-     * it is still of use to someone.
+     * Forgetting only makes sense when the waystone would leave the list. The last one who has it has to break it, or
+     * nobody would find it again.
      */
     public boolean canPlayerForget(ServerPlayer player) {
         if (accessSettings.isServerOwned())
             return false;
+        WaystoneStorage storage = WaystoneStorage.getServerState(player);
         PlayerData data = WaystoneStorage.getPlayerState(player);
-        return this.isOwner(player)
-                ? !data.isHidden(hash) && this.isShared(WaystoneStorage.getServerState(player))
-                : accessSettings.getMode() == AccessMode.DISCOVER && data.hasDiscovered(hash);
+        if (this.isOwner(player))
+            return !data.isHidden(hash) && this.isShared(storage);
+        return switch (accessSettings.getMode()) {
+            // The owner gets it back after the last one
+            case DISCOVER -> data.hasDiscovered(hash);
+            case PUBLIC -> false;
+            case PRIVATE ->
+                this.isGuest(player) && !data.isHidden(hash) && this.isPrivatelyListed(storage, player.getUUID());
+        };
     }
 
+    private boolean isGuest(ServerPlayer player) {
+        return accessSettings.isInvited(player.getUUID());
+    }
+
+    /** Whether somebody else than the owner has it. */
     private boolean isShared(WaystoneStorage storage) {
         return switch (accessSettings.getMode()) {
             case DISCOVER -> storage.getPlayers().entrySet().stream()
                     .anyMatch(player -> !player.getKey().equals(owner) && player.getValue().hasDiscovered(hash));
             case PUBLIC -> true;
-            case PRIVATE -> accessSettings.getInvited().stream().anyMatch(guest -> !guest.id().equals(owner));
+            case PRIVATE -> this.isPrivatelyListed(storage, owner);
         };
+    }
+
+    /** Whether the owner or a guest has it, without counting one of them. */
+    private boolean isPrivatelyListed(WaystoneStorage storage, UUID except) {
+        return Stream.concat(Stream.of(owner), accessSettings.getInvited().stream().map(NameAndId::id))
+                .filter(player -> !player.equals(except)).anyMatch(player -> {
+                    PlayerData data = storage.getPlayers().get(player);
+                    return data == null || !data.isHidden(hash);
+                });
     }
 
     /** Takes the waystone out of the list of the player, until they touch it again. */
     public void forget(ServerPlayer player) {
+        // They may have been asked a while ago
+        if (!this.canPlayerForget(player))
+            return;
         PlayerData data = WaystoneStorage.getPlayerState(player);
-        if (this.isOwner(player))
+        if (this.isOwner(player) || accessSettings.getMode() == AccessMode.PRIVATE)
             data.hide(hash);
         else
             data.forget(hash);
     }
 
+    /** An invitation puts the waystone in the list of the guest, even if they forgot it before. */
+    public void setInvited(WaystoneStorage storage, NameAndId guest, boolean invited) {
+        accessSettings.setInvited(guest, invited);
+        PlayerData data = storage.getPlayers().get(guest.id());
+        if (invited && data != null)
+            data.show(hash);
+    }
+
     public boolean canPlayerEdit(ServerPlayer player) {
-        return this.isOwner(player) || WaystonePermission.MANAGER.isGrantedTo(player);
+        if (WaystonePermission.MANAGER.isGrantedTo(player))
+            return true;
+        return accessSettings.isServerOwned()
+                ? WaystonePermission.CREATE_SERVER.isGrantedTo(player)
+                : this.isOwner(player);
     }
 
     /** The players the owner gave access to may break the waystone too: having found it is not enough. */
     public boolean canPlayerBreak(ServerPlayer player) {
         if (accessSettings.isServerOwned())
             return WaystonePermission.CREATE_SERVER.isGrantedTo(player);
-        return this.canPlayerEdit(player)
-                || accessSettings.getMode().allows(accessSettings.isInvited(player.getUUID()), false);
+        return this.canPlayerEdit(player) || accessSettings.getMode().allows(this.isGuest(player), false);
     }
 
     public boolean isOwner(ServerPlayer player) {
@@ -177,9 +217,18 @@ public final class WaystoneRecord {
         return ownerName;
     }
 
-    public void setOwner(Player player) {
-        this.owner = player.getUUID();
+    /** Players may change their name. */
+    public void refreshOwnerName(Player player) {
         this.ownerName = player.getGameProfile().name();
+    }
+
+    /** The former owner stays invited: they may live next to it. */
+    public void setOwner(ServerPlayer player) {
+        accessSettings.setInvited(new NameAndId(owner, ownerName), true);
+        this.owner = player.getUUID();
+        this.refreshOwnerName(player);
+        accessSettings.setInvited(player.nameAndId(), false);
+        WaystoneStorage.getPlayerState(player).show(hash);
     }
 
     public String getWaystoneName() {

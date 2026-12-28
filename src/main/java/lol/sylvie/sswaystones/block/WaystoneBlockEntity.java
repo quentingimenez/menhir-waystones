@@ -9,12 +9,14 @@ import eu.pb4.polymer.virtualentity.api.attachment.ChunkAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.InteractionElement;
 import eu.pb4.polymer.virtualentity.api.elements.TextDisplayElement;
 import java.util.Objects;
+import java.util.UUID;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.HashUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,6 +36,7 @@ public class WaystoneBlockEntity extends BlockEntity {
     private @Nullable String shownName = null;
     private @Nullable String hash = null;
     private long lastMined = 0;
+    private @Nullable UUID miner = null;
 
     public WaystoneBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.WAYSTONE_BLOCK_ENTITY, pos, state);
@@ -60,7 +63,11 @@ public class WaystoneBlockEntity extends BlockEntity {
         return shownName;
     }
 
-    public void onMined(int progress) {
+    public void onMined(ServerPlayer player, int progress) {
+        // Another one stops, or was refused: the cracks are not theirs
+        if (progress < 0 && !player.getUUID().equals(miner))
+            return;
+        this.miner = player.getUUID();
         if (level != null)
             this.lastMined = level.getGameTime();
         model.setCracks(progress);

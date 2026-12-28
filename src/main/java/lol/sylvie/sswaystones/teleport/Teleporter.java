@@ -4,7 +4,9 @@
 */
 package lol.sylvie.sswaystones.teleport;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import lol.sylvie.sswaystones.Waystones;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
@@ -12,6 +14,7 @@ import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.teleport.ArrivalSearch.Arrival;
+import lol.sylvie.sswaystones.util.CombatTimer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,7 +43,11 @@ public final class Teleporter {
 
     /** Whether the player may go there now. Tells them why when they may not. */
     private static boolean check(ServerPlayer player, WaystoneRecord waystone) {
-        // The access may have changed while the menu was open
+        // Everything may have changed while the menu was open
+        if (!WaystoneStorage.getServerState(player).contains(waystone))
+            return refuse(player, Component.translatable("error.sswaystones.invalid_waystone"));
+        if (CombatTimer.isInCombat(player))
+            return refuse(player, Component.translatable("error.sswaystones.combat_cooldown"));
         if (!waystone.canPlayerAccess(player))
             return refuse(player, Component.translatable("error.sswaystones.private_waystone"));
 
@@ -88,38 +95,55 @@ public final class Teleporter {
                 ? findPlayerArrival(player, level, pos, front)
                 : ArrivalSearch.find(mount.getType(), level, pos, front, COMPANION_REACH);
         if (arrival == null)
-            return refuse(player, Component.translatable("error.sswaystones.no_room_for_mount"));
+            return refuse(player, Component.translatable(
+                    mount == null ? "error.sswaystones.no_safe_place" : "error.sswaystones.no_room_for_mount"));
+
+        Map<Entity, Arrival> animals = new LinkedHashMap<>();
+        for (Entity animal : getLedAnimals(player, mount)) {
+            Arrival place = findAnimalArrival(animal, level, pos, front, arrival);
+            if (place == null)
+                return refuse(player, Component.translatable("error.sswaystones.no_room_for_animals"));
+            animals.put(animal, place);
+        }
 
         int cost = getXpCost(player, waystone);
         if (cost > 0)
             player.giveExperienceLevels(-cost);
 
         playSound(player);
-        List<Entity> animals = untieAnimals(player, mount);
+        // The leads would break on the way
+        animals.keySet().forEach(animal -> ((Leashable) animal).removeLeash());
         if (mount == null)
             player.stopRiding();
         move(mount == null ? player : mount, level, arrival);
 
-        for (Entity animal : animals) {
-            Arrival place = ArrivalSearch.find(animal.getType(), level, pos, front, COMPANION_REACH);
-            if (move(animal, level, place == null ? arrival : place) instanceof Leashable moved)
+        animals.forEach((animal, place) -> {
+            if (move(animal, level, place) instanceof Leashable moved)
                 moved.setLeashedTo(player, true);
-        }
+        });
         playSound(player);
 
         WaystoneStorage.getPlayerState(player).setLastUsed(waystone.getHash(), System.currentTimeMillis());
         return true;
     }
 
-    // The leads would break on the way
-    private static List<Entity> untieAnimals(ServerPlayer player, @Nullable Entity mount) {
-        List<Entity> animals = Leashable.leashableLeashedTo(player).stream().filter(Entity.class::isInstance)
-                .map(Entity.class::cast).filter(entity -> entity != mount && !carriesPlayer(entity)).toList();
-        animals.forEach(animal -> ((Leashable) animal).removeLeash());
-        return animals;
+    private static List<Entity> getLedAnimals(ServerPlayer player, @Nullable Entity mount) {
+        return Leashable.leashableLeashedTo(player).stream().filter(Entity.class::isInstance).map(Entity.class::cast)
+                .filter(entity -> entity != mount && !carriesPlayer(entity)).toList();
+    }
+
+    // At the place of the player when it is large enough, or they would suffocate
+    private static @Nullable Arrival findAnimalArrival(Entity animal, ServerLevel level, BlockPos pos, Direction front,
+            Arrival player) {
+        Arrival arrival = ArrivalSearch.find(animal.getType(), level, pos, front, COMPANION_REACH);
+        if (arrival != null)
+            return arrival;
+        return level.noCollision(animal.getType().getSpawnAABB(player.position())) ? player : null;
     }
 
     private static @Nullable Entity move(Entity entity, ServerLevel level, Arrival arrival) {
+        // Or they would be hurt by the fall they left
+        entity.getSelfAndPassengers().forEach(Entity::resetFallDistance);
         return entity.teleport(new TeleportTransition(level, arrival.position(), Vec3.ZERO, arrival.yaw(), 0,
                 TeleportTransition.DO_NOTHING));
     }
@@ -147,11 +171,12 @@ public final class Teleporter {
         return false;
     }
 
-    private static Arrival findPlayerArrival(ServerPlayer player, ServerLevel level, BlockPos pos, Direction front) {
+    private static @Nullable Arrival findPlayerArrival(ServerPlayer player, ServerLevel level, BlockPos pos,
+            Direction front) {
         Configuration.Instance config = Waystones.config();
         Arrival arrival = ArrivalSearch.find(player.getType(), level, pos, front, PLAYER_REACH);
         if (arrival == null && config.safeTeleport) {
-            buildPlatform(level, pos.below());
+            buildPlatform(player, level, pos.below());
             arrival = ArrivalSearch.find(player.getType(), level, pos, front, PLAYER_REACH);
         }
         if (arrival != null)
@@ -161,6 +186,8 @@ public final class Teleporter {
         BlockPos top = pos.above(2);
         while (isWaystone(level, top) || isWaystone(level, top.above()))
             top = top.above();
+        if (isUnsafe(player, level, top) || isUnsafe(player, level, top.above()))
+            return null;
         if (config.safeTeleport) {
             clear(level, top);
             clear(level, top.above());
@@ -168,13 +195,26 @@ public final class Teleporter {
         return new Arrival(Vec3.atBottomCenterOf(top), ArrivalSearch.yaw(front.getUnitVec3i()));
     }
 
+    // Lava which was put there, or what the player may not break for their arrival
+    private static boolean isUnsafe(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (player.getType().isBlockDangerous(state))
+            return true;
+        return Waystones.config().safeTeleport && isSolid(level, pos, state)
+                && (state.hasBlockEntity() || !level.mayInteract(player, pos));
+    }
+
+    private static boolean isSolid(ServerLevel level, BlockPos pos, BlockState state) {
+        return !state.getCollisionShape(level, pos).isEmpty();
+    }
+
     private static boolean isWaystone(ServerLevel level, BlockPos pos) {
         return level.getBlockState(pos).getBlock() instanceof WaystoneBlock;
     }
 
-    private static void buildPlatform(ServerLevel level, BlockPos centre) {
+    private static void buildPlatform(ServerPlayer player, ServerLevel level, BlockPos centre) {
         for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-1, 0, -1), centre.offset(1, 0, 1))) {
-            if (level.getBlockState(pos).isAir())
+            if (level.getBlockState(pos).isAir() && level.mayInteract(player, pos))
                 level.setBlockAndUpdate(pos, Blocks.COBBLESTONE.defaultBlockState());
         }
     }
@@ -182,7 +222,7 @@ public final class Teleporter {
     // Removes a block that would suffocate the player, unless the server wants to keep it
     private static void clear(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (state.getCollisionShape(level, pos).isEmpty() || state.getDestroySpeed(level, pos) == -1)
+        if (!isSolid(level, pos, state) || state.getDestroySpeed(level, pos) == -1)
             return;
 
         boolean unremoveable = Waystones.config().safeTeleportUnremovableBlocks.stream().map(Identifier::tryParse)

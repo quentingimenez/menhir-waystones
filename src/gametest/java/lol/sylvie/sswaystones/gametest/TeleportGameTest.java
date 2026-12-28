@@ -24,8 +24,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 
 public class TeleportGameTest {
@@ -62,6 +64,25 @@ public class TeleportGameTest {
             helper.assertTrue(isAt(helper, player.position(), WAYSTONE.relative(front)), "Not in front: " + front);
             helper.assertValueEqual(Direction.fromYRot(player.getYRot()), front, "look");
         }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aFallEndsWithTheTravel(GameTestHelper helper) {
+        WaystoneRecord record = waystone(helper, Direction.EAST);
+        ServerPlayer walker = traveller(helper);
+        walker.fallDistance = 30;
+        Teleporter.travel(walker, record);
+        helper.assertValueEqual(walker.fallDistance, 0.0, "fall distance");
+
+        ServerPlayer rider = traveller(helper);
+        Horse horse = ride(helper, rider);
+        rider.fallDistance = 30;
+        horse.fallDistance = 30;
+        Teleporter.travel(rider, record);
+        helper.assertTrue(rider.getVehicle() != null, "Lost the horse");
+        helper.assertValueEqual(rider.fallDistance, 0.0, "fall distance of the rider");
+        helper.assertValueEqual(rider.getVehicle().fallDistance, 0.0, "fall distance of the horse");
         helper.succeed();
     }
 
@@ -165,9 +186,9 @@ public class TeleportGameTest {
     @GameTest
     public void missingWaystonesAreForgottenWhenAsked(GameTestHelper helper) {
         WaystoneStorage storage = Fixtures.emptyStorage(helper);
-        WaystoneRecord record = waystone(helper, Direction.EAST);
+        waystone(helper, Direction.EAST);
         helper.setBlock(WAYSTONE, Blocks.STONE);
-        Fixtures.add(helper, Fixtures.OWNER, "Target", WAYSTONE, PUBLIC);
+        WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Target", WAYSTONE, PUBLIC);
         ServerPlayer player = traveller(helper);
         Fixtures.configured(config -> config.removeInvalidWaystones = false, () -> {
             helper.assertTrue(Teleporter.travel(player, record), "Refused");
@@ -193,6 +214,10 @@ public class TeleportGameTest {
         Fixtures.configured(config -> config.safeTeleport = false,
                 () -> helper.assertTrue(Teleporter.travel(traveller(helper), record), "Refused"));
         helper.assertBlockPresent(Blocks.STONE, WAYSTONE.above(2));
+        helper.setBlock(WAYSTONE.above(2), Blocks.CHEST);
+        Fixtures.configured(config -> config.safeTeleport = false,
+                () -> helper.assertTrue(Teleporter.travel(traveller(helper), record), "Refused under a chest"));
+        helper.assertBlockPresent(Blocks.CHEST, WAYSTONE.above(2));
         helper.succeed();
     }
 
@@ -205,6 +230,103 @@ public class TeleportGameTest {
                 () -> Teleporter.travel(traveller(helper), record));
         helper.assertBlockPresent(Blocks.STONE, WAYSTONE.above(2));
         helper.assertBlockPresent(Blocks.AIR, WAYSTONE.above(3));
+        helper.succeed();
+    }
+
+    private static void refusedAndKept(GameTestHelper helper, WaystoneRecord record, String reason, Block... above) {
+        for (int i = 0; i < above.length; i++)
+            helper.setBlock(WAYSTONE.above(2 + i), above[i]);
+        ServerPlayer player = traveller(helper);
+        String what = above[0] + " and " + above[1];
+        helper.assertValueEqual(Fixtures.overlayMessages(player, () -> Teleporter.travel(player, record)),
+                List.of(reason), what);
+        helper.assertTrue(isAt(helper, player.position(), START), "Moved to " + what);
+        for (int i = 0; i < above.length; i++)
+            helper.assertBlockPresent(above[i], WAYSTONE.above(2 + i));
+    }
+
+    // Anybody could put it over the waystone of somebody else
+    @GameTest
+    public void nobodyArrivesInADanger(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        WaystoneRecord record = walledIn(helper);
+        for (boolean safe : new boolean[]{true, false}) {
+            Fixtures.configured(config -> config.safeTeleport = safe, () -> {
+                for (Block danger : List.of(Blocks.LAVA, Blocks.POWDER_SNOW, Blocks.MAGMA_BLOCK)) {
+                    refusedAndKept(helper, record, "error.sswaystones.no_safe_place", danger, Blocks.STONE);
+                    refusedAndKept(helper, record, "error.sswaystones.no_safe_place", Blocks.STONE, danger);
+                }
+            });
+        }
+        helper.setBlock(WAYSTONE.above(2), Blocks.AIR);
+        helper.setBlock(WAYSTONE.above(3), Blocks.AIR);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theChestsOfOthersStay(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        WaystoneRecord record = walledIn(helper);
+        refusedAndKept(helper, record, "error.sswaystones.no_safe_place", Blocks.STONE, Blocks.CHEST);
+        refusedAndKept(helper, record, "error.sswaystones.no_safe_place", Blocks.CHEST, Blocks.STONE);
+        helper.succeed();
+    }
+
+    // Like around the spawn of the world
+    @GameTest
+    public void nothingIsBrokenWhereThePlayerMayNot(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        WaystoneRecord record = walledIn(helper);
+        whereNothingMayChange(helper,
+                () -> refusedAndKept(helper, record, "error.sswaystones.no_safe_place", Blocks.STONE, Blocks.STONE));
+        helper.succeed();
+    }
+
+    @GameTest
+    public void nothingIsBuiltWhereThePlayerMayNot(GameTestHelper helper) {
+        WaystoneRecord record = waystone(helper, Direction.EAST);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 8, 1, 8))
+            helper.setBlock(pos, Blocks.AIR);
+        ServerPlayer player = traveller(helper);
+        whereNothingMayChange(helper, () -> helper.assertTrue(Teleporter.travel(player, record), "Refused"));
+        helper.assertBlockPresent(Blocks.AIR, WAYSTONE.east().below());
+        helper.assertTrue(isAt(helper, player.position(), WAYSTONE.above(2)), "Not on top");
+        helper.succeed();
+    }
+
+    // The game answers the same outside the border and around the spawn of the world
+    private static void whereNothingMayChange(GameTestHelper helper, Runnable action) {
+        WorldBorder border = helper.getLevel().getWorldBorder();
+        double x = border.getCenterX();
+        double z = border.getCenterZ();
+        double size = border.getSize();
+        BlockPos here = helper.absolutePos(WAYSTONE);
+        border.setCenter(here.getX() + 1000, here.getZ());
+        border.setSize(10);
+        try {
+            action.run();
+        } finally {
+            border.setCenter(x, z);
+            border.setSize(size);
+        }
+    }
+
+    // Between two blocks which only touch by their edges
+    @GameTest
+    public void nobodyArrivesThroughACorner(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        WaystoneRecord record = walledIn(helper);
+        for (int height = 0; height < 2; height++)
+            helper.setBlock(WAYSTONE.offset(1, height, 1), Blocks.AIR);
+        ServerPlayer player = traveller(helper);
+        Teleporter.travel(player, record);
+        helper.assertTrue(isAt(helper, player.position(), WAYSTONE.above(2)), "In the closed room");
+
+        for (int height = 0; height < 2; height++)
+            helper.setBlock(WAYSTONE.offset(1, height, 0), Blocks.IRON_BARS);
+        helper.setBlock(WAYSTONE.offset(1, 1, 0), Blocks.AIR);
+        Teleporter.travel(player, record);
+        helper.assertTrue(isAt(helper, player.position(), WAYSTONE.offset(1, 0, 1)), "Not beside an open place");
         helper.succeed();
     }
 
@@ -338,6 +460,27 @@ public class TeleportGameTest {
         Teleporter.travel(player, record);
         helper.assertTrue(isAt(helper, player.position(), WAYSTONE.above(2)), "Player not on top");
         helper.assertTrue(isAt(helper, led.position(), WAYSTONE.above(2)), "Sheep behind the wall");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void ledAnimalsNeedRoom(GameTestHelper helper) {
+        WaystoneRecord record = waystone(helper, Direction.EAST);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 4, 0, 8, 4, 8))
+            helper.setBlock(pos, Blocks.STONE);
+        for (BlockPos pos : BlockPos.betweenClosed(0, 2, 0, 8, 3, 8))
+            if (pos.getZ() != 4)
+                helper.setBlock(pos, Blocks.STONE);
+        ServerPlayer player = traveller(helper);
+        Horse horse = helper.spawn(EntityTypes.HORSE, START);
+        horse.setTamed(true);
+        horse.setLeashedTo(player, true);
+        helper.assertValueEqual(Fixtures.overlayMessages(player, () -> Teleporter.travel(player, record)),
+                List.of("error.sswaystones.no_room_for_animals"), "messages");
+        helper.assertTrue(isAt(helper, player.position(), START) && isAt(helper, horse.position(), START), "Moved");
+        helper.assertTrue(horse.getLeashHolder() == player, "Lead lost");
+        horse.removeLeash();
+        helper.assertTrue(Teleporter.travel(player, record), "Refused alone");
         helper.succeed();
     }
 }

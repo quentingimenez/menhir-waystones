@@ -4,9 +4,14 @@
 */
 package lol.sylvie.sswaystones.gametest;
 
+import static lol.sylvie.sswaystones.storage.AccessMode.*;
+
+import java.util.List;
 import java.util.function.Consumer;
 import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.gui.ViewerUtil;
+import lol.sylvie.sswaystones.storage.WaystoneRecord;
+import lol.sylvie.sswaystones.teleport.Teleporter;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -42,6 +47,22 @@ public class CombatGameTest {
             helper.assertFalse(mayOpen(attacker), "The attacker leaves");
             helper.assertTrue(mayOpen(other), "Somebody else is refused");
         });
+        helper.succeed();
+    }
+
+    // The list may have been opened before the fight
+    @GameTest
+    public void anOpenListIsNoWayOut(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, Fixtures.WAYSTONE_BLOCK);
+        WaystoneRecord target = Fixtures.add(helper, Fixtures.OWNER, "Target", pos, PUBLIC);
+        ServerPlayer victim = Fixtures.survivor(helper);
+        hurt(helper, victim, helper.getLevel().damageSources().playerAttack(Fixtures.survivor(helper)));
+        Fixtures.configured(COOLDOWN,
+                () -> helper.assertValueEqual(Fixtures.overlayMessages(victim, () -> Teleporter.travel(victim, target)),
+                        List.of("error.sswaystones.combat_cooldown"), "messages"));
+        helper.assertTrue(Teleporter.travel(victim, target), "Refused without a cooldown");
         helper.succeed();
     }
 

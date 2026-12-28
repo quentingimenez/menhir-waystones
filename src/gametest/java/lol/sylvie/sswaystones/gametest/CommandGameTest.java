@@ -193,6 +193,20 @@ public class CommandGameTest {
     }
 
     @GameTest
+    public void aVagueNameRemovesNothing(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        // More than the first letters there are
+        for (int i = 0; i < 17; i++)
+            Fixtures.add(helper, Fixtures.OWNER, "Home", WAYSTONE.above(i), PUBLIC);
+        String shared = storage.getWaystones().keySet().stream().map(hash -> hash.substring(0, 1)).filter(
+                start -> storage.getWaystones().keySet().stream().filter(hash -> hash.startsWith(start)).count() > 1)
+                .findFirst().orElseThrow();
+        refused(helper, "remove " + shared);
+        helper.assertValueEqual(storage.getWaystones().size(), 17, "waystones");
+        helper.succeed();
+    }
+
+    @GameTest
     public void everyStyleIsRemoved(GameTestHelper helper) {
         Fixtures.emptyStorage(helper);
         for (WaystoneBlock waystone : ModBlocks.WAYSTONES) {
