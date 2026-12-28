@@ -39,7 +39,7 @@ public class CommandGameTest {
     private static final BlockPos WAYSTONE = new BlockPos(3, 2, 3);
     private static final Set<String> OPTIONS = Set.of("xp_cost", "cross_dimension_xp_cost", "combat_cooldown",
             "pve_combat", "waystone_limit", "paranoid_teleport", "paranoid_teleport_unremovable_blocks",
-            "remove_invalid_waystones", "random_name_language", "village_structures");
+            "remove_invalid_waystones", "village_structures");
 
     private static final class Console implements CommandSource {
         private final List<String> lines = new ArrayList<>();
@@ -136,8 +136,6 @@ public class CommandGameTest {
             helper.assertValueEqual(config.xpCost, 3, "number");
             run(helper, "config set pve_combat true");
             helper.assertTrue(config.pveCombat, "Not set");
-            run(helper, "config set random_name_language fr_fr");
-            helper.assertValueEqual(config.randomGeneratedNameLanguage, "fr_fr", "text");
             run(helper, "config set paranoid_teleport_unremovable_blocks [\"minecraft:stone\", minecraft:dirt]");
             helper.assertValueEqual(config.safeTeleportUnremovableBlocks, List.of("minecraft:stone", "minecraft:dirt"),
                     "list");

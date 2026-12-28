@@ -24,7 +24,7 @@ public class ConfigGameTest {
     private static final String DEFAULTS = """
             {"xp_cost": 0, "cross_dimension_xp_cost": 1, "combat_cooldown": 0, "pve_combat": false,
              "waystone_limit": 0, "paranoid_teleport": true, "paranoid_teleport_unremovable_blocks": [],
-             "remove_invalid_waystones": true, "random_name_language": "en_us", "village_structures": true}""";
+             "remove_invalid_waystones": true, "village_structures": true}""";
 
     private interface Test {
         void run(Path file, Configuration configuration) throws IOException;
@@ -75,7 +75,7 @@ public class ConfigGameTest {
                     {"xp_cost": 1, "cross_dimension_xp_cost": 2, "combat_cooldown": 3, "pve_combat": true,
                      "waystone_limit": 4, "paranoid_teleport": false,
                      "paranoid_teleport_unremovable_blocks": ["minecraft:stone"], "remove_invalid_waystones": false,
-                     "random_name_language": "fr_fr", "village_structures": false}""";
+                     "village_structures": false}""";
             Files.writeString(file, options);
             configuration.load();
             Configuration.Instance config = configuration.getInstance();
@@ -84,7 +84,6 @@ public class ConfigGameTest {
             helper.assertTrue(config.pveCombat && !config.safeTeleport && !config.removeInvalidWaystones
                     && !config.injectVillageStructures, "Choices");
             helper.assertValueEqual(config.safeTeleportUnremovableBlocks, List.of("minecraft:stone"), "blocks");
-            helper.assertValueEqual(config.randomGeneratedNameLanguage, "fr_fr", "language");
             helper.assertValueEqual(json(configuration, file), JsonParser.parseString(options), "file");
         });
     }

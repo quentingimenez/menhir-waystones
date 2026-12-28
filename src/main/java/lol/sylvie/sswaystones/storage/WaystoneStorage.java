@@ -11,11 +11,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import lol.sylvie.sswaystones.Waystones;
-import lol.sylvie.sswaystones.util.NameGenerator;
 import lol.sylvie.sswaystones.util.WaystonePermission;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -32,27 +32,31 @@ import org.jetbrains.annotations.Nullable;
 
 /** The waystones of the world and what each player knows about them, saved with the world. */
 public class WaystoneStorage extends SavedData {
-    public static final Codec<WaystoneStorage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(Codec.STRING, WaystoneRecord.CODEC).fieldOf("waystones")
+    public static final Codec<WaystoneStorage> CODEC = RecordCodecBuilder.create(instance -> instance
+            .group(Codec.unboundedMap(Codec.STRING, WaystoneRecord.CODEC).fieldOf("waystones")
                     .forGetter(WaystoneStorage::getWaystones),
-            Codec.unboundedMap(UUIDUtil.AUTHLIB_CODEC, PlayerData.CODEC).fieldOf("players")
-                    .forGetter(WaystoneStorage::getPlayers))
+                    Codec.unboundedMap(UUIDUtil.AUTHLIB_CODEC, PlayerData.CODEC).fieldOf("players")
+                            .forGetter(WaystoneStorage::getPlayers),
+                    // Missing from the saves of the original mod
+                    Codec.INT.optionalFieldOf("last_number", 0).forGetter(storage -> storage.lastNumber))
             .apply(instance, WaystoneStorage::new));
     public static final SavedDataType<WaystoneStorage> TYPE = new SavedDataType<>(Waystones.id("waystones"),
             WaystoneStorage::new, CODEC, null);
 
     private final Map<String, WaystoneRecord> waystones;
     private final Map<UUID, PlayerData> players;
+    private int lastNumber;
     // Not saved: operators have to ask again after a restart
     private final Set<UUID> shownAll = new HashSet<>();
 
     public WaystoneStorage() {
-        this(Map.of(), Map.of());
+        this(Map.of(), Map.of(), 0);
     }
 
-    public WaystoneStorage(Map<String, WaystoneRecord> waystones, Map<UUID, PlayerData> players) {
+    public WaystoneStorage(Map<String, WaystoneRecord> waystones, Map<UUID, PlayerData> players, int lastNumber) {
         this.waystones = new HashMap<>(waystones);
         this.players = new HashMap<>(players);
+        this.lastNumber = lastNumber;
     }
 
     public static WaystoneStorage getServerState(MinecraftServer server) {
@@ -124,11 +128,17 @@ public class WaystoneStorage extends SavedData {
             return null;
         }
 
-        WaystoneRecord record = new WaystoneRecord(player.getUUID(), player.getName().getString(),
-                NameGenerator.generateName(), pos, world.dimension(), new AccessSettings(), Items.PLAYER_HEAD);
+        WaystoneRecord record = new WaystoneRecord(player.getUUID(), player.getName().getString(), this.nextName(), pos,
+                world.dimension(), new AccessSettings(), Items.PLAYER_HEAD);
         this.addWaystone(record);
         getPlayerState(player).discover(record.getHash());
         return record;
+    }
+
+    // A number is never given twice, even when its waystone is gone
+    private String nextName() {
+        this.lastNumber++;
+        return String.format(Locale.ROOT, "W-%03d", lastNumber);
     }
 
     private boolean hasReachedLimit(ServerPlayer player) {

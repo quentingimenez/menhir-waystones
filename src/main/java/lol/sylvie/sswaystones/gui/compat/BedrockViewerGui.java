@@ -15,7 +15,6 @@ import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.teleport.Teleporter;
-import lol.sylvie.sswaystones.util.NameGenerator;
 import lol.sylvie.sswaystones.util.WaystoneNames;
 import lol.sylvie.sswaystones.util.WaystonePermission;
 import net.minecraft.server.MinecraftServer;
@@ -128,8 +127,7 @@ public final class BedrockViewerGui {
 
         CustomForm.Builder form = CustomForm.builder()
                 .title("%s - %s".formatted(record.getWaystoneName(), text("gui.sswaystones.settings")))
-                .input(text("gui.sswaystones.change_name_title"), NameGenerator.generateName(),
-                        record.getWaystoneName())
+                .input(text("gui.sswaystones.change_name_title"), record.getWaystoneName(), record.getWaystoneName())
                 .dropdown(this.explainAccess(access, modes),
                         modes.stream().map(mode -> text(mode.translationKey())).toList(),
                         modes.indexOf(access.getMode()))

@@ -15,7 +15,6 @@ import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.teleport.Teleporter;
-import lol.sylvie.sswaystones.util.NameGenerator;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -297,15 +296,15 @@ public class AccessGameTest {
     }
 
     @GameTest
-    public void namesFollowTheChosenLanguage(GameTestHelper helper) {
-        for (String language : List.of("en_us", "fr_fr", "ru_ru", "en_ud"))
-            Fixtures.configured(config -> config.randomGeneratedNameLanguage = language, () -> {
-                String name = NameGenerator.generateName();
-                helper.assertFalse(name.contains("MISSINGNO"), "No names in " + language);
-                helper.assertTrue(language.equals("en_ud") || Character.isUpperCase(name.codePointAt(0)), name);
-                boolean russian = Character.UnicodeScript.of(name.codePointAt(0)) == Character.UnicodeScript.CYRILLIC;
-                helper.assertValueEqual(russian, language.equals("ru_ru"), "Russian name: " + name);
-            });
+    public void newWaystonesAreNumbered(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        helper.assertValueEqual(create(helper, storage, player, 0).getWaystoneName(), "W-001", "first");
+        WaystoneRecord second = create(helper, storage, player, 1);
+        helper.assertValueEqual(second.getWaystoneName(), "W-002", "second");
+        storage.destroyWaystone(second);
+        helper.assertValueEqual(create(helper, storage, player, 1).getWaystoneName(), "W-003",
+                "after the destruction of the second");
         helper.succeed();
     }
 }

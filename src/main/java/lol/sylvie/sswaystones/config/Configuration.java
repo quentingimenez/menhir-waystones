@@ -108,15 +108,14 @@ public class Configuration {
         }
     }
 
+    // The last type is a list of names
     private static Object parse(Class<?> type, String text) {
         if (type == int.class)
             return Integer.parseInt(text);
         if (type == boolean.class)
             return Boolean.parseBoolean(text);
-        if (type == List.class)
-            return Arrays.stream(text.replaceAll("[\\[\\]\"]", "").split(",")).map(String::strip)
-                    .filter(value -> !value.isEmpty()).toList();
-        return text;
+        return Arrays.stream(text.replaceAll("[\\[\\]\"]", "").split(",")).map(String::strip)
+                .filter(value -> !value.isEmpty()).toList();
     }
 
     /** The options and their default values. */
@@ -144,9 +143,6 @@ public class Configuration {
 
         @SerializedName("remove_invalid_waystones")
         public boolean removeInvalidWaystones = true;
-
-        @SerializedName("random_name_language")
-        public String randomGeneratedNameLanguage = "en_us";
 
         @SerializedName("village_structures")
         public boolean injectVillageStructures = true;

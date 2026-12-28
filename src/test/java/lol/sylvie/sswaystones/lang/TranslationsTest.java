@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.regex.*;
@@ -21,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 class TranslationsTest {
     private static final Path LANG = Path.of("src/main/resources/data/sswaystones/lang");
-    private static final Path NAMES = Path.of("src/main/resources/assets/sswaystones/lang");
     private static final Pattern KEY = Pattern
             .compile("\"((?:gui|error|message|command|config)\\.sswaystones\\.[a-z_.]+[a-z])\"");
 
@@ -75,17 +73,5 @@ class TranslationsTest {
             keys.add("block.sswaystones." + style + "_waystone");
         keys.removeAll(english);
         assertEquals(List.of(), keys);
-    }
-
-    @Test
-    void generatedNamesFitTheLimit() throws IOException {
-        List<String> first = Files.readAllLines(NAMES.resolve("fr_fr/name_first.txt"), StandardCharsets.UTF_8);
-        List<String> last = Files.readAllLines(NAMES.resolve("fr_fr/name_last.txt"), StandardCharsets.UTF_8);
-        assertTrue(first.size() >= 15 && last.size() >= 15);
-        for (String start : first)
-            for (String end : last) {
-                assertTrue(end.startsWith(" "), end);
-                assertTrue((start + end).length() <= 32, start + end);
-            }
     }
 }

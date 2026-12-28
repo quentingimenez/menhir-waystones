@@ -30,7 +30,7 @@ final class ItemModels {
         PolymerResourcePackUtils.RESOURCE_PACK_CREATION_EVENT.register(ItemModels::addTo);
     }
 
-    // The other assets, the logo and the lists of names, are only for the server
+    // The logo is only for the server
     private static void addTo(ResourcePackBuilder pack) {
         ModContainer mod = FabricLoader.getInstance().getModContainer(Waystones.MOD_ID).orElseThrow();
         for (String folder : List.of("items", "models", "textures")) {
