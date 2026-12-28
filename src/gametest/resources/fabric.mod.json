@@ -29,7 +29,8 @@
     ],
     "fabric-client-gametest": [
       "io.github.quentingimenez.menhir.gametest.MiningClientTest",
-      "io.github.quentingimenez.menhir.gametest.LookClientTest"
+      "io.github.quentingimenez.menhir.gametest.LookClientTest",
+      "io.github.quentingimenez.menhir.gametest.ReadmeClientTest"
     ]
   },
   "depends": {
