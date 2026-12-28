@@ -120,3 +120,6 @@ run-server/
 
 # created by the unit tests
 /config/
+
+# written by the data generator
+src/main/generated/.cache/
