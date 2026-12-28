@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -124,7 +125,7 @@ public class WaystoneStorage extends SavedData {
         }
 
         WaystoneRecord record = new WaystoneRecord(player.getUUID(), player.getName().getString(),
-                NameGenerator.generateName(), pos, world.dimension(), new AccessSettings(), null);
+                NameGenerator.generateName(), pos, world.dimension(), new AccessSettings(), Items.PLAYER_HEAD);
         this.addWaystone(record);
         getPlayerState(player).discover(record.getHash());
         return record;

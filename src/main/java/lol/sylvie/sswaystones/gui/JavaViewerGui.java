@@ -59,8 +59,6 @@ public class JavaViewerGui extends PagedGui {
                 .filter(record -> dimension == null || record.getWorldKey().equals(dimension)).toList();
 
         this.showPage(shown, this::waystoneButton);
-        this.setTitle(
-                Component.literal(this.withPageNumber(waystone == null ? "Waystones" : waystone.getWaystoneName())));
         if (shown.isEmpty())
             this.setSlot(EMPTY, button(Items.COMPASS, "gui.sswaystones.empty", ChatFormatting.YELLOW,
                     line("gui.sswaystones.empty.description")));
@@ -75,6 +73,10 @@ public class JavaViewerGui extends PagedGui {
                     button(Items.COMPARATOR, "gui.sswaystones.settings", ChatFormatting.YELLOW,
                             line("gui.sswaystones.settings.description"))
                             .setCallback(action(() -> new SettingsGui(player, waystone).open())));
+
+        // Sends the whole window: what is drawn after it would blink
+        this.setTitle(
+                Component.literal(this.withPageNumber(waystone == null ? "Waystones" : waystone.getWaystoneName())));
     }
 
     private GuiElementBuilder waystoneButton(WaystoneRecord record) {

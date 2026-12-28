@@ -52,12 +52,8 @@ public final class WaystoneRecord {
     private Item icon;
     private boolean nameShown = false;
 
-    /**
-     * @param icon
-     *            the head of the owner when there is none
-     */
     public WaystoneRecord(UUID owner, String ownerName, String waystoneName, BlockPos pos, ResourceKey<Level> world,
-            AccessSettings accessSettings, @Nullable Item icon) {
+            AccessSettings accessSettings, Item icon) {
         this.pos = pos;
         this.world = world;
         this.hash = HashUtil.getHash(pos, world);
@@ -65,7 +61,7 @@ public final class WaystoneRecord {
         this.owner = owner;
         this.ownerName = ownerName;
         this.setWaystoneName(waystoneName);
-        this.icon = icon == null ? Items.PLAYER_HEAD : icon;
+        this.icon = icon;
     }
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")

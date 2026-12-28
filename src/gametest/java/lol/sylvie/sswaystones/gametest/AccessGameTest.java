@@ -10,7 +10,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
-import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.storage.AccessSettings;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -33,7 +32,7 @@ public class AccessGameTest {
         WaystoneStorage storage = Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Found", WAYSTONE, DISCOVER);
-        helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
 
         helper.assertTrue(storage.getAccessibleWaystones(player, null).isEmpty(), "Listed before being found");
         helper.useBlock(WAYSTONE, player);
@@ -57,7 +56,7 @@ public class AccessGameTest {
         WaystoneStorage storage = Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Secret", WAYSTONE, PRIVATE);
-        helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
 
         helper.useBlock(WAYSTONE, player);
         helper.assertFalse(WaystoneStorage.getPlayerState(player).getDiscoveredWaystones().contains(record.getHash()),
@@ -81,7 +80,7 @@ public class AccessGameTest {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Secret", WAYSTONE, PRIVATE);
         helper.setBlock(WAYSTONE.below(), Blocks.STONE);
-        helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
         Vec3 start = player.position();
 
         Teleporter.travel(player, record);
@@ -164,6 +163,18 @@ public class AccessGameTest {
     private static WaystoneRecord create(GameTestHelper helper, WaystoneStorage storage, ServerPlayer player,
             int height) {
         return storage.createWaystone(helper.absolutePos(WAYSTONE.above(height)), helper.getLevel(), player);
+    }
+
+    @GameTest
+    public void aPlayerWhoMayNotCreateCanBeInvited(GameTestHelper helper) {
+        WaystoneStorage storage = Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE.above(5), PUBLIC);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
+        Fixtures.configured(config -> config.waystoneLimit = 1, () -> helper.useBlock(WAYSTONE, player));
+        helper.assertValueEqual(storage.getWaystones().size(), 1, "waystones");
+        helper.assertTrue(storage.getPlayers().containsKey(player.getUUID()), "Forgotten once offline");
+        helper.succeed();
     }
 
     @GameTest

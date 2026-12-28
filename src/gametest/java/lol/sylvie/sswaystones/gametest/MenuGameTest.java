@@ -10,7 +10,6 @@ import static lol.sylvie.sswaystones.storage.AccessMode.*;
 import eu.pb4.sgui.api.ClickType;
 import java.util.ArrayList;
 import java.util.List;
-import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.item.ModItems;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
@@ -19,6 +18,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Items;
@@ -145,7 +145,7 @@ public class MenuGameTest {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         for (var dimension : List.of(Level.END, Level.NETHER, Level.OVERWORLD)) {
             Fixtures.add(helper.getLevel().getServer(), Fixtures.OWNER, dimension.identifier().getPath(), WAYSTONE,
-                    dimension, PUBLIC, null);
+                    dimension, PUBLIC, Items.PLAYER_HEAD);
         }
         JavaViewerGui gui = new JavaViewerGui(player, null);
         List<List<String>> seen = new ArrayList<>();
@@ -182,7 +182,7 @@ public class MenuGameTest {
     public void leftClickLeaves(GameTestHelper helper) {
         Fixtures.emptyStorage(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
         Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE, PUBLIC);
         click(new JavaViewerGui(player, null), 0);
         helper.assertTrue(player.position().closerThan(Vec3.atCenterOf(helper.absolutePos(WAYSTONE)), 3), "Stayed");
@@ -195,6 +195,26 @@ public class MenuGameTest {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
         helper.assertValueEqual(new JavaViewerGui(player, mine).getTitle().getString(), "Mine", "title");
+        helper.succeed();
+    }
+
+    // On an open menu, a new title sends the whole window: buttons added later would blink
+    @GameTest
+    public void theButtonsAreThereWhenTheWindowIsSent(GameTestHelper helper) {
+        Fixtures.emptyStorage(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE, DISCOVER);
+        Fixtures.add(helper, Fixtures.OWNER, "Other", WAYSTONE.above(), PUBLIC);
+        List<Boolean> sent = new ArrayList<>();
+        JavaViewerGui gui = new JavaViewerGui(player, mine) {
+            @Override
+            public void setTitle(Component title) {
+                super.setTitle(title);
+                sent.add(!isDecoration(this, SETTINGS));
+            }
+        };
+        click(gui, 0, ClickType.MOUSE_RIGHT);
+        helper.assertValueEqual(sent, List.of(true, true), "settings button");
         helper.succeed();
     }
 

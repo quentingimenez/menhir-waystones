@@ -9,7 +9,6 @@ import static lol.sylvie.sswaystones.storage.AccessMode.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.gui.compat.BedrockViewerGui;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -81,7 +80,7 @@ public class BedrockGameTest {
         WaystoneRecord mine = Fixtures.add(helper, player.getUUID(), "Mine", WAYSTONE.above(9), DISCOVER);
         Fixtures.add(helper, Fixtures.OWNER, "A", WAYSTONE.above(12), PUBLIC);
         Fixtures.add(helper, Fixtures.OWNER, "B", WAYSTONE, PUBLIC);
-        helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
 
         Screen screen = Screen.open(player, mine);
         helper.assertValueEqual(screen.buttons().title(), "Mine", "title");

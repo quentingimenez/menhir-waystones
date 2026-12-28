@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.geysermc.floodgate.api.FloodgateApi;
 import org.jetbrains.annotations.Nullable;
 
-/** The only class which needs Floodgate: never use it when the mod is missing. */
+/** The way to the Bedrock windows. This package needs Floodgate: never use it when the mod is missing. */
 public final class FloodgateCompat {
     public static final String MOD_ID = "floodgate";
 

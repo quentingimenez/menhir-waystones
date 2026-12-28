@@ -7,7 +7,6 @@ package lol.sylvie.sswaystones.gametest;
 import static lol.sylvie.sswaystones.storage.AccessMode.*;
 
 import java.util.List;
-import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
@@ -38,7 +37,7 @@ public class TeleportGameTest {
             helper.setBlock(pos, Blocks.STONE);
         for (BlockPos pos : BlockPos.betweenClosed(3, 19, 3, 5, 19, 5))
             helper.setBlock(pos, Blocks.STONE);
-        helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE.defaultBlockState().setValue(WaystoneBlock.FACING, front));
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK.defaultBlockState().setValue(WaystoneBlock.FACING, front));
         return Fixtures.add(helper, Fixtures.OWNER, "Target", WAYSTONE, PUBLIC);
     }
 

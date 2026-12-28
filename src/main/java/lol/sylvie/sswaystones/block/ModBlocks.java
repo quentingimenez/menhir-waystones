@@ -21,8 +21,6 @@ public final class ModBlocks {
     /** In the order of the styles. */
     public static final List<WaystoneBlock> WAYSTONES = Arrays.stream(WaystoneStyle.values()).map(ModBlocks::register)
             .toList();
-    /** The one from before the styles. */
-    public static final WaystoneBlock WAYSTONE = WAYSTONES.getFirst();
 
     public static final BlockEntityType<WaystoneBlockEntity> WAYSTONE_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, Waystones.id("waystone_block_entity"),

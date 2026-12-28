@@ -108,7 +108,7 @@ public class CommandGameTest {
     @GameTest
     public void theCommandsKeepTheirNames(GameTestHelper helper) {
         CommandNode<CommandSourceStack> root = commands(helper).getRoot().getChild("sswaystones");
-        helper.assertTrue(children(root).containsAll(Set.of("list", "remove", "showall", "config")), "Missing command");
+        helper.assertValueEqual(children(root), Set.of("list", "remove", "showall", "config"), "commands");
         helper.assertValueEqual(children(root.getChild("config")), Set.of("help", "reload", "save", "set", "get"),
                 "config");
         helper.succeed();
@@ -144,6 +144,11 @@ public class CommandGameTest {
             helper.assertValueEqual(run(helper, "config get paranoid_teleport_unremovable_blocks"),
                     List.of("paranoid_teleport_unremovable_blocks \u00a77= [minecraft:stone, minecraft:dirt]"),
                     "answer");
+            run(helper, "config set paranoid_teleport_unremovable_blocks minecraft:chest,minecraft:barrel");
+            helper.assertValueEqual(config.safeTeleportUnremovableBlocks,
+                    List.of("minecraft:chest", "minecraft:barrel"), "list without spaces");
+            run(helper, "config set paranoid_teleport_unremovable_blocks []");
+            helper.assertValueEqual(config.safeTeleportUnremovableBlocks, List.of(), "empty list");
         });
         helper.succeed();
     }
@@ -175,7 +180,7 @@ public class CommandGameTest {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Home", WAYSTONE, PUBLIC);
         Fixtures.discover(player, record);
-        helper.setBlock(WAYSTONE, ModBlocks.WAYSTONE);
+        helper.setBlock(WAYSTONE, Fixtures.WAYSTONE_BLOCK);
         BlockPos pos = record.getPos();
         String id = record.getHash().substring(0, 7);
         helper.assertValueEqual(run(helper, "list").getLast(), "(%s) [Owner > Home] <x:%d, y:%d, z:%d, w:%s>"

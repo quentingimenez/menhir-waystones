@@ -8,7 +8,6 @@ import static lol.sylvie.sswaystones.storage.AccessMode.*;
 
 import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import java.util.List;
-import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.block.WaystoneBlockEntity;
 import lol.sylvie.sswaystones.block.WaystoneModel;
@@ -39,7 +38,7 @@ public class ShapeGameTest {
     private static final BlockPos UPPER = LOWER.above();
 
     private static void place(GameTestHelper helper) {
-        BlockState state = ModBlocks.WAYSTONE.defaultBlockState();
+        BlockState state = Fixtures.WAYSTONE_BLOCK.defaultBlockState();
         helper.setBlock(LOWER, state);
         helper.setBlock(UPPER, state.setValue(WaystoneBlock.HALF, DoubleBlockHalf.UPPER));
     }
@@ -131,14 +130,14 @@ public class ShapeGameTest {
     // Villages and worlds from the original mod only have the lower half
     @GameTest
     public void lonelyLowerHalfGrows(GameTestHelper helper) {
-        helper.setBlock(LOWER, ModBlocks.WAYSTONE);
+        helper.setBlock(LOWER, Fixtures.WAYSTONE_BLOCK);
         helper.succeedWhen(() -> helper.assertTrue(isHalf(helper, UPPER, DoubleBlockHalf.UPPER), "Not grown"));
     }
 
     @GameTest
     public void growingKeepsOtherBlocks(GameTestHelper helper) {
         helper.setBlock(UPPER, Blocks.STONE);
-        helper.setBlock(LOWER, ModBlocks.WAYSTONE);
+        helper.setBlock(LOWER, Fixtures.WAYSTONE_BLOCK);
         helper.runAfterDelay(10, () -> {
             helper.assertBlockPresent(Blocks.STONE, UPPER);
             helper.assertTrue(isHalf(helper, LOWER, DoubleBlockHalf.LOWER), "Lower half lost");
@@ -241,7 +240,7 @@ public class ShapeGameTest {
 
     @GameTest
     public void theNameAboveFollowsTheSettings(GameTestHelper helper) {
-        helper.setBlock(LOWER, ModBlocks.WAYSTONE);
+        helper.setBlock(LOWER, Fixtures.WAYSTONE_BLOCK);
         WaystoneRecord record = Fixtures.add(helper, Fixtures.OWNER, "Home", LOWER, PUBLIC);
         WaystoneBlockEntity entity = helper.getBlockEntity(LOWER, WaystoneBlockEntity.class);
 

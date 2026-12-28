@@ -17,7 +17,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import lol.sylvie.sswaystones.block.ModBlocks;
 import lol.sylvie.sswaystones.block.WaystoneBlockEntity;
 import lol.sylvie.sswaystones.gui.JavaViewerGui;
 import lol.sylvie.sswaystones.item.ModItems;
@@ -174,7 +173,7 @@ public class SaveGameTest {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Watcher watcher = new Watcher(helper, storage);
 
-        helper.setBlock(pos, ModBlocks.WAYSTONE);
+        helper.setBlock(pos, Fixtures.WAYSTONE_BLOCK);
         watcher.savedAfter("creation", () -> helper.useBlock(pos, player));
         WaystoneRecord mine = storage.getWaystones().values().iterator().next();
         mine.getAccessSettings().setMode(PRIVATE);
@@ -197,8 +196,10 @@ public class SaveGameTest {
         watcher.savedAfter("name",
                 () -> SettingsGameTest.answer(player, SettingsGameTest.answerWith(mine, "Renamed", false)));
         Fixtures.asOperator(player, () -> {
-            watcher.savedAfter("server waystone", () -> click(openSettings(player, mine), 25));
-            watcher.savedAfter("owner", () -> click(openSettings(player, found), 24));
+            SimpleGui server = openSettings(player, mine);
+            watcher.savedAfter("server waystone", () -> click(server, 25));
+            SimpleGui theirs = openSettings(player, found);
+            watcher.savedAfter("owner", () -> click(theirs, 24));
         });
         found.getAccessSettings().setMode(DISCOVER);
 
@@ -213,7 +214,7 @@ public class SaveGameTest {
     public void aWaystoneNobodyUsesIsNotSavedAgain(GameTestHelper helper) {
         BlockPos pos = new BlockPos(3, 2, 3);
         WaystoneStorage storage = Fixtures.emptyStorage(helper);
-        helper.setBlock(pos, ModBlocks.WAYSTONE);
+        helper.setBlock(pos, Fixtures.WAYSTONE_BLOCK);
         Fixtures.add(helper, Fixtures.OWNER, "Quiet", pos, DISCOVER);
         storage.setDirty(false);
         helper.getBlockEntity(pos, WaystoneBlockEntity.class).tick(helper.getLevel());

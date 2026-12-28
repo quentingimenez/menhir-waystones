@@ -14,6 +14,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import lol.sylvie.sswaystones.Waystones;
+import lol.sylvie.sswaystones.block.ModBlocks;
+import lol.sylvie.sswaystones.block.WaystoneBlock;
 import lol.sylvie.sswaystones.config.Configuration;
 import lol.sylvie.sswaystones.storage.AccessMode;
 import lol.sylvie.sswaystones.storage.AccessSettings;
@@ -36,10 +38,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 final class Fixtures {
     static final UUID OWNER = UUID.fromString("00000000-0000-4000-8000-000000000001");
+    static final WaystoneBlock WAYSTONE_BLOCK = ModBlocks.WAYSTONES.getFirst();
 
     private Fixtures() {
     }
@@ -57,7 +59,7 @@ final class Fixtures {
     }
 
     static WaystoneRecord add(MinecraftServer server, UUID owner, String name, BlockPos pos, ResourceKey<Level> level,
-            AccessMode mode, @Nullable Item icon) {
+            AccessMode mode, Item icon) {
         WaystoneRecord record = new WaystoneRecord(owner, "Owner", name, pos, level,
                 new AccessSettings(mode, false, List.of()), icon);
         WaystoneStorage.getServerState(server).addWaystone(record);
@@ -77,7 +79,7 @@ final class Fixtures {
     // As when the mod of a dimension is gone
     static WaystoneRecord addInLostDimension(GameTestHelper helper, BlockPos pos) {
         ResourceKey<Level> lost = ResourceKey.create(Registries.DIMENSION, Identifier.parse("lost:world"));
-        return add(helper.getLevel().getServer(), OWNER, "Lost", pos, lost, AccessMode.PUBLIC, null);
+        return add(helper.getLevel().getServer(), OWNER, "Lost", pos, lost, AccessMode.PUBLIC, Items.PLAYER_HEAD);
     }
 
     static void discover(ServerPlayer player, WaystoneRecord waystone) {

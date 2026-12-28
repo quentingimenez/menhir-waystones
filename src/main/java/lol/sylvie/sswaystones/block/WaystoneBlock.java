@@ -6,6 +6,7 @@ package lol.sylvie.sswaystones.block;
 
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import lol.sylvie.sswaystones.gui.ViewerUtil;
+import lol.sylvie.sswaystones.storage.PlayerData;
 import lol.sylvie.sswaystones.storage.WaystoneRecord;
 import lol.sylvie.sswaystones.storage.WaystoneStorage;
 import lol.sylvie.sswaystones.util.HashUtil;
@@ -175,6 +176,8 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
     /** Shows the menu to a player who touched the waystone, and makes them remember it. */
     public static void open(ServerPlayer player, BlockPos lower) {
         WaystoneStorage storage = WaystoneStorage.getServerState(player);
+        // Known from now on, even when refused below: owners can invite them
+        PlayerData data = WaystoneStorage.getPlayerState(player);
         String hash = HashUtil.getHash(lower, player.level().dimension());
         WaystoneRecord record = storage.getWaystone(hash);
 
@@ -192,7 +195,7 @@ public class WaystoneBlock extends BaseEntityBlock implements PolymerBlock {
             return;
         }
 
-        if (WaystoneStorage.getPlayerState(player).discover(hash) || isNew) {
+        if (data.discover(hash) || isNew) {
             Component name = Component.literal(record.getWaystoneName()).withStyle(ChatFormatting.BOLD,
                     ChatFormatting.GOLD);
             player.sendSystemMessage(Component.translatable("message.sswaystones.discovered", name)

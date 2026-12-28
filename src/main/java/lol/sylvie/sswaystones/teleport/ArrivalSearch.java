@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** Looks for a safe place around a waystone, in front of it if possible. */
-public final class ArrivalSearch {
+final class ArrivalSearch {
     // The ground may go up or down by one block
     private static final int[] HEIGHTS = {0, 1, -1};
 
@@ -28,11 +28,11 @@ public final class ArrivalSearch {
      * @param yaw
      *            turns the back to the waystone
      */
-    public record Arrival(Vec3 position, float yaw) {
+    record Arrival(Vec3 position, float yaw) {
     }
 
     /** The eight directions, from the front to the back. */
-    public static List<Vec3i> directions(Direction front) {
+    static List<Vec3i> directions(Direction front) {
         Vec3i ahead = front.getUnitVec3i();
         Vec3i side = front.getClockWise().getUnitVec3i();
         List<Vec3i> directions = new ArrayList<>();
@@ -47,7 +47,7 @@ public final class ArrivalSearch {
         return directions;
     }
 
-    public static float yaw(Vec3i direction) {
+    static float yaw(Vec3i direction) {
         return (float) (Mth.atan2(direction.getZ(), direction.getX()) * Mth.RAD_TO_DEG) - 90;
     }
 
@@ -55,7 +55,7 @@ public final class ArrivalSearch {
      * @param reach
      *            how far to look: bigger entities do not fit against the waystone
      */
-    public static @Nullable Arrival find(EntityType<?> type, ServerLevel level, BlockPos waystone, Direction front,
+    static @Nullable Arrival find(EntityType<?> type, ServerLevel level, BlockPos waystone, Direction front,
             int reach) {
         List<Vec3i> directions = directions(front);
         for (int distance = 1; distance <= reach; distance++) {
