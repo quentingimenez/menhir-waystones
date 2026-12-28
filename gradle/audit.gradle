@@ -1,0 +1,51 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// Vulnerabilities let through, each with its reason: 'GHSA-xxxx-xxxx-xxxx': 'why it cannot hurt here'.
+// Only when no fixed version exists.
+def accepted = [:]
+
+// Through the project: alone, "buildscript" is the one of this file, which uses nothing.
+def buildTools = project.buildscript.configurations.classpath
+
+tasks.register("audit") {
+	description = "Fails when OSV (https://osv.dev) knows a vulnerability in what the mod or its build uses."
+	group = "verification"
+	mustRunAfter "build"
+	doLast {
+		def modules = { configuration ->
+			def resolved = configuration.incoming.resolutionResult.allComponents*.id
+					.findAll { it instanceof ModuleComponentIdentifier }
+					.collect { [name: "${it.group}:${it.module}", version: it.version] }
+			if (!resolved)
+				throw new GradleException("Nothing to check in ${configuration.name}")
+			resolved
+		}
+		def classpaths = sourceSets.collectMany { [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName] }
+				.collect { configurations[it] } + [buildTools]
+		// The game chooses its own libraries: only a new version of Minecraft can fix them.
+		def checked = (classpaths.collectMany(modules).toSet() - modules(configurations.minecraftLibraries)).sort { it.name }
+
+		def request = new URI("https://api.osv.dev/v1/querybatch").toURL().openConnection()
+		request.connectTimeout = 30_000
+		request.readTimeout = 30_000
+		request.doOutput = true
+		request.setRequestProperty("Content-Type", "application/json")
+		request.outputStream.withWriter("UTF-8") { writer ->
+			writer << JsonOutput.toJson(queries: checked.collect {
+				[package: [ecosystem: "Maven", name: it.name], version: it.version]
+			})
+		}
+		def answers = new JsonSlurper().parse(request.inputStream).results
+		if (answers?.size() != checked.size())
+			throw new GradleException("OSV did not answer for each of the ${checked.size()} dependencies")
+
+		def found = [checked, answers].transpose().collectMany { module, answer ->
+			(answer.vulns ?: []).findAll { !accepted.containsKey(it.id) }
+					.collect { "${module.name} ${module.version}: https://osv.dev/vulnerability/${it.id}" }
+		}
+		if (found)
+			throw new GradleException("Known vulnerabilities, raise these versions:\n  " + found.join("\n  "))
+		logger.lifecycle("No known vulnerability in ${checked.size()} dependencies")
+	}
+}

@@ -167,7 +167,7 @@ Java 25, Fabric with Mojang names, [Polymer](https://github.com/Patbox/polymer) 
 
 | Command | What it does |
 |:--|:--|
-| `./gradlew verify` | Every check: build, format, unit tests, tests in a real server, generated files |
+| `./gradlew verify` | Every check: build, format, unit tests, tests in a real server, generated files, known vulnerabilities |
 | `./gradlew spotlessApply` | Formats the code |
 | `./gradlew runDatagen` | Writes `src/main/generated` again: never edit it by hand |
 | `./gradlew runClientGameTest` | Plays in a real client and takes pictures, those of this page included. Needs a screen |
