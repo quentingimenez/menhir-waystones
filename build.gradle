@@ -106,9 +106,9 @@ runDatagen {
 }
 
 tasks.register("verify") {
-	description = "Every check of the project: build, format, unit tests, game tests, generated data and known vulnerabilities."
+	description = "Every check of the project: build, format, unit tests, game tests, generated data, known vulnerabilities and the script which downloads Horizon."
 	group = "verification"
-	dependsOn "build", "checkGeneratedData", "audit"
+	dependsOn "build", "checkGeneratedData", "audit", "testHorizonScript"
 }
 
 spotless {

@@ -194,9 +194,9 @@ final class HorizonGameClient implements GameClient, AutoCloseable {
         return !hand.isJsonNull() && !hand.getAsJsonObject().get("item").isJsonNull();
     }
 
-    // Two faults of nightly-2026-12-28: everything works, but does not show
+    // A fault still in the nightly a397cae of 2026-12-28: the way back works, but does not show
     @Override
-    public boolean drawsSearchWell() {
+    public boolean keepsLastAnvilSlot() {
         return false;
     }
 
