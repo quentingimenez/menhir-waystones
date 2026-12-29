@@ -205,10 +205,13 @@ Java 25, Fabric with Mojang names, [Polymer](https://github.com/Patbox/polymer) 
 | `./gradlew verify` | Every check: build, format, unit tests, tests in a real server, generated files, known vulnerabilities |
 | `./gradlew spotlessApply` | Formats the code |
 | `./gradlew runDatagen` | Writes `src/main/generated` again: never edit it by hand |
-| `./gradlew runClientGameTest` | Plays in a real client and takes pictures, those of this page included. Needs a screen |
+| `./gradlew runHorizon` | Plays with [Horizon](https://github.com/horizon-rust/horizon) and takes pictures, for a quick look. Needs Linux and a screen; `-Pscenarios=look` or `mining` plays only a part |
+| `./gradlew runClientGameTest` | The same in the game of Mojang. `-Pscenarios=readme` makes the pictures of this page |
+| `./gradlew clients` | Both, one after the other. No release goes out without them |
 
 GitHub runs `verify` on every pull request and every push to `main`. To publish a version, raise `mod_version` in
-`gradle.properties`, merge it, then push the tag `v<mod_version>`: the jar is released once `verify` passes on it.
+`gradle.properties`, merge it, then push the tag `v<mod_version>`: the jar is released once `verify`
+and both games pass on it.
 
 The texts are in `src/main/resources/data/menhir/lang` (`data`, not `assets`: the server translates them for each player).
 English and French are complete, Russian and Traditional Chinese are not.
