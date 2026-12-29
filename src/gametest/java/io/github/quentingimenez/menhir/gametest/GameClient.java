@@ -70,10 +70,10 @@ interface GameClient {
     boolean seesOffhandItem();
 
     /**
-     * Whether the search is drawn as in the game of Mojang. Otherwise its way back is empty without the pack, and the
-     * texts of its right side are purple squares with it.
+     * Whether the last slot of an anvil stays as the server sent it. Otherwise the way back of the search is empty
+     * without the pack: it works all the same.
      */
-    boolean drawsSearchWell();
+    boolean keepsLastAnvilSlot();
 
     /** Replaces the text of the only field. */
     void write(String text);

@@ -205,10 +205,10 @@ Java 25, Fabric avec les noms de Mojang, [Polymer](https://github.com/Patbox/pol
 
 | Commande | Effet |
 |:--|:--|
-| `./gradlew verify` | Toutes les vérifications : construction, format, tests unitaires, tests sur un vrai serveur, fichiers générés, failles connues |
+| `./gradlew verify` | Toutes les vérifications : construction, format, tests unitaires, tests sur un vrai serveur, fichiers générés, failles connues, et le script qui télécharge Horizon (demande `python3` et `openssl`) |
 | `./gradlew spotlessApply` | Met le code en forme |
 | `./gradlew runDatagen` | Réécrit `src/main/generated` : ne le modifie jamais à la main |
-| `./gradlew runHorizon` | Joue avec [Horizon](https://github.com/horizon-rust/horizon) et prend des images, pour un essai rapide. Demande Linux et un écran ; `-Pscenarios=look` ou `mining` ne joue qu'une partie |
+| `./gradlew runHorizon` | Joue avec la dernière version de [Horizon](https://github.com/horizon-rust/horizon) et prend des images, pour un essai rapide. Demande Linux et un écran ; `-Pscenarios=look` ou `mining` ne joue qu'une partie |
 | `./gradlew runClientGameTest` | La même chose dans le jeu de Mojang. `-Pscenarios=readme` fait les images de cette page |
 | `./gradlew clients` | Les deux, l'un après l'autre. Aucune version ne sort sans eux |
 

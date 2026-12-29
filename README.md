@@ -202,10 +202,10 @@ Java 25, Fabric with Mojang names, [Polymer](https://github.com/Patbox/polymer) 
 
 | Command | What it does |
 |:--|:--|
-| `./gradlew verify` | Every check: build, format, unit tests, tests in a real server, generated files, known vulnerabilities |
+| `./gradlew verify` | Every check: build, format, unit tests, tests in a real server, generated files, known vulnerabilities, and the script which downloads Horizon (needs `python3` and `openssl`) |
 | `./gradlew spotlessApply` | Formats the code |
 | `./gradlew runDatagen` | Writes `src/main/generated` again: never edit it by hand |
-| `./gradlew runHorizon` | Plays with [Horizon](https://github.com/horizon-rust/horizon) and takes pictures, for a quick look. Needs Linux and a screen; `-Pscenarios=look` or `mining` plays only a part |
+| `./gradlew runHorizon` | Plays with the newest build of [Horizon](https://github.com/horizon-rust/horizon) and takes pictures, for a quick look. Needs Linux and a screen; `-Pscenarios=look` or `mining` plays only a part |
 | `./gradlew runClientGameTest` | The same in the game of Mojang. `-Pscenarios=readme` makes the pictures of this page |
 | `./gradlew clients` | Both, one after the other. No release goes out without them |
 

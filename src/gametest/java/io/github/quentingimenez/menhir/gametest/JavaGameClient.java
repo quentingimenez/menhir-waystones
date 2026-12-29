@@ -101,7 +101,7 @@ record JavaGameClient(ClientGameTestContext context, TestSingleplayerContext wor
     }
 
     @Override
-    public boolean drawsSearchWell() {
+    public boolean keepsLastAnvilSlot() {
         return true;
     }
 

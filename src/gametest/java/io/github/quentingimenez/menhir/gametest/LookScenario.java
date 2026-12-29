@@ -291,7 +291,7 @@ final class LookScenario {
             client.waitTicks(20);
             check(client.written().equals(text), "Written: " + client.written());
             photographSearch(name + "search_" + text.replace(' ', '_'), hasPack);
-            checkSearch(client.seesItem(2), "No way back");
+            checkWayBack();
         }
         // The first result, then the button which clears the text
         client.point(-72, 9);
@@ -316,13 +316,14 @@ final class LookScenario {
         }
         Path picture = client.savePicture(name);
         check(!Pictures.missesTexture(picture), "Textures missing in " + picture);
-        checkSearch(!Pictures.missesLetter(picture), "Letters missing in " + picture);
+        check(!Pictures.missesLetter(picture), "Letters missing in " + picture);
     }
 
     // A client which gets better has to be checked like the others
-    private void checkSearch(boolean isRight, String fault) {
-        check(isRight || !client.drawsSearchWell(), fault);
-        check(!isRight || client.drawsSearchWell(), "This client now draws the search well: say it in its class");
+    private void checkWayBack() {
+        boolean isSeen = client.seesItem(2);
+        check(isSeen || !client.keepsLastAnvilSlot(), "No way back");
+        check(!isSeen || client.keepsLastAnvilSlot(), "This client now keeps the last slot: say it in its class");
     }
 
     private void hover(int rows, int column, int row, String name) {
