@@ -212,9 +212,10 @@ Java 25, Fabric avec les noms de Mojang, [Polymer](https://github.com/Patbox/pol
 | `./gradlew runClientGameTest` | La même chose dans le jeu de Mojang. `-Pscenarios=readme` fait les images de cette page |
 | `./gradlew clients` | Les deux, l'un après l'autre. Aucune version ne sort sans eux |
 
-GitHub lance `verify` sur chaque pull request et chaque push sur `main`. Pour publier une version, augmente `mod_version`
-dans `gradle.properties`, merge ce changement, puis pousse le tag `v<mod_version>` : le jar est publié une fois que
-`verify` et les deux jeux ont réussi.
+GitHub lance `verify` sur chaque pull request et chaque push sur `main`, et joue avec les deux jeux chaque nuit : les
+joueurs de Horizon reçoivent chacune de ses nouvelles versions, que rien n'annonce ici. Pour publier une version,
+augmente `mod_version` dans `gradle.properties`, merge ce changement, puis pousse le tag `v<mod_version>` : le jar est
+publié une fois que `verify` et les deux jeux ont réussi.
 
 Les textes sont dans `src/main/resources/data/menhir/lang` (`data`, et non `assets` : le serveur les traduit pour chaque
 joueur). L'anglais et le français sont complets, le russe et le chinois traditionnel ne le sont pas.

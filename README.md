@@ -209,7 +209,8 @@ Java 25, Fabric with Mojang names, [Polymer](https://github.com/Patbox/polymer) 
 | `./gradlew runClientGameTest` | The same in the game of Mojang. `-Pscenarios=readme` makes the pictures of this page |
 | `./gradlew clients` | Both, one after the other. No release goes out without them |
 
-GitHub runs `verify` on every pull request and every push to `main`. To publish a version, raise `mod_version` in
+GitHub runs `verify` on every pull request and every push to `main`, and plays both games every night: the players of
+Horizon get each of its new builds, which nothing here announces. To publish a version, raise `mod_version` in
 `gradle.properties`, merge it, then push the tag `v<mod_version>`: the jar is released once `verify`
 and both games pass on it.
 

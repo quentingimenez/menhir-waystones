@@ -1,6 +1,6 @@
 name: Clients
 
-# Plays in the two games the players have. Slow: for a release, and when these files change.
+# Plays in the two games the players have. Slow: for a release, when these files change, and every night.
 on:
   pull_request:
     paths:
@@ -12,6 +12,10 @@ on:
       - src/gametest/java/**/*Scenario*.java
       - src/gametest/java/**/HorizonTest.java
       - src/gametest/java/**/Pictures.java
+  # The launcher of Horizon gives each new build to the players: one can break a menu with no change here.
+  # In the night of Europe, before anybody looks at the runs.
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
   workflow_call:
 
