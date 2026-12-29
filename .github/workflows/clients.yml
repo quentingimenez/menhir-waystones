@@ -36,6 +36,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+          # The one of ci.yml: four jobs which download everything at once are refused. Nothing from here is published.
+          cache: gradle
+          cache-dependency-path: |
+            *.gradle
+            gradle.properties
+            gradle/wrapper/gradle-wrapper.properties
       # A screen and a graphics card, both made by the processor: the libraries of .devcontainer/Dockerfile
       - run: |
           sudo apt-get update
