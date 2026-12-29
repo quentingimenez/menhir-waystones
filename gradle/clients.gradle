@@ -7,7 +7,7 @@ tasks.register("prepareHorizon", Exec) {
 	description = "Downloads Horizon and the files of the game it needs, once for all the copies of the project."
 	onlyIf { !horizonFolder.exists() }
 	commandLine "python3", "gradle/horizon.py", project.horizon_version, project.horizon_sha256,
-			project.horizon_minecraft_version, horizonFolder
+			horizonFolder
 }
 
 loom.runs {
