@@ -36,10 +36,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      # A screen and a graphics card, both made by the processor
+      # A screen and a graphics card, both made by the processor: the libraries of .devcontainer/Dockerfile
       - run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb libegl1 libgl1 libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
+          sudo apt-get install -y --no-install-recommends xvfb \
+            libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 libopenal1 libxcursor1 libxrandr2 libxi6 libxinerama1 \
+            libxkbcommon0 libxkbcommon-x11-0 libflite1 mesa-vulkan-drivers
       - run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --no-daemon "run$CLIENT" "-Pscenarios=$SCENARIO"
         env:
           CLIENT: ${{ matrix.client }}
