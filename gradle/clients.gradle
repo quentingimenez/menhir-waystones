@@ -1,0 +1,70 @@
+// The scenarios of src/gametest, played with a real game: Horizon alone for a quick look, both games before a release.
+def scenarios = providers.gradleProperty("scenarios").getOrElse("mining,look")
+def horizonFolder = new File(gradle.gradleUserHomeDir, "caches/menhir-horizon/${project.horizon_version}")
+def horizonRun = file("build/run/horizon")
+
+tasks.register("prepareHorizon", Exec) {
+	description = "Downloads Horizon and the files of the game it needs, once for all the copies of the project."
+	onlyIf { !horizonFolder.exists() }
+	commandLine "python3", "gradle/horizon.py", project.horizon_version, project.horizon_sha256,
+			project.horizon_minecraft_version, horizonFolder
+}
+
+loom.runs {
+	horizon {
+		server()
+		source sourceSets.gametest
+		runDir "build/run/horizon"
+		property "menhir.horizon", horizonFolder.path
+		property "menhir.scenarios", scenarios
+		programArgs "nogui"
+	}
+	clientGameTest {
+		property "menhir.scenarios", scenarios
+	}
+}
+
+// A game can stop without an error and without having played
+[runHorizon: horizonRun, runClientGameTest: file("build/run/clientGameTest")].each { task, folder ->
+	def passed = new File(folder, "passed.txt")
+	tasks.named(task) {
+		doFirst { passed.delete() }
+		doLast {
+			def missing = scenarios.split(",") - (passed.exists() ? passed.readLines() : [])
+			if (missing)
+				throw new GradleException("Not played to the end: ${missing.join(", ")}")
+		}
+	}
+}
+
+tasks.named("runHorizon") {
+	description = "Plays the scenarios with Horizon and takes pictures. Needs a screen."
+	dependsOn "prepareHorizon"
+	doFirst {
+		delete horizonRun
+		horizonRun.mkdirs()
+		// Two copies of the project can play at the same time
+		def port = new ServerSocket(0).withCloseable { it.localPort }
+		new File(horizonRun, "eula.txt").text = "eula=true\n"
+		new File(horizonRun, "server.properties").text = """\
+			server-ip=127.0.0.1
+			server-port=${port}
+			online-mode=false
+			white-list=false
+			spawn-protection=0
+			difficulty=peaceful
+			level-type=minecraft\\:flat
+			generate-structures=false
+			view-distance=6
+			""".stripIndent()
+	}
+}
+
+tasks.register("clients") {
+	description = "Plays the scenarios with both games, Horizon and the one of Mojang: every release needs it."
+	group = "verification"
+	dependsOn "runHorizon", "runClientGameTest"
+}
+
+// Two games at once would slow each other down
+tasks.named("runClientGameTest") { mustRunAfter "runHorizon" }

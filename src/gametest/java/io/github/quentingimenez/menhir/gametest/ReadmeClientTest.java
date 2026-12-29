@@ -18,7 +18,6 @@ import io.github.quentingimenez.menhir.storage.WaystoneRecord;
 import io.github.quentingimenez.menhir.storage.WaystoneStorage;
 import java.util.List;
 import java.util.function.Consumer;
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -39,8 +38,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Takes the pictures of the README, always in the same places. The menus are in both languages. */
-public class ReadmeClientTest implements FabricClientGameTest {
+/**
+ * Takes the pictures of the README with the game of Mojang, always in the same places. The menus are in both languages.
+ */
+final class ReadmeClientTest {
     private static final String SEED = "menhir";
     private static final int NEXT_PAGE = 52;
 
@@ -70,8 +71,7 @@ public class ReadmeClientTest implements FabricClientGameTest {
             "Vaisseaux de l'End", "Port", "Mine de fer", "Marché", "Col de montagne", "Champs de blé",
             "Collines rouges", "Carrefour");
 
-    @Override
-    public void runTest(ClientGameTestContext context) {
+    void runTest(ClientGameTestContext context) {
         context.runOnClient(client -> {
             client.options.languageCode = "en_us";
             client.options.renderDistance().set(12);
@@ -156,7 +156,7 @@ public class ReadmeClientTest implements FabricClientGameTest {
     }
 
     // The labels of the game itself come from the client, those of the mod from the server
-    private static void speak(ClientGameTestContext context, String language) {
+    static void speak(ClientGameTestContext context, String language) {
         context.runOnClient(client -> {
             client.options.languageCode = language;
             client.getLanguageManager().setSelected(language);
@@ -195,7 +195,8 @@ public class ReadmeClientTest implements FabricClientGameTest {
         withPlayer(server, player -> new SearchGui(player, null).open());
         context.waitTicks(10);
         context.getInput().setCursorPos(5, 5);
-        LookClientTest.search(context, "m");
+        JavaGameClient.write(context, "m");
+        context.waitTicks(20);
         picture(context, "search" + speech.suffix());
         withPlayer(server, player -> Menus.openSettings(player, named(player, speech.home())));
         context.waitTicks(10);

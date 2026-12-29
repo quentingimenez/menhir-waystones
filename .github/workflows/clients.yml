@@ -1,0 +1,62 @@
+name: Clients
+
+# Plays in the two games the players have. Slow: for a release, and when these files change.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/clients.yml
+      - gradle.properties
+      - gradle/clients.gradle
+      - gradle/horizon.py
+      - src/gametest/java/**/*Client*.java
+      - src/gametest/java/**/*Scenario*.java
+      - src/gametest/java/**/HorizonTest.java
+      - src/gametest/java/**/Pictures.java
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    name: ${{ matrix.client }}, ${{ matrix.scenario }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [Horizon, ClientGameTest]
+        scenario: [mining, look]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      # A screen and a graphics card, both made by the processor
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libegl1 libgl1 libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
+      - run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --no-daemon "run$CLIENT" "-Pscenarios=$SCENARIO"
+        env:
+          CLIENT: ${{ matrix.client }}
+          SCENARIO: ${{ matrix.scenario }}
+          LIBGL_ALWAYS_SOFTWARE: 1
+          SDL_VIDEO_FORCE_EGL: 1
+          SDL_VIDEO_X11_FORCE_EGL: 1
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-${{ matrix.client }}-${{ matrix.scenario }}
+          path: |
+            build/run/horizon/horizon/screenshots/
+            build/run/horizon/horizon/game.log
+            build/run/horizon/logs/
+            build/run/clientGameTest/screenshots/
+            build/run/clientGameTest/logs/
+          if-no-files-found: ignore
+          retention-days: 14

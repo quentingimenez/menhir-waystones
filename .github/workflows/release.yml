@@ -35,10 +35,16 @@ jobs:
     needs: version
     uses: ./.github/workflows/ci.yml
 
+  # Neither game is enough: most players have Horizon, the others have the one of Mojang.
+  clients:
+    name: Clients
+    needs: version
+    uses: ./.github/workflows/clients.yml
+
   # Alone with the right to write: no code of the build runs here.
   publish:
     name: Publish
-    needs: [version, verify]
+    needs: [version, verify, clients]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

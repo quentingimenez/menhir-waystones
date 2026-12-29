@@ -9,7 +9,8 @@
   ],
   "entrypoints": {
     "main": [
-      "io.github.quentingimenez.menhir.gametest.BedrockPlayers"
+      "io.github.quentingimenez.menhir.gametest.BedrockPlayers",
+      "io.github.quentingimenez.menhir.gametest.HorizonTest"
     ],
     "fabric-gametest": [
       "io.github.quentingimenez.menhir.gametest.AccessGameTest",
@@ -31,9 +32,7 @@
       "io.github.quentingimenez.menhir.gametest.TeleportGameTest"
     ],
     "fabric-client-gametest": [
-      "io.github.quentingimenez.menhir.gametest.MiningClientTest",
-      "io.github.quentingimenez.menhir.gametest.LookClientTest",
-      "io.github.quentingimenez.menhir.gametest.ReadmeClientTest"
+      "io.github.quentingimenez.menhir.gametest.JavaClientTest"
     ]
   },
   "depends": {
