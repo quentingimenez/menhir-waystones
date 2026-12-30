@@ -69,12 +69,6 @@ interface GameClient {
 
     boolean seesOffhandItem();
 
-    /**
-     * Whether the last slot of an anvil stays as the server sent it. Otherwise the way back of the search is empty
-     * without the pack: it works all the same.
-     */
-    boolean keepsLastAnvilSlot();
-
     /** Replaces the text of the only field. */
     void write(String text);
 

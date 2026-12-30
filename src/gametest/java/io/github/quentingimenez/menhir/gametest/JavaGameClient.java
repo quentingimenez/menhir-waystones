@@ -101,11 +101,6 @@ record JavaGameClient(ClientGameTestContext context, TestSingleplayerContext wor
     }
 
     @Override
-    public boolean keepsLastAnvilSlot() {
-        return true;
-    }
-
-    @Override
     public void write(String text) {
         write(context, text);
     }
