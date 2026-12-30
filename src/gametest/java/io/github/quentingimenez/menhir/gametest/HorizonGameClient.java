@@ -194,12 +194,6 @@ final class HorizonGameClient implements GameClient, AutoCloseable {
         return !hand.isJsonNull() && !hand.getAsJsonObject().get("item").isJsonNull();
     }
 
-    // A fault still in the nightly a397cae of 2026-12-28: the way back works, but does not show
-    @Override
-    public boolean keepsLastAnvilSlot() {
-        return false;
-    }
-
     @Override
     public void write(String text) {
         if (ask("screen").get("screen").getAsString().equals("dialog")) {
